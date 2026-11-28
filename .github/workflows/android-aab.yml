@@ -3,14 +3,21 @@ name: Build Android AAB (GitHub runner) and submit to Play
 # The .aab is built here with Gradle (no EAS build, no EAS build quota). EAS is used only to
 # SUBMIT the bundle to Google Play.
 #
-# Repository secrets needed:
-#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-#       the upload keystore (export the existing one with `eas credentials`, so the Play build
-#       is signed with the same key as the APKs already handed out)
-#   EXPO_TOKEN               expo.dev access token (account ganesh_a_k_11), for `eas submit`
-#   PLAY_SERVICE_ACCOUNT_JSON  Play Console service-account key (only when submit = true)
+# Signing: the same APK_KEYSTORE_* secrets as android-apk.yml (key password = store password),
+# so the Play upload key is the key of the APKs already handed out.
 #
-# Run: Actions -> this workflow -> Run workflow. The .aab is also kept as an artifact.
+# Extra secrets, only when submit = true:
+#   EXPO_TOKEN                 expo.dev access token (account ganesh_a_k_11), for `eas submit`
+#   PLAY_SERVICE_ACCOUNT_JSON  Play Console service-account key
+# Google only accepts API uploads after the FIRST bundle of an app was uploaded by hand in Play
+# Console, so the first run is always submit = false: download the artifact and upload it.
+#
+# versionCode: left empty it is 2000 + run number, always above the GitHub APKs (1000 + run number),
+# so a Play build installs over a sideloaded APK of the same key.
+#
+# Run: Actions -> this workflow -> Run workflow, or
+#   gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athletes
+# The .aab is kept as an artifact for 14 days.
 
 on:
   workflow_dispatch:
@@ -21,8 +28,8 @@ on:
         options: [athletes, officials]
         default: athletes
       version_code:
-        description: Android versionCode (must be higher than any upload so far)
-        default: '3'
+        description: Android versionCode (empty = 2000 + run number; must be higher than any upload so far)
+        default: ''
       track:
         description: Play track for submit
         type: choice
@@ -43,7 +50,9 @@ jobs:
         working-directory: frontend/mobile
     env:
       APP_VARIANT: ${{ inputs.variant }}
-      ANDROID_VERSION_CODE: ${{ inputs.version_code }}
+      KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,23 +64,40 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest already has the Android SDK; android-actions/setup-android@v3 fails there
+      - name: Android SDK on the runner
+        run: echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME/build-tools" | tail -3
       - run: npm ci
+      - name: versionCode
+        run: |
+          VC="${{ inputs.version_code }}"; [ -n "$VC" ] || VC=$((2000 + ${{ github.run_number }}))
+          echo "ANDROID_VERSION_CODE=$VC" >> "$GITHUB_ENV"
       - name: Generate native project
         run: |
           export EXPO_PUBLIC_API_URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL")
-          npx expo prebuild --platform android --no-install
+          echo "API: $EXPO_PUBLIC_API_URL  versionCode: $ANDROID_VERSION_CODE"
+          npx expo prebuild --platform android --no-install --clean
       - name: Build signed AAB
         run: |
           export EXPO_PUBLIC_API_URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL")
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::APK_KEYSTORE_* secrets missing: a Play bundle must not use the public debug key."; exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
           cd android
           ./gradlew bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.keystore" \
-            -Pandroid.injected.signing.store.password='${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' \
-            -Pandroid.injected.signing.key.alias='${{ secrets.ANDROID_KEY_ALIAS }}' \
-            -Pandroid.injected.signing.key.password='${{ secrets.ANDROID_KEY_PASSWORD }}'
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
           cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/${{ inputs.variant }}.aab"
+          ls -la "$GITHUB_WORKSPACE/${{ inputs.variant }}.aab"
+      - name: Check the bundle (upload certificate, permissions)
+        run: |
+          keytool -printcert -jarfile "$GITHUB_WORKSPACE/${{ inputs.variant }}.aab" | grep -E "Owner|SHA256" | head -2
+          M=$(find android/app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
+          echo "Merged manifest: $M"
+          [ -n "$M" ] && grep -E 'versionCode|uses-permission' "$M" | grep -v 'tools:node="remove"' || true
       - uses: actions/upload-artifact@v4
         with:
           name: aura-${{ inputs.variant }}-aab

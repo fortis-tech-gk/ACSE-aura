@@ -80,6 +80,9 @@ module.exports = ({ config }) => {
       // Exact-time reminders (30/10/5 min before call room). Android 14+ denies this by default;
       // the app asks the athlete to allow it and falls back to best-effort timing otherwise.
       permissions: variant === 'athletes' ? ['android.permission.SCHEDULE_EXACT_ALARM'] : ['android.permission.VIBRATE'],
+      // Added by the Expo template / expo-camera but never used (QR scan only, no video, no overlays).
+      // Leaving them in makes Google Play ask for microphone and "display over other apps" declarations.
+      blockedPermissions: ['android.permission.RECORD_AUDIO', 'android.permission.SYSTEM_ALERT_WINDOW'],
     },
     web: { favicon: './assets/favicon.png' },
     plugins: [
@@ -92,6 +95,7 @@ module.exports = ({ config }) => {
             variant === 'officials'
               ? 'AURA Officials uses the camera to scan athlete ID-card QR codes.'
               : 'AURA Athletes uses the camera to scan the QR code on your ID card to log in.',
+          recordAudioAndroid: false,
         },
       ],
       [
