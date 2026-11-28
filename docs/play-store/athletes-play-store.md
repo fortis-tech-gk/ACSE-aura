@@ -48,7 +48,7 @@ gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athle
 | Free / ads | Free, no ads |
 
 ### Graphics (ready in `docs/play-store/graphics/`)
-- **App icon 512×512**: `play-icon-512.png` (same art as the app icon, navy + gold Cinzel "A").
+- **App icon 512×512**: `play-icon-512.png` (same art as the app icon: the website torch flame + track lanes on the app navy).
 - **Feature graphic 1024×500**: `feature-graphic-1024x500.png`.
 - **Phone screenshots**: `01-login.png` … `06-stay.png`, 1080×2160 (2:1), cropped from the App Store set.
 
