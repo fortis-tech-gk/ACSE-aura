@@ -18,19 +18,22 @@ Consequence: Play production **cannot be live before the meet**. For the meet di
 testers *can* install from Play during the meet, so enrol the host-college student volunteers.
 Verify the current rule in Play Console → Dashboard → "Test your app" before relying on this.
 
-## 2. Build
+## 2. Build (GitHub runner, no EAS quota)
 
-Run from `frontend/mobile` (only after you approve the build quota use):
+`.github/workflows/android-aab.yml` builds the signed `.aab` (production API) with Gradle:
 
 ```bash
-EAS_NO_VCS=1 eas build --platform android --profile athletes-production
-EAS_NO_VCS=1 eas submit --platform android --profile athletes-production --latest
+gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athletes
 ```
 
-`eas submit` needs a Play service-account JSON key (Console → Setup → API access). Without it,
-download the `.aab` from the EAS build page and upload it by hand in the Console.
-The `athletes-production` profile has no `buildType`, so it produces an `.aab` (correct for Play).
-Bump `version` to 1.0.1 first if registration has closed and you want the final build.
+- Signed with the `APK_KEYSTORE_*` secrets, i.e. the same key as the sideloaded GitHub APKs.
+  That key is the Play **upload key**; Play App Signing re-signs installs with its own key.
+- versionCode = 2000 + run number (above the APKs' 1000 + run number).
+- Download the artifact `aura-athletes-aab` from the run. The **first** bundle must be uploaded by
+  hand in Play Console; later runs can use `submit=true` (needs `EXPO_TOKEN` and
+  `PLAY_SERVICE_ACCOUNT_JSON` secrets).
+- Phones that sideloaded the APK must uninstall it once before installing from Play (Play installs
+  are signed with Google's app-signing key).
 
 ## 3. Store listing
 
@@ -44,11 +47,10 @@ Bump `version` to 1.0.1 first if registration has closed and you want the final 
 | Privacy policy | https://acse-aura.vercel.app/privacy |
 | Free / ads | Free, no ads |
 
-### Graphics
-- **App icon 512×512 PNG**: from `frontend/mobile/assets/icon.png` (resize).
-- **Feature graphic 1024×500**: still to make.
-- **Phone screenshots (min 2, max 8)**: `docs/app-store/screenshots-6.9in/*.png` are 1320×2868 (2.17:1) —
-  **Play rejects ratios above 2:1**. Letterbox/crop to e.g. 1242×2208 or 1080×2160 first.
+### Graphics (ready in `docs/play-store/graphics/`)
+- **App icon 512×512**: `play-icon-512.png` (same art as the app icon, navy + gold Cinzel "A").
+- **Feature graphic 1024×500**: `feature-graphic-1024x500.png`.
+- **Phone screenshots**: `01-login.png` … `06-stay.png`, 1080×2160 (2:1), cropped from the App Store set.
 
 ## 4. App content declarations
 

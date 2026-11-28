@@ -71,7 +71,7 @@ module.exports = ({ config }) => {
       // Set by the GitHub Actions Play build; EAS builds manage it remotely and ignore this
       ...(process.env.ANDROID_VERSION_CODE ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) } : {}),
       adaptiveIcon: {
-        backgroundColor: '#E6F4FE',
+        backgroundColor: '#0f1e3d',
         foregroundImage: './assets/android-icon-foreground.png',
         backgroundImage: './assets/android-icon-background.png',
         monochromeImage: './assets/android-icon-monochrome.png',
