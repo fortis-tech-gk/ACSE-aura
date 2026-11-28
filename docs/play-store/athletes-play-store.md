@@ -28,7 +28,7 @@ gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athle
 
 - Signed with the `APK_KEYSTORE_*` secrets, i.e. the same key as the sideloaded GitHub APKs.
   That key is the Play **upload key**; Play App Signing re-signs installs with its own key.
-- versionCode = 2000 + run number (above the APKs' 1000 + run number).
+- versionCode = 3000 + run number for production, 2000 + run number for staging (APKs use 1000 + run number).
 - Download the artifact `aura-athletes-aab` from the run. The **first** bundle must be uploaded by
   hand in Play Console; later runs can use `submit=true` (needs `EXPO_TOKEN` and
   `PLAY_SERVICE_ACCOUNT_JSON` secrets).

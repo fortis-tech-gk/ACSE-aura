@@ -12,9 +12,10 @@ name: Build Android AAB (GitHub runner) and submit to Play
 # Google only accepts API uploads after the FIRST bundle of an app was uploaded by hand in Play
 # Console, so the first run is always submit = false: download the artifact and upload it.
 #
-# versionCode: left empty it is 2000 + run number for production and 1500 + run number for staging,
+# versionCode: left empty it is 3000 + run number for production and 2000 + run number for staging,
 # both above the GitHub APKs (1000 + run number). A production bundle is therefore always uploadable
-# after a staging one.
+# after a staging one. (Run 3 = production 2003 went to internal testing before this scheme, so staging
+# had to move above it: Play refuses a bundle that existing testers could not upgrade to.)
 #
 # Run: Actions -> this workflow -> Run workflow, or
 #   gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athletes
@@ -34,7 +35,7 @@ on:
         options: [production, staging]
         default: production
       version_code:
-        description: Android versionCode (empty = 2000 + run number; must be higher than any upload so far)
+        description: Android versionCode (empty = 3000 + run for production, 2000 + run for staging; must beat any upload so far)
         default: ''
       track:
         description: Play track for submit
@@ -77,9 +78,9 @@ jobs:
       - name: API address and versionCode
         run: |
           if [ "${{ inputs.api }}" = staging ]; then
-            URL=$(node -p "require('./eas.json').build.staging.env.EXPO_PUBLIC_API_URL"); BASE=1500
+            URL=$(node -p "require('./eas.json').build.staging.env.EXPO_PUBLIC_API_URL"); BASE=2000
           else
-            URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL"); BASE=2000
+            URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL"); BASE=3000
           fi
           VC="${{ inputs.version_code }}"; [ -n "$VC" ] || VC=$((BASE + ${{ github.run_number }}))
           echo "EXPO_PUBLIC_API_URL=$URL" >> "$GITHUB_ENV"
