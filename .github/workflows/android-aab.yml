@@ -12,8 +12,9 @@ name: Build Android AAB (GitHub runner) and submit to Play
 # Google only accepts API uploads after the FIRST bundle of an app was uploaded by hand in Play
 # Console, so the first run is always submit = false: download the artifact and upload it.
 #
-# versionCode: left empty it is 2000 + run number, always above the GitHub APKs (1000 + run number),
-# so a Play build installs over a sideloaded APK of the same key.
+# versionCode: left empty it is 2000 + run number for production and 1500 + run number for staging,
+# both above the GitHub APKs (1000 + run number). A production bundle is therefore always uploadable
+# after a staging one.
 #
 # Run: Actions -> this workflow -> Run workflow, or
 #   gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athletes
@@ -27,6 +28,11 @@ on:
         type: choice
         options: [athletes, officials]
         default: athletes
+      api:
+        description: Server the app talks to (staging = demo logins, e.g. for the first Play review)
+        type: choice
+        options: [production, staging]
+        default: production
       version_code:
         description: Android versionCode (empty = 2000 + run number; must be higher than any upload so far)
         default: ''
@@ -68,18 +74,22 @@ jobs:
       - name: Android SDK on the runner
         run: echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME/build-tools" | tail -3
       - run: npm ci
-      - name: versionCode
+      - name: API address and versionCode
         run: |
-          VC="${{ inputs.version_code }}"; [ -n "$VC" ] || VC=$((2000 + ${{ github.run_number }}))
+          if [ "${{ inputs.api }}" = staging ]; then
+            URL=$(node -p "require('./eas.json').build.staging.env.EXPO_PUBLIC_API_URL"); BASE=1500
+          else
+            URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL"); BASE=2000
+          fi
+          VC="${{ inputs.version_code }}"; [ -n "$VC" ] || VC=$((BASE + ${{ github.run_number }}))
+          echo "EXPO_PUBLIC_API_URL=$URL" >> "$GITHUB_ENV"
           echo "ANDROID_VERSION_CODE=$VC" >> "$GITHUB_ENV"
       - name: Generate native project
         run: |
-          export EXPO_PUBLIC_API_URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL")
           echo "API: $EXPO_PUBLIC_API_URL  versionCode: $ANDROID_VERSION_CODE"
           npx expo prebuild --platform android --no-install --clean
       - name: Build signed AAB
         run: |
-          export EXPO_PUBLIC_API_URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL")
           if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
             echo "::error::APK_KEYSTORE_* secrets missing: a Play bundle must not use the public debug key."; exit 1
           fi
@@ -100,7 +110,7 @@ jobs:
           [ -n "$M" ] && grep -E 'versionCode|uses-permission' "$M" | grep -v 'tools:node="remove"' || true
       - uses: actions/upload-artifact@v4
         with:
-          name: aura-${{ inputs.variant }}-aab
+          name: aura-${{ inputs.variant }}-${{ inputs.api }}-aab
           path: ${{ github.workspace }}/${{ inputs.variant }}.aab
           retention-days: 14
       - name: Submit to Google Play with EAS
