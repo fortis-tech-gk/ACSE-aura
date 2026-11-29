@@ -323,7 +323,7 @@ export default function PaymentClient({ breakdown, fullBreakdown, payments, squa
 
               {(breakdown.lateFine || 0) > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.6rem', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Late registration fine (registration after 29 Nov, once per college)</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>Late fine (fee not fully paid by 29 Nov, once per college)</span>
                   <span style={{ fontWeight: 700 }}>₹{breakdown.lateFine}</span>
                 </div>
               )}

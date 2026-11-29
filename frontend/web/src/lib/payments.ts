@@ -5,7 +5,7 @@
  * cannot be invoked from the browser as server actions (no auth bypass on arbitrary squads).
  */
 import { supabaseAdmin } from '@/lib/supabase';
-import { totalCredited } from '@/lib/payment-status';
+import { creditedAmount, totalCredited } from '@/lib/payment-status';
 import { getEventsCatalogue } from '@/lib/events-catalogue';
 import { fetchAllRows, fetchInChunks } from '@/lib/db-fetch-all';
 
@@ -317,8 +317,8 @@ export function sumSquadFees(list: SquadFeeBreakdown[]): SquadFeeBreakdown {
 /**
  * College-level fee rules applied on top of the per-squad fees:
  *  - exempt colleges (host ACSCE) pay nothing;
- *  - from LATE_FINE_FROM, a college with entries that has not paid anything before that moment
- *    owes LATE_FINE_AMOUNT once (added to its first squad so every per-squad total still adds up).
+ *  - from LATE_FINE_FROM, a college with entries whose payments made before that moment do not
+ *    cover its entry fee owes LATE_FINE_AMOUNT once (added to its first squad so every per-squad total still adds up).
  */
 async function applyCollegeFeeRules(squadIds: string[], bySquad: Map<string, SquadFeeBreakdown>): Promise<void> {
   const { data: squads } = await supabaseAdmin.from('squads').select('id, gender, colleges (code)').in('id', squadIds);
@@ -330,9 +330,15 @@ async function applyCollegeFeeRules(squadIds: string[], bySquad: Map<string, Squ
   if (Date.now() < LATE_FINE_FROM.getTime()) return;
   const entryFee = squadIds.reduce((sum, id) => sum + (bySquad.get(id)?.totalAmount || 0), 0);
   if (entryFee <= 0) return;
-  const { data: payments } = await supabaseAdmin.from('payments').select('created_at').in('squad_id', squadIds);
-  const paidInTime = (payments || []).some((p: any) => new Date(p.created_at).getTime() < LATE_FINE_FROM.getTime());
-  if (paidInTime) return;
+  const { data: payments } = await supabaseAdmin
+    .from('payments')
+    .select('status, amount_received, amount_submitted, created_at')
+    .in('squad_id', squadIds);
+  // Money in before the cutoff (receipts under verification count, rejected ones do not)
+  const paidBefore = (payments || [])
+    .filter((p: any) => p.status !== 'REJECTED' && new Date(p.created_at).getTime() < LATE_FINE_FROM.getTime())
+    .reduce((sum: number, p: any) => sum + (p.status === 'VERIFIED' ? creditedAmount(p) : Number(p.amount_submitted || 0)), 0);
+  if (paidBefore >= entryFee) return;
   const target = ((squads as any[]) || []).find((s) => s.gender === 'men')?.id || squadIds[0];
   const f = bySquad.get(target);
   if (f) bySquad.set(target, { ...f, totalAmount: f.totalAmount + LATE_FINE_AMOUNT, lateFine: LATE_FINE_AMOUNT });
