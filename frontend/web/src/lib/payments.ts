@@ -50,8 +50,8 @@ export interface SquadFeeBreakdown {
   totalAmount: number;
 }
 
-/** Host college and other colleges that never pay the entry fee: fee is 0 and status is set by hand. */
-export const FEE_EXEMPT_COLLEGE_CODES = ['ACSCE'];
+/** Host college (ACSCE) and the organizing university (VTU) never pay the entry fee: fee is 0 and status is set by hand. */
+export const FEE_EXEMPT_COLLEGE_CODES = ['ACSCE', 'VTU'];
 /** Registration without a fine ends 29 Nov 2026 at midnight; from 30 Nov 00:00 IST each college pays this once. */
 export const LATE_FINE_FROM = new Date('2026-11-30T00:00:00+05:30');
 export const LATE_FINE_AMOUNT = 1000;
