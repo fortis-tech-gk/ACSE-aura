@@ -321,7 +321,7 @@ export function sumSquadFees(list: SquadFeeBreakdown[]): SquadFeeBreakdown {
  *    cover its entry fee owes LATE_FINE_AMOUNT once (added to its first squad so every per-squad total still adds up).
  */
 async function applyCollegeFeeRules(squadIds: string[], bySquad: Map<string, SquadFeeBreakdown>): Promise<void> {
-  const { data: squads } = await supabaseAdmin.from('squads').select('id, gender, colleges (code)').in('id', squadIds);
+  const { data: squads } = await supabaseAdmin.from('squads').select('id, gender, colleges (id, code)').in('id', squadIds);
   const code = String(one((squads as any[])?.[0]?.colleges)?.code || '').toUpperCase();
   if (FEE_EXEMPT_COLLEGE_CODES.includes(code)) {
     for (const [id, f] of bySquad) bySquad.set(id, { ...f, totalAmount: 0, lateFine: 0 });
@@ -330,6 +330,13 @@ async function applyCollegeFeeRules(squadIds: string[], bySquad: Map<string, Squ
   if (Date.now() < LATE_FINE_FROM.getTime()) return;
   const entryFee = squadIds.reduce((sum, id) => sum + (bySquad.get(id)?.totalAmount || 0), 0);
   if (entryFee <= 0) return;
+  // Snapshot taken just before the cutoff: a college that was fully paid then is never fined
+  const { data: snap } = await supabaseAdmin
+    .from('fee_snapshots')
+    .select('fully_paid')
+    .eq('college_id', (squads as any[])?.[0]?.colleges ? one((squads as any[])[0].colleges)?.id ?? '' : '')
+    .maybeSingle();
+  if (snap?.fully_paid) return;
   const { data: payments } = await supabaseAdmin
     .from('payments')
     .select('status, amount_received, amount_submitted, created_at')
