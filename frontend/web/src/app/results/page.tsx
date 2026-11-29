@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase';
 import { Navbar } from '@/components/layout/Navbar';
+import { compareToRecord, formatRecordMark, holderLine, markKind, type EventRecord } from '@/lib/records';
 import AutoRefresh from './AutoRefresh';
 import './results.css';
 
@@ -27,7 +28,7 @@ function showTime(sec: number): string {
   return m ? `${m}:${rest.padStart(5, '0')}` : rest;
 }
 
-type Row = { place: number | null; bib: number | null; name: string; college: string; mark: string; note: string };
+type Row = { place: number | null; bib: number | null; name: string; college: string; mark: string; note: string; value?: number | null };
 
 /** Decathlon / Heptathlon: total World Athletics points and place come from the database standings */
 function rankCombined(h: any, standings?: Map<string, any>): Row[] {
@@ -41,12 +42,13 @@ function rankCombined(h: any, standings?: Map<string, any>): Row[] {
       bib: p?.bid_number ?? null,
       name: p?.sslc_name || 'Athlete',
       college: college?.code || '',
+      value: st && done && st.classified ? Number(st.total) : null,
       mark: st && done ? `${st.total} pts` : '',
       note: st && !st.classified && done ? 'Not classified' : '',
       order: st?.classified ? st.rank : 999,
     };
   });
-  return rows.sort((x: any, y: any) => x.order - y.order || String(x.name).localeCompare(String(y.name))).map((r: any) => ({ place: r.place, bib: r.bib, name: r.name, college: r.college, mark: r.mark, note: r.note }));
+  return rows.sort((x: any, y: any) => x.order - y.order || String(x.name).localeCompare(String(y.name))).map((r: any) => ({ place: r.place, bib: r.bib, name: r.name, college: r.college, mark: r.mark, note: r.note, value: r.value }));
 }
 
 /** Ranked rows for one heat: times ascending, field best valid mark, vertical best height cleared */
@@ -109,7 +111,7 @@ function combinedBreakdown(h: any, standings: Map<string, any>, discs: any[]) {
 }
 
 async function load() {
-  const [heatsRes, standingsRes] = await Promise.all([
+  const [heatsRes, standingsRes, recordsRes] = await Promise.all([
     supabaseAdmin
       .from('heats')
       .select(
@@ -125,6 +127,8 @@ async function load() {
       )
       .in('status', ['IN_PROGRESS', 'ON_TRACK', 'COMPLETED', 'OFFICIAL']),
     supabaseAdmin.rpc('get_championship_standings'),
+    // Records are optional: if the table is not there yet the page simply shows no records
+    supabaseAdmin.from('event_records').select('event_code, kind, mark, holder, college, year, meet'),
   ]);
   // Combined events (decathlon / heptathlon): ranked by the database, which applies the tie-break
   const combinedIds = [...new Set(((heatsRes.data || []) as any[]).map((h) => one<any>(h.events)).filter((e) => e?.category === 'combined').map((e) => e.id))];
@@ -136,15 +140,17 @@ async function load() {
     })
   );
   const discs = combinedIds.length ? (await supabaseAdmin.from('combined_disciplines').select('event_code, seq, code, name, day, kind').order('seq')).data || [] : [];
-  return { heats: heatsRes.data || [], standings: (standingsRes.data || {}) as any, combined: [...combined.entries()], discs, error: heatsRes.error?.message || null };
+  return { heats: heatsRes.data || [], standings: (standingsRes.data || {}) as any, combined: [...combined.entries()], discs, records: (recordsRes.error ? [] : recordsRes.data || []) as EventRecord[], error: heatsRes.error?.message || null };
 }
 
 // Every spectator's tab re-renders this page every 15 s. During the meet that is hundreds of
 // viewers, so the (heavy) results read is shared: one database read per 10 s for everyone.
-const loadShared = unstable_cache(load, ['public-results-v1'], { revalidate: 10 });
+const loadShared = unstable_cache(load, ['public-results-v2'], { revalidate: 10 });
 
 export default async function ResultsPage() {
-  const { heats, standings, combined, discs, error } = await loadShared();
+  const { heats, standings, combined, discs, records, error } = await loadShared();
+  const recordsByEvent = new Map<string, { VTU?: EventRecord; NATIONAL?: EventRecord }>();
+  for (const r of records) recordsByEvent.set(r.event_code, { ...recordsByEvent.get(r.event_code), [r.kind]: r });
   const combinedById = new Map<string, any>(combined as [string, any][]);
   const allDiscs = (discs || []) as any[];
 
@@ -218,8 +224,21 @@ export default async function ResultsPage() {
               <h2>
                 {ev.name} {GENDER[ev.gender] ? <span className="results-tag">{GENDER[ev.gender]}</span> : null}
               </h2>
+              {(() => {
+                const rec = recordsByEvent.get(ev.code);
+                const mk = markKind(ev.category);
+                if (!rec?.VTU && !rec?.NATIONAL) return null;
+                return (
+                  <p className="results-records">
+                    {rec.NATIONAL && <span><b>National Record:</b> {formatRecordMark(mk, Number(rec.NATIONAL.mark))} <em>{holderLine(rec.NATIONAL)}</em></span>}
+                    {rec.VTU && <span><b>VTU Record:</b> {formatRecordMark(mk, Number(rec.VTU.mark))} <em>{holderLine(rec.VTU)}</em></span>}
+                  </p>
+                );
+              })()}
               {hs.map((h) => {
                 const rows = rankHeat(h, combinedById);
+                const recs = recordsByEvent.get(ev.code);
+                const mk = markKind(ev.category);
                 const live = !['COMPLETED', 'OFFICIAL'].includes(h.status);
                 return (
                   <div key={h.id} className="results-heat">
@@ -239,7 +258,16 @@ export default async function ResultsPage() {
                             <td>{r.bib ?? ''}</td>
                             <td className="results-left">{r.name}</td>
                             <td>{r.college}</td>
-                            <td className="results-strong" title={r.note || undefined}>{r.mark}{r.note ? ` (${r.note})` : ''}</td>
+                            <td className="results-strong" title={r.note || undefined}>
+                              {r.mark}{r.note ? ` (${r.note})` : ''}
+                              {(() => {
+                                const nat = compareToRecord(mk, r.value, recs?.NATIONAL ? Number(recs.NATIONAL.mark) : null);
+                                const vtu = compareToRecord(mk, r.value, recs?.VTU ? Number(recs.VTU.mark) : null);
+                                if (nat) return <span className="results-rec">{nat === 'BROKEN' ? 'NEW NR' : 'EQUALS NR'}</span>;
+                                if (vtu) return <span className="results-rec">{vtu === 'BROKEN' ? 'NEW VTU RECORD' : 'EQUALS VTU RECORD'}</span>;
+                                return null;
+                              })()}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

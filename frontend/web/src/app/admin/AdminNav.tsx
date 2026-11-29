@@ -20,6 +20,7 @@ const ADMIN_LINKS: { href: string; label: string }[] = [
   { href: '/admin/heats', label: '⏱️ Track Heats' },
   { href: '/admin/photo-finish', label: '📸 Photo Finish' },
   { href: '/admin/results', label: '✏️ Results & Corrections' },
+  { href: '/admin/records', label: '🏅 VTU & National Records' },
   { href: '/admin/score-sheets', label: '🖨️ Blank Score Sheets' },
   { href: '/admin/delegations', label: '📋 Delegations' },
   { href: '/registration-desk', label: '✅ Arrivals' },

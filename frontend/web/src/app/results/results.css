@@ -26,3 +26,7 @@
 .results-empty { color: #64748b; text-align: center; padding: 12px; }
 .results-foot { text-align: center; margin-top: 24px; }
 .results-foot a { color: var(--accent-secondary); font-weight: 700; }
+
+.results-records { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-secondary, #475569); margin: 0 0 8px; }
+.results-records em { font-style: normal; color: #64748b; }
+.results-rec { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; white-space: nowrap; }
