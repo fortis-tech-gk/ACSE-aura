@@ -22,6 +22,8 @@ export interface FeeBreakdown {
   relayMembersBilled: number;
   relayFeeTotal: number;
   relayTeams: { eventId: string; code: string; name: string; members: number; billedMembers: number; fee: number }[];
+  /** Late-registration fine included in totalAmount and in one division's fee */
+  lateFine?: number;
   totalAmount: number;
   totalPaid: number;
   balanceDue: number;
@@ -174,6 +176,7 @@ export async function getSquadFeeBreakdownAction(): Promise<{
       relayMembersBilled: feeCalc.relayMembersBilled,
       relayFeeTotal: feeCalc.relayFeeTotal,
       relayTeams: feeCalc.relayTeams,
+      lateFine: feeCalc.lateFine || 0,
       totalAmount,
       totalPaid,
       balanceDue,
@@ -203,6 +206,7 @@ export async function getSquadFeeBreakdownAction(): Promise<{
       relayMembersBilled: shownFees.relayMembersBilled,
       relayFeeTotal: shownFees.relayFeeTotal,
       relayTeams: shownFees.relayTeams,
+      lateFine: shownFees.lateFine || 0,
       totalAmount: shownFees.totalAmount,
       totalPaid: dueIds.length > 0 ? shownFees.totalAmount - currentDue : totalPaid,
       balanceDue: currentDue,

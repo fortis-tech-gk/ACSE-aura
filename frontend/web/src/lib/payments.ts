@@ -45,8 +45,16 @@ export interface SquadFeeBreakdown {
   relayMembersBilled: number;
   relayFeeTotal: number;
   relayTeams: RelayTeamFee[];
+  /** Late-registration fine included in totalAmount (0 when none) */
+  lateFine?: number;
   totalAmount: number;
 }
+
+/** Host college and other colleges that never pay the entry fee: fee is 0 and status is set by hand. */
+export const FEE_EXEMPT_COLLEGE_CODES = ['ACSCE'];
+/** Registration without a fine ends 29 Nov 2026 at midnight; from 30 Nov 00:00 IST each college pays this once. */
+export const LATE_FINE_FROM = new Date('2026-11-30T00:00:00+05:30');
+export const LATE_FINE_AMOUNT = 1000;
 
 export const REGULAR_EVENT_FEE = 100;
 export const HALF_MARATHON_FEE = 100;
@@ -290,6 +298,7 @@ export function sumSquadFees(list: SquadFeeBreakdown[]): SquadFeeBreakdown {
     total.relayMembersBilled += f.relayMembersBilled;
     total.relayFeeTotal += f.relayFeeTotal;
     total.totalAmount += f.totalAmount;
+    total.lateFine = (total.lateFine || 0) + (f.lateFine || 0);
     for (const t of f.relayTeams) {
       const prev = relays.get(t.eventId);
       relays.set(
@@ -305,6 +314,30 @@ export function sumSquadFees(list: SquadFeeBreakdown[]): SquadFeeBreakdown {
   return total;
 }
 
+/**
+ * College-level fee rules applied on top of the per-squad fees:
+ *  - exempt colleges (host ACSCE) pay nothing;
+ *  - from LATE_FINE_FROM, a college with entries that has not paid anything before that moment
+ *    owes LATE_FINE_AMOUNT once (added to its first squad so every per-squad total still adds up).
+ */
+async function applyCollegeFeeRules(squadIds: string[], bySquad: Map<string, SquadFeeBreakdown>): Promise<void> {
+  const { data: squads } = await supabaseAdmin.from('squads').select('id, gender, colleges (code)').in('id', squadIds);
+  const code = String(one((squads as any[])?.[0]?.colleges)?.code || '').toUpperCase();
+  if (FEE_EXEMPT_COLLEGE_CODES.includes(code)) {
+    for (const [id, f] of bySquad) bySquad.set(id, { ...f, totalAmount: 0, lateFine: 0 });
+    return;
+  }
+  if (Date.now() < LATE_FINE_FROM.getTime()) return;
+  const entryFee = squadIds.reduce((sum, id) => sum + (bySquad.get(id)?.totalAmount || 0), 0);
+  if (entryFee <= 0) return;
+  const { data: payments } = await supabaseAdmin.from('payments').select('created_at').in('squad_id', squadIds);
+  const paidInTime = (payments || []).some((p: any) => new Date(p.created_at).getTime() < LATE_FINE_FROM.getTime());
+  if (paidInTime) return;
+  const target = ((squads as any[]) || []).find((s) => s.gender === 'men')?.id || squadIds[0];
+  const f = bySquad.get(target);
+  if (f) bySquad.set(target, { ...f, totalAmount: f.totalAmount + LATE_FINE_AMOUNT, lateFine: LATE_FINE_AMOUNT });
+}
+
 /** College-wide fees (both divisions) for the college of `squadId`. */
 export async function calculateCollegeFees(squadId: string): Promise<{
   squadIds: string[];
@@ -313,6 +346,7 @@ export async function calculateCollegeFees(squadId: string): Promise<{
 }> {
   const squadIds = await getCollegeSquadIds(squadId);
   const bySquad = await calculateFeesForSquads(squadIds);
+  await applyCollegeFeeRules(squadIds, bySquad);
   return { squadIds, bySquad, combined: sumSquadFees(squadIds.map((id) => bySquad.get(id) ?? emptySquadFees())) };
 }
 

@@ -321,6 +321,13 @@ export default function PaymentClient({ breakdown, fullBreakdown, payments, squa
                 <span style={{ color: 'var(--success)', fontWeight: 700 }}>FREE (₹0)</span>
               </div>
 
+              {(breakdown.lateFine || 0) > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.6rem', borderBottom: '1px solid var(--border-color)' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Late registration fine (registration after 29 Nov, once per college)</span>
+                  <span style={{ fontWeight: 700 }}>₹{breakdown.lateFine}</span>
+                </div>
+              )}
+
               {(breakdown.divisions || []).map((d) => (
                 <div key={d.squadId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>
