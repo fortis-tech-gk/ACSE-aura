@@ -2,7 +2,7 @@
 
 import { DIVISION_FILTER_OPTIONS } from '@/lib/college-regions';
 
-/** VTU division filter (Bengaluru, Belagavi, Kalaburagi, Mysuru, Unassigned) for admin pages */
+/** VTU division filter (8 divisions + Unassigned) for admin pages */
 export default function DivisionSelect({
   value,
   onChange,

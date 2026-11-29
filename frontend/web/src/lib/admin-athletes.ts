@@ -15,7 +15,7 @@ export interface AthleteFilters {
   q?: string;
   /** college code */
   college?: string;
-  /** VTU division (Bengaluru, Belagavi, Kalaburagi, Mysuru or Unassigned) */
+  /** VTU division (one of the 8 divisions, or Unassigned) */
   division?: string;
   gender?: 'men' | 'women' | string;
   /** normalized payment status: VERIFIED | SUBMITTED | REJECTED | DRAFT */
