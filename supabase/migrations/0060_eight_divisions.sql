@@ -14,6 +14,10 @@ ALTER TABLE public.colleges DROP CONSTRAINT IF EXISTS colleges_region_check;
 UPDATE public.colleges c
    SET region = v.region
   FROM (VALUES
+  ('GECARSI', 'Central Karnataka'),
+  ('GECMOSA', 'Central Karnataka'),
+  ('JNNEWCE', 'Central Karnataka'),
+  ('KSRSAC', 'Central Bengaluru'),
   ('AAAD', 'North Bengaluru'),
   ('ACE', 'North Bengaluru'),
   ('ACET', 'North Bengaluru'),
