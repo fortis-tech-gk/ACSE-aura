@@ -91,7 +91,7 @@ UPDATE public.colleges c
   ('GECKUSH', 'Mysuru'),
   ('GECRAMA', 'Mysuru'),
   ('GIT', 'Belagavi'),
-  ('GITW', 'Mysuru'),
+  ('GITW', 'North Bengaluru'),
   ('GMIT', 'Central Karnataka'),
   ('GNDEC', 'Kalaburagi'),
   ('GSAP', 'North Bengaluru'),

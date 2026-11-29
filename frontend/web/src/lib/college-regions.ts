@@ -97,7 +97,7 @@ const CODE_TO_DIVISION: Record<string, VtuDivision> = {
   GECRAMA: 'Mysuru',
   GECTALA: 'Belagavi',
   GIT: 'Belagavi',
-  GITW: 'Mysuru',
+  GITW: 'North Bengaluru',
   GMDIT: 'Mysuru',
   GMIT: 'Central Karnataka',
   GNDEC: 'Kalaburagi',
