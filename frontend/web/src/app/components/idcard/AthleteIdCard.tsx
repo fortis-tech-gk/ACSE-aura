@@ -5,6 +5,7 @@
  * One card per printed page (named @page `idcard`), so "Save as PDF" gives a print-ready 4×6 PDF.
  */
 import QRCode from 'react-qr-code';
+import { collegeDivision } from '@/lib/college-regions';
 import './idcard.css';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -25,7 +26,7 @@ export type IdCardAthlete = {
   date_of_birth?: string | null;
   blood_group?: string | null;
   qr_token?: string | null;
-  squads?: { squad_code?: string | null; colleges?: { name?: string | null; code?: string | null } | null } | null;
+  squads?: { squad_code?: string | null; colleges?: { name?: string | null; code?: string | null; region?: string | null } | null } | null;
   registrations?: { kind?: string | null; events?: { name?: string | null } | null }[] | null;
 };
 
@@ -42,6 +43,7 @@ export default function AthleteIdCard({ athlete }: { athlete: IdCardAthlete }) {
   const name = (athlete.sslc_name || '').toUpperCase();
   const college = athlete.squads?.colleges;
   const collegeCode = college?.code || athlete.squads?.squad_code || '—';
+  const division = collegeDivision(college?.code, college?.region);
   const events = [...(athlete.registrations || [])]
     .filter((r) => r.events?.name)
     .sort((a, b) => (KIND_ORDER[a.kind || ''] ?? 9) - (KIND_ORDER[b.kind || ''] ?? 9))
@@ -132,6 +134,11 @@ export default function AthleteIdCard({ athlete }: { athlete: IdCardAthlete }) {
             {name || '—'}
           </div>
           <div className="idc-college">{college?.name || ''}</div>
+          {division && (
+            <div className="idc-division">
+              <span>DIVISION</span> {division.toUpperCase()}
+            </div>
+          )}
 
           <div className="idc-code">
             <span className="idc-k">COLLEGE CODE</span>

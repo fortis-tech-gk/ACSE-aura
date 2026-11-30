@@ -35,7 +35,7 @@ const PROFILE_COLUMNS =
 const REG_EMBED = 'registrations(id, kind, event_id, events(id, name, code, category))';
 
 function squadEmbed(innerCollege: boolean) {
-  return `squads!inner(id, gender, squad_code, payment_status, ped_name, ped_phone, colleges${innerCollege ? '!inner' : ''}(name, code, district))`;
+  return `squads!inner(id, gender, squad_code, payment_status, ped_name, ped_phone, colleges${innerCollege ? '!inner' : ''}(name, code, district, region))`;
 }
 
 /** Characters that would break a PostgREST or=(...) filter, or act as wildcards */

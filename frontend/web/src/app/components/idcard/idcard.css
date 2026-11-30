@@ -346,6 +346,18 @@
   text-transform: uppercase;
   color: var(--idc-ink);
 }
+.idc-division {
+  margin-top: 2px;
+  font-size: 7.2px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--idc-navy);
+}
+.idc-division span {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--idc-navy-2);
+}
 .idc-code {
   display: flex;
   align-items: center;
