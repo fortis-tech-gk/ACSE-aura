@@ -1,0 +1,100 @@
+/* AURA 2026 pass mockups — same frame as the athlete card (idcard.css), plus a type colour */
+body { margin: 0; background: #e9edf3; font-family: 'Montserrat', system-ui, sans-serif; color: #111827; }
+.page-head { max-width: 1760px; margin: 0 auto; padding: 22px 24px 4px; }
+.page-head h1 { margin: 0; font-size: 22px; color: #0f172a; }
+.page-head h1 span { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #b45309; margin-left: 8px; }
+.page-head p { margin: 6px 0 0; max-width: 110ch; font-size: 13px; color: #475569; line-height: 1.5; }
+.grid { display: flex; flex-wrap: wrap; gap: 28px; padding: 18px 24px 40px; max-width: 1760px; margin: 0 auto; }
+figure { margin: 0; }
+figcaption { font-size: 12px; color: #475569; margin-bottom: 8px; max-width: 4in; line-height: 1.4; }
+figcaption b { color: #0f172a; font-size: 13px; }
+
+/* type colours */
+.t-faculty { --type: #1d4ed8; --type-2: #1e3a8a; }
+.t-ped     { --type: #6d28d9; --type-2: #4c1d95; }
+.t-vol     { --type: #15803d; --type-2: #14532d; }
+.t-off     { --type: #b91c1c; --type-2: #7f1d1d; }
+
+.card {
+  --navy: #0f1e3d; --navy-2: #1b2f5c; --gold: #c9a24a; --gold-2: #f3dc94; --gold-3: #9a7426; --maroon: #8b1a1a; --muted: #4b5563;
+  position: relative; width: 4in; height: 6in; overflow: hidden; border-radius: 14px; display: flex; flex-direction: column;
+  background: radial-gradient(120% 60% at 50% 0%, #fff 0%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #fdfbf6 0%, #fbf8f1 55%, #f3efe5 100%);
+  box-shadow: 0 10px 30px rgba(15,30,61,.18), 0 0 0 1px rgba(201,162,74,.45);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.card * { box-sizing: border-box; }
+.bg { position: absolute; inset: 0; pointer-events: none; }
+.stripe { position: absolute; height: 5px; width: 170px; right: -48px; top: 26px; transform: rotate(45deg); background: linear-gradient(90deg, var(--gold-3), var(--gold-2), var(--gold)); }
+.stripe.s2 { top: 40px; right: -60px; height: 2.5px; }
+.wave { position: absolute; left: 0; right: 0; bottom: 40px; width: 100%; height: 78px; }
+.wg { fill: var(--gold); } .wn { fill: var(--navy); }
+
+.head { position: relative; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 6px; padding: 12px 14px 7px;
+  border-bottom: 1.5px solid transparent; border-image: linear-gradient(90deg, transparent, var(--gold), transparent) 1; }
+.head img { width: 52px; height: 52px; object-fit: contain; }
+.ht { text-align: center; line-height: 1.15; }
+.univ { font-family: 'Cinzel', serif; font-weight: 800; font-size: 9.6px; white-space: nowrap; color: var(--navy); text-transform: uppercase; }
+.meet { margin-top: 2px; font-weight: 700; font-size: 7.6px; color: var(--navy-2); text-transform: uppercase; }
+.org { margin-top: 3px; font-size: 6.6px; font-style: italic; font-weight: 600; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.host { font-family: 'Cinzel', serif; font-weight: 900; font-size: 11.2px; color: var(--maroon); }
+.hsub { font-size: 6.4px; font-weight: 600; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+.title { position: relative; text-align: center; padding: 3px 0 0; }
+.dr { font-family: 'Cinzel', serif; font-weight: 800; font-size: 11px; letter-spacing: .42em; margin-right: -.42em; color: var(--maroon); }
+.aura { font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 42px; line-height: .95; letter-spacing: .06em; margin-right: -.06em;
+  background: linear-gradient(180deg, #fff3c4 0%, #e9c768 28%, #b8862b 52%, #f2d785 70%, #8f6720 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: .6px rgba(110,76,16,.55); }
+.yr { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Cinzel', serif; font-weight: 700; font-size: 10.5px; letter-spacing: .5em; color: var(--navy); }
+.yr span:nth-child(2) { margin-right: -.5em; }
+.rule { width: 64px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--gold)); } .rule.r { background: linear-gradient(90deg, var(--gold), transparent); }
+
+/* the big type bar: readable from across the food counter */
+.typebar { position: relative; margin: 6px 0 0; padding: 5px 0 4px; text-align: center; color: #fff;
+  background: linear-gradient(90deg, var(--type-2), var(--type) 20%, var(--type) 80%, var(--type-2));
+  border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); }
+.typebar span { font-family: 'Cinzel', serif; font-weight: 900; font-size: 20px; letter-spacing: .22em; margin-right: -.22em; }
+
+.body { position: relative; flex: 1; display: grid; grid-template-columns: 122px 1fr; gap: 12px; padding: 9px 14px 0; min-height: 0; }
+.left { display: flex; flex-direction: column; align-items: center; }
+.qr { position: relative; width: 118px; height: 118px; padding: 6px; background: #fff; border-radius: 10px; border: 1px solid rgba(201,162,74,.7); box-shadow: 0 3px 8px rgba(15,30,61,.2); }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr .c { position: absolute; width: 12px; height: 12px; border: 2px solid var(--type); }
+.qr .tl { top: -3px; left: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 4px; }
+.qr .tr { top: -3px; right: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 4px; }
+.qr .bl { bottom: -3px; left: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 4px; }
+.qr .br { bottom: -3px; right: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 4px; }
+.qrl { margin-top: 5px; font-size: 6.4px; font-weight: 800; letter-spacing: .16em; color: var(--navy); text-align: center; }
+.pass { width: 118px; margin-top: 8px; border-radius: 7px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,30,61,.25); }
+.pl { background: var(--type); color: #fff; text-align: center; font-size: 7.2px; font-weight: 800; letter-spacing: .32em; padding: 3px 0; }
+.pn { background: linear-gradient(180deg, #f6e3a6 0%, #d9b45c 55%, #c19a45 100%); color: var(--navy); text-align: center; font-family: 'Cinzel', serif; font-weight: 900; font-size: 26px; line-height: 1.2; }
+.chips { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 7px; }
+.chip { padding: 3px 8px; border-radius: 999px; font-size: 7px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.chip.yes { background: #e7f6ec; color: #14532d; border: 1px solid #86c99f; }
+.chip.stay { background: #eef2ff; color: #3730a3; border: 1px solid #a5b4fc; }
+
+.right { min-width: 0; display: flex; flex-direction: column; padding-bottom: 62px; }
+.band { align-self: flex-start; max-width: 100%; padding: 2px 14px 2px 9px; font-size: 7.2px; font-weight: 800; letter-spacing: .2em; color: var(--navy);
+  background: linear-gradient(90deg, #f0d68a, #c9a24a); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.name { margin-top: 5px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 17px; line-height: 1.08; color: var(--navy); }
+.college { margin-top: 5px; font-size: 7.6px; font-weight: 700; line-height: 1.35; letter-spacing: .05em; text-transform: uppercase; }
+.college small { font-size: 6.6px; color: var(--muted); letter-spacing: .1em; }
+.row { padding: 5px 0; border-bottom: 1px solid rgba(201,162,74,.45); }
+.k { font-size: 6.6px; font-weight: 800; letter-spacing: .16em; color: var(--navy-2); }
+.v { font-family: 'Cinzel', serif; font-weight: 800; font-size: 11.5px; line-height: 1.2; }
+.row.blank { border-bottom: 0; padding-top: 7px; }
+.line { height: 22px; border-bottom: 1.4px solid #6b7280; }
+.note { margin-top: auto; padding: 4px 0 6px; font-size: 6px; font-weight: 600; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; line-height: 1.4; }
+
+.foot { position: relative; height: 40px; flex: 0 0 40px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 12px;
+  background: var(--navy); color: #fff; border-top: 2px solid var(--gold); }
+.fi { display: flex; align-items: center; gap: 6px; }
+.ico svg { width: 15px; height: 15px; display: block; } .ico path { fill: var(--gold); }
+.fd { font-family: 'Cinzel', serif; font-weight: 800; font-size: 12px; white-space: nowrap; }
+.fv { font-size: 6.6px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1.35; }
+.fs { width: 1.5px; height: 22px; background: var(--gold); }
+
+@page { size: 4in 6in; margin: 0; }
+@media print {
+  body { background: none; } .page-head, figcaption { display: none; }
+  .grid { display: block; padding: 0; } .card { border-radius: 0; box-shadow: none; break-after: page; }
+}
