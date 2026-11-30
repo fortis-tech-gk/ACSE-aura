@@ -248,7 +248,7 @@ const CODE_TO_DIVISION: Record<string, VtuDivision> = {
   VTUPGM: 'Mysuru',
   VTUPGT: 'Belagavi',
   VVCE: 'Mysuru',
-  VVIT: 'Mysuru',
+  VVIET: 'Mysuru',
   VVITB: 'North Bengaluru',
   WCA: 'Mysuru',
   YIT: 'Mangalore',
