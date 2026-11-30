@@ -10,6 +10,7 @@ import { Platform } from 'react-native';
 import * as Print from 'expo-print';
 import { MEET } from '@/lib/config';
 import { fmtDay, fmtTime } from '@/lib/format';
+import { mqsFor } from '@/lib/officials/mqs';
 import type { SheetHeat } from './ScoreSheet';
 
 export type PrintCol = { title: string; sub?: string };
@@ -71,6 +72,10 @@ export function sheetHtml(p: PrintSheet): string {
   ]
     .map(([k, v]) => `<td><div class="k">${k}</div><div class="v">${esc(v)}</div></td>`)
     .join('');
+  const mqs = mqsFor(p.heat.events.code);
+  const mqsCell = mqs
+    ? `<td><div class="k">AIU MQS 2026-27</div><div class="v">${esc(mqs.mqs)}</div><div class="k">Rs. 3000 fine below ${esc(mqs.fine)}</div></td>`
+    : '';
   const sigs = p.signatures
     .map(
       (r, i) => `<div class="sig"><div class="sigt">${esc(r)}</div>
@@ -99,7 +104,7 @@ export function sheetHtml(p: PrintSheet): string {
   td.l { text-align: left; }
   td.shade { background: #e5e7eb; }
   tr.dim td { color: #6b7280; }
-  .info td { text-align: left; width: 16.6%; }
+  .info td { text-align: left; }
   .info .k { font-size: 8.5px; font-weight: 800; color: #4b5563; }
   .info .v { font-size: 12px; font-weight: 800; }
   .off { color: #9ca3af; }
@@ -119,7 +124,7 @@ export function sheetHtml(p: PrintSheet): string {
     <div><b>Organised by:</b> Visvesvaraya Technological University, Belagavi</div>
   </div>
   <div class="banner">${esc(p.title)}</div>
-  <table class="info"><tr>${info}<td><div class="k">HEAT No. / SEMI-FINAL / FINAL</div><div class="v">${stageCell}</div></td></tr></table>
+  <table class="info"><tr>${info}<td><div class="k">HEAT No. / SEMI-FINAL / FINAL</div><div class="v">${stageCell}</div></td>${mqsCell}</tr></table>
   ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
   ${p.tables.map(table).join('')}
   <div class="sigs">${sigs}</div>

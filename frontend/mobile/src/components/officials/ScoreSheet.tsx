@@ -10,6 +10,7 @@ import { MEET } from '@/lib/config';
 import { fmtDay, fmtTime } from '@/lib/format';
 import { Button, colors } from '@/components/ui';
 import { notify } from '@/lib/officials/confirm';
+import { mqsFor } from '@/lib/officials/mqs';
 import { printSheet, type PrintSheet } from './printSheet';
 
 const INK = '#111827';
@@ -54,6 +55,7 @@ export type SheetHeat = {
 /** EVENT No. / EVENT / DATE / GROUP / TIME Hrs. / HEAT No. – SEMI-FINAL – FINAL boxes */
 export function SheetInfo({ heat, startAt, extra }: { heat: SheetHeat; startAt?: string | null; extra?: React.ReactNode }) {
   const stage = STAGE_TEXT[heat.stage] || heat.stage;
+  const mqs = mqsFor(heat.events.code);
   return (
     <View style={s.info}>
       <InfoBox label="EVENT No." value={heat.events.code} />
@@ -76,6 +78,13 @@ export function SheetInfo({ heat, startAt, extra }: { heat: SheetHeat; startAt?:
           {!['HEAT', 'SEMI-FINAL', 'FINAL'].includes(stage) ? `  ${stage} ${heat.heat_number}` : ''}
         </Text>
       </View>
+      {mqs && (
+        <View style={[s.infoBox, { flexGrow: 2 }]}>
+          <Text style={s.infoLabel}>AIU MQS 2026-27</Text>
+          <Text style={s.infoValue}>{mqs.mqs}</Text>
+          <Text style={s.infoLabel}>Rs. 3000 fine below {mqs.fine}</Text>
+        </View>
+      )}
       {extra}
     </View>
   );

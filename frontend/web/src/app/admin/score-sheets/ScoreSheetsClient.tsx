@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { mqsFor } from '@/lib/mqs';
 
 type Ev = { id: string; code: string; name: string; gender: string | null; category: string | null };
 type Kind = 'track' | 'field' | 'vertical' | 'combined';
@@ -25,6 +26,7 @@ function kindOf(e: Ev): Kind | null {
 const KIND_LABEL: Record<Kind, string> = { track: 'Track / relay / road', field: 'Throws and horizontal jumps', vertical: 'High jump and pole vault', combined: 'Decathlon and heptathlon (one sheet per day)' };
 
 function Info({ e, stage }: { e: Ev; stage: boolean }) {
+  const mqs = mqsFor(e.code);
   return (
     <table className="bs-info">
       <tbody>
@@ -38,6 +40,13 @@ function Info({ e, stage }: { e: Ev; stage: boolean }) {
             <div className="k">HEAT No. / SEMI-FINAL / FINAL</div>
             <div className="v">{stage ? 'HEAT ___ / SEMI-FINAL / FINAL' : 'FINAL'}</div>
           </td>
+          {mqs && (
+            <td>
+              <div className="k">AIU MQS 2026-27</div>
+              <div className="v">{mqs.mqs}</div>
+              <div className="k">Rs. 3000 fine below {mqs.fine}</div>
+            </td>
+          )}
         </tr>
       </tbody>
     </table>
