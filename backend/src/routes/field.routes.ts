@@ -6,8 +6,26 @@ import { sendDbError } from '../utils/db-error';
 
 export const fieldRouter = Router();
 
+/**
+ * Trials of a throw / jump flight: 6 in a straight final (best 8 after 3), but only 3 in the HEATS of
+ * everyone and in the fresh FINAL of the best 8 that follows it (30-11-2026).
+ */
+async function maxFieldRounds(heatId: string): Promise<number> {
+  const { data: h } = await supabase.from('heats').select('event_id, stage').eq('id', heatId).maybeSingle();
+  if (!h) return 6;
+  if (h.stage === 'HEATS') return 3;
+  if (h.stage !== 'FINAL') return 6;
+  const { count } = await supabase.from('heats').select('id', { count: 'exact', head: true }).eq('event_id', h.event_id).eq('stage', 'HEATS');
+  return (count || 0) > 0 ? 3 : 6;
+}
+
 fieldRouter.use(authenticate);
 fieldRouter.use(requireRole(['meet_admin', 'referee']));
+
+async function heatIdOfEntry(heatAthleteId: string): Promise<string> {
+  const { data } = await supabase.from('heat_athletes').select('heat_id').eq('id', heatAthleteId).maybeSingle();
+  return data?.heat_id || '';
+}
 
 /**
  * GET /api/field/heats/:heatId
@@ -46,6 +64,7 @@ fieldRouter.get('/heats/:heatId', async (req: AuthenticatedRequest, res: Respons
     return res.json({
       heat,
       isVertical,
+      maxRounds: isVertical ? undefined : await maxFieldRounds(heatId),
       athletes: athletes || [],
     });
   } catch (err: any) {
@@ -78,6 +97,10 @@ fieldRouter.post('/attempt', async (req: AuthenticatedRequest, res: Response) =>
       return res.status(400).json({
         error: 'heatAthleteId, roundNumber, and attemptType are required.',
       });
+    }
+    const maxRounds = await maxFieldRounds(String(req.body.heatId || '') || (await heatIdOfEntry(String(heatAthleteId))));
+    if (parseInt(roundNumber, 10) > maxRounds) {
+      return res.status(400).json({ error: `This flight has only ${maxRounds} trials.` });
     }
     if (attemptType === 'VALID') {
       const m = Number(markMeters);

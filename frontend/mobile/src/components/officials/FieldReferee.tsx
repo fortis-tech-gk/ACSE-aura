@@ -22,6 +22,8 @@ type Entry = EntryPerson & {
 type HeatData = {
   heat: { id: string; heat_number: number; stage: string; status: string; events: { id: string; name: string; code: string; gender: string | null; category: string } };
   athletes: Entry[];
+  /** 3 in the heat of everyone and in the final that follows it, else 6 */
+  maxRounds?: number;
 };
 
 const ROUNDS = [1, 2, 3, 4, 5, 6];
@@ -91,9 +93,10 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
 
   // Trials 4–6: only the best 8 after three trials (everyone when 8 or fewer compete)
   const threeDone = active.every((e) => [1, 2, 3].every((r) => attempts.get(e.id)?.has(r)));
-  const eligible = (id: string, round: number) => round <= 3 || active.length <= 8 || !threeDone || (positions[3].get(id) ?? 99) <= 8;
+  const maxRounds = data?.maxRounds ?? 6;
+  const eligible = (id: string, round: number) => round <= maxRounds && (round <= 3 || active.length <= 8 || !threeDone || (positions[3].get(id) ?? 99) <= 8);
 
-  const currentRound = ROUNDS.find((r) => active.some((e) => eligible(e.id, r) && !attempts.get(e.id)?.has(r))) ?? 6;
+  const currentRound = ROUNDS.find((r) => active.some((e) => eligible(e.id, r) && !attempts.get(e.id)?.has(r))) ?? maxRounds;
 
   function select(id: string, round: number) {
     if (!allowed) return notifyCallRoomOpen();
@@ -110,7 +113,7 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
     if (nxt) select(nxt.id, round);
     else {
       const first = active.find((e) => eligible(e.id, round + 1) && !attempts.get(e.id)?.has(round + 1));
-      if (round < 6 && first) select(first.id, round + 1);
+      if (round < maxRounds && first) select(first.id, round + 1);
       else setSel(null);
     }
   }
@@ -296,7 +299,7 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
       <SheetTitle title="* DISTANCE SCORE CARD *" />
       <SheetInfo heat={data.heat} startAt={startAt} />
       {editor}
-      <SheetNote>Tap a trial box to enter it: the mark in metres, X for a foul, – for a pass. Best marks and positions fill in automatically. Trials 4–6 are for the best 8 after three trials (grey boxes are not used).</SheetNote>
+      <SheetNote>Tap a trial box to enter it: the mark in metres, X for a foul, – for a pass. Best marks and positions fill in automatically. {maxRounds === 3 ? 'Three trials each; the best 8 of the heat go through to the final (grey boxes are not used).' : 'Trials 4–6 are for the best 8 after three trials (grey boxes are not used).'}</SheetNote>
       {sheet}
       <PrintSheetButton
         build={() => ({
@@ -305,7 +308,7 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
           startAt,
           referee: staff?.displayName || '',
           signatures: ['REFEREE', 'CHIEF JUDGE'],
-          note: 'X foul · – pass · NM no valid mark. Trials 4–6 for the best 8 after three trials (grey boxes not used).',
+          note: maxRounds === 3 ? 'X foul · – pass · NM no valid mark. Three trials each (grey boxes not used).' : 'X foul · – pass · NM no valid mark. Trials 4–6 for the best 8 after three trials (grey boxes not used).',
           tables: [
             {
               groups,

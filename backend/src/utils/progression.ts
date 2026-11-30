@@ -9,8 +9,10 @@
  *      is the next stage on the schedule (HEATS → SEMI_FINAL → FINAL), or FINAL when none is
  *      scheduled; more qualifiers than lanes for a final means a semi-final first.
  *      Next-round heats and lanes follow the WA ranking: heat winners by time, then 2nd places by
- *      time, …, then the q athletes by time; the best 4 draw lanes 3–6, the next 2 lanes 7–8, the
- *      last 2 lanes 1–2.
+ *      time, …, then the q athletes by time; inside each heat the best runner takes lane 5, then 4, 3, 6,
+ *      then 2, 7, 8, 1.
+ *      Field events (throws, jumps) with more than 8 athletes are one flight of everyone (HEATS);
+ *      the best 8 go to a fresh FINAL in reverse order (8th first … the best last).
  *   3. When every section of the FINAL is done, championship points are awarded. A final run
  *      in several sections (e.g. 5000m) is ranked across all sections by time.
  *   4. Live results, leaderboard and schedule caches are cleared, and qualified athletes get a
@@ -120,10 +122,14 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/** Best runner of a qualified heat first: lane 5, then 4, 3, 6, then 2, 7, 8, 1 (VTU, 30-11-2026) */
+export const LANE_ORDER = [5, 4, 3, 6, 2, 7, 8, 1];
+
 /**
- * Lanes for one heat of seeded runners (best first), World Athletics style: the best 4 are
- * drawn into lanes 3–6, the next 2 into lanes 7–8, the rest into lanes 1–2. Fewer runners
- * use the middle lanes. Non-lane races get start positions 1..n by seed.
+ * Lanes for one heat of seeded runners (best first): the best go to the prime lanes in the order
+ * 5, 4, 3, 6, then 2, 7, 8, 1. Fewer than 8 runners still take the lanes in that order. Races with
+ * fewer lanes than 8 use the lanes nearest the middle first. Non-lane races get start positions
+ * 1..n by seed.
  */
 export function assignLanes(seeded: string[], lanes: boolean, maxLanes: number): Map<string, number> {
   const out = new Map<string, number>();
@@ -131,18 +137,11 @@ export function assignLanes(seeded: string[], lanes: boolean, maxLanes: number):
     seeded.forEach((id, i) => out.set(id, i + 1));
     return out;
   }
-  const groups: number[][] = maxLanes >= 8 ? [[3, 4, 5, 6], [7, 8], [1, 2]] : [Array.from({ length: maxLanes }, (_, i) => i + 1)];
-  let k = 0;
-  for (const g of groups) {
-    const take = seeded.slice(k, k + g.length);
-    if (!take.length) break;
-    // With fewer runners than the group, use the lanes nearest the middle of the group
-    const lanesHere = take.length < g.length ? [...g].sort((a, b) => Math.abs(a - 4.5) - Math.abs(b - 4.5)).slice(0, take.length) : g;
-    shuffle(lanesHere).forEach((lane, i) => out.set(take[i], lane));
-    k += take.length;
-  }
-  // Overflow (more runners than lanes) — should not happen; keep them after the last lane
-  seeded.slice(k).forEach((id, i) => out.set(id, maxLanes + i + 1));
+  const order =
+    maxLanes >= 8
+      ? LANE_ORDER
+      : Array.from({ length: maxLanes }, (_, i) => i + 1).sort((a, b) => Math.abs(a - (maxLanes + 1) / 2) - Math.abs(b - (maxLanes + 1) / 2) || a - b);
+  seeded.forEach((id, i) => out.set(id, i < order.length ? order[i] : maxLanes + (i - order.length) + 1));
   return out;
 }
 
@@ -206,10 +205,73 @@ export function seedHeats(ids: string[], n: number): string[][] {
   return perHeat;
 }
 
+
+/** Field events: places in the final (VTU, 30-11-2026) */
+export const FIELD_FINALISTS = 8;
+
+/**
+ * A throw / jump flight of everyone (stage HEATS) is followed by a FINAL of the best 8. The final is
+ * a fresh competition (marks of the heat do not carry over). Order of the final = reverse
+ * ranking: the 8th of the heat goes first, the best goes last. Equal places at the 8th all go through.
+ */
+async function buildFieldFinal(heat: HeatRow, roundHeats: HeatRow[]) {
+  if (heat.stage !== 'HEATS') return null;
+  const ev = heat.events!;
+
+  // Results of the (single) heat of everyone
+  const { data: st, error: stErr } = await supabase.rpc('compute_field_standings', { p_heat_id: roundHeats[0].id });
+  if (stErr) throw new ProgressionError(`Could not rank the heat: ${stErr.message}`);
+  const ranked = (((st as any)?.standings || []) as any[]).filter((r) => r.best_mark != null && Number(r.rank) <= FIELD_FINALISTS);
+  if (!ranked.length) throw new ProgressionError('No valid marks in the heat, so there is no final to build.');
+
+  const { data: items } = await supabase.from('schedule_items').select('id, stage').eq('event_id', ev.id);
+  const scheduleItemId = (items || []).find((i: any) => i.stage === 'FINAL')?.id ?? (items || [])[0]?.id ?? null;
+
+  const { data: existing } = await supabase.from('heats').select('id, status, heat_athletes(id, profile_id, field_attempts(id), vertical_jump_attempts(id))').eq('event_id', ev.id).eq('stage', 'FINAL');
+  const alreadyIn = new Set<string>();
+  for (const h of (existing || []) as any[]) for (const a of h.heat_athletes || []) alreadyIn.add(String(a.profile_id));
+  const count = (v: any) => (Array.isArray(v) ? v.length : v ? 1 : 0);
+  const started = (existing || []).some((h: any) => h.status !== 'SCHEDULED' || (h.heat_athletes || []).some((a: any) => count(a.field_attempts) + count(a.vertical_jump_attempts) > 0));
+  if (started) return { nextStage: 'FINAL', skipped: 'The final has already started — not rebuilt.' };
+
+  // Q marks on the heat's start list
+  const heatAthleteIds = ranked.map((r) => r.heat_athlete_id as string);
+  await supabase.from('heat_athletes').update({ qualified_as: null }).eq('heat_id', roundHeats[0].id);
+  const { error: qErr } = await supabase.from('heat_athletes').update({ qualified_as: 'Q' }).in('id', heatAthleteIds);
+  if (qErr) throw new ProgressionError(`Could not mark the finalists: ${qErr.message}`);
+
+  if ((existing || []).length) {
+    const { error } = await supabase.from('heats').delete().in('id', (existing || []).map((h: any) => h.id));
+    if (error) throw new ProgressionError(`Could not clear the old FINAL draft: ${error.message}`);
+  }
+
+  const { data: h, error } = await supabase
+    .from('heats')
+    .insert({ event_id: ev.id, stage: 'FINAL', heat_number: 1, status: 'SCHEDULED', schedule_item_id: scheduleItemId })
+    .select('id')
+    .single();
+  if (error || !h) throw new ProgressionError(`Could not create the FINAL: ${error?.message}`);
+
+  // Worst finalist first, best last (ties by lot)
+  const order = shuffle(ranked).sort((a, b) => Number(b.rank) - Number(a.rank));
+  const rows = order.map((r, i) => ({ heat_id: h.id, profile_id: r.profile_id, lane_number: i + 1, seed_mark: String(r.best_mark ?? '') }));
+  const { error: insErr } = await supabase.from('heat_athletes').insert(rows);
+  if (insErr) throw new ProgressionError(`Could not place the finalists: ${insErr.message}`);
+
+  const fresh = order.filter((r) => !alreadyIn.has(String(r.profile_id))).map((r) => r.profile_id as string);
+  sendPushToProfiles(fresh, {
+    title: `✅ Qualified — ${ev.name}`,
+    body: 'You are through to the final. Check the app for your order.',
+    data: { kind: 'qualified', eventId: ev.id },
+  }).catch(() => {});
+
+  return { nextStage: 'FINAL', heats: [{ heatId: h.id, heatNumber: 1, entries: rows.length }], qualified: rows.length };
+}
+
 /** Build the next round from a completed round. Returns null when it cannot or need not be built. */
 async function buildNextRound(heat: HeatRow, roundHeats: HeatRow[]) {
   const ev = heat.events!;
-  if (!isTrack(ev.category)) return null; // field events are "Trial & Final" — no rounds here
+  if (!isTrack(ev.category)) return buildFieldFinal(heat, roundHeats);
   const cur = STAGE_ORDER.indexOf(heat.stage as any);
   if (cur < 0 || heat.stage === 'FINAL') return null;
 
