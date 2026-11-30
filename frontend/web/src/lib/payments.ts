@@ -52,6 +52,8 @@ export interface SquadFeeBreakdown {
 
 /** Host college (ACSCE) and the organizing university (VTU) never pay the entry fee: fee is 0 and status is set by hand. */
 export const FEE_EXEMPT_COLLEGE_CODES = ['ACSCE', 'VTU'];
+/** Colleges that pay only their actual entry fee, never the late fine. */
+export const LATE_FINE_EXEMPT_COLLEGE_CODES = ['RRCE', 'SJBIT'];
 /** Registration without a fine ends 29 Nov 2026 at midnight; from 30 Nov 00:00 IST each college pays this once. */
 export const LATE_FINE_FROM = new Date('2026-11-30T00:00:00+05:30');
 export const LATE_FINE_AMOUNT = 1000;
@@ -328,6 +330,7 @@ async function applyCollegeFeeRules(squadIds: string[], bySquad: Map<string, Squ
     return;
   }
   if (Date.now() < LATE_FINE_FROM.getTime()) return;
+  if (LATE_FINE_EXEMPT_COLLEGE_CODES.includes(code)) return;
   const entryFee = squadIds.reduce((sum, id) => sum + (bySquad.get(id)?.totalAmount || 0), 0);
   if (entryFee <= 0) return;
   // Snapshot taken just before the cutoff: a college that was fully paid then is never fined
