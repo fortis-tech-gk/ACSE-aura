@@ -89,16 +89,18 @@ def run_heat(hid, code, cat, first_in_event):
             stmts.append(f"select submit_track_result('{e[0]}', {t}, {rnd.randint(130, 220) if st != 'DQ' else 85}, {wind}, '{st}', {dq}, {off});")
     elif cat.startswith('field') and b in FIELD:
         lo, hi = FIELD[b]; marks = {}
+        stg = sql(f"select stage, (select count(*) from heats x where x.event_id=h.event_id and x.stage='HEATS') from heats h where id='{hid}'")[0]
+        rounds = 3 if (stg[0] == 'HEATS' or (stg[0] == 'FINAL' and int(stg[1]) > 0)) else 6
         for e in rep:
             ms = []
-            for r in range(1, 7 if True else 4):
+            for r in range(1, rounds + 1):
                 ms.append(None if rnd.random() < 0.18 else round(rnd.uniform(lo, hi), 2))
             marks[e[0]] = ms
         best = {k: max([m for m in v[:3] if m] or [0]) for k, v in marks.items()}
         top8 = set(sorted(best, key=lambda k: -best[k])[:8])
         for e in rep:
             for r, m in enumerate(marks[e[0]], 1):
-                if r > 3 and e[0] not in top8: continue
+                if rounds == 6 and r > 3 and e[0] not in top8: continue
                 w = '0.9' if b in ('LJ', 'TJ') else 'NULL'
                 stmts.append(f"select submit_field_attempt('{e[0]}', {r}, '{'FOUL' if m is None else 'VALID'}', {m if m else 'NULL'}, {w}, {off});")
     elif cat.startswith('field') and b in VERT:
@@ -114,13 +116,22 @@ def run_heat(hid, code, cat, first_in_event):
                     an += 1
                 if not cleared or h > hi + 0.2: break
                 h += step
+    elif cat == 'combined':
+        R = {'100M': (10.8, 12.6), '200M': (22.0, 25.5), '400M': (48.5, 57.0), '800M': (125, 165), '1500M': (255, 330), '110H': (14.6, 17.8), '100H': (14.0, 17.5),
+             'LJ': (5.3, 7.4), 'SP': (9.0, 15.0), 'HJ': (1.62, 2.02), 'DT': (28, 44), 'PV': (3.0, 4.6), 'JT': (38, 60)}
+        evc = sql(f"select e.code from heats h join events e on e.id=h.event_id where h.id='{hid}'")[0][0]
+        discs = sql(f"select code, lo, hi from combined_disciplines where event_code='{evc}' order by seq")
+        for e in rep:
+            for dcode, dlo, dhi in discs:
+                lo, hi = R.get(dcode, (float(dlo), float(dhi)))
+                stmts.append(f"select submit_combined_result('{e[0]}', '{dcode}', {round(rnd.uniform(lo, hi), 2)}, 'FINISHED', {off});")
     else:
         out['skip'] = f'no result generator for {cat}'
     try:
         if stmts: sql('\n'.join(stmts), False)
     except Exception as ex:
         out['result_err'] = str(ex)[:300]
-    path = '/field/finalize' if cat.startswith('field') else '/track/finalize'
+    path = '/field/finalize' if cat.startswith('field') else ('/combined/finalize' if cat == 'combined' else '/track/finalize')
     s, j = api('POST', path, {'heatId': hid}, TOK['ref']); out['finalize'] = s
     if s != 200: out['finalize_err'] = j.get('error')
     else: out['next'] = {k: j.get(k) for k in ('nextStage', 'builtNext', 'pointsAwarded', 'message') if k in j}; out['finalize_keys'] = list(j.keys())[:10]

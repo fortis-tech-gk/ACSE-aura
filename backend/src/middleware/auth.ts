@@ -35,6 +35,10 @@ export interface TokenPayload {
   gender?: 'men' | 'women';
   squadCode?: string;
   scopeEventIds?: string[];
+  /** Accreditation desk tied to one VTU division (colleges.region); unset = any division */
+  division?: string;
+  /** Warden tied to one hostel; unset = any hostel */
+  hostelId?: string;
   /** PED login: fingerprint of the squad password used — a password reset logs the PED out */
   pwv?: string;
 }

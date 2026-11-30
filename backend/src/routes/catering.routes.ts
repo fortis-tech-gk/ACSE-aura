@@ -3,6 +3,7 @@ import { supabase } from '../config/supabase';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { isClientScanUuid, resolveAthlete } from '../utils/athlete-resolve';
 import { sendDbError } from '../utils/db-error';
+import { sendPushToProfiles } from '../utils/push';
 
 export const cateringRouter = Router();
 
@@ -42,6 +43,14 @@ cateringRouter.post('/scan', async (req: AuthenticatedRequest, res: Response) =>
 
     if (error) {
       return sendDbError(res, error);
+    }
+
+    // The moment a meal is granted, tell the athlete's phone: the app refetches on this push, so
+    // Stay & Meals shows the meal as claimed without waiting for the next refresh
+    const r: any = data;
+    if (r?.success && r?.status === 'GRANTED' && !r?.is_duplicate_sync && r?.subject_kind !== 'delegate') {
+      const label = normalizedMeal.charAt(0) + normalizedMeal.slice(1).toLowerCase();
+      sendPushToProfiles([who.athleteId], { title: `🍽️ ${label} claimed`, body: 'Your meal was scanned at the counter.', data: { kind: 'meal', mealType: normalizedMeal } }).catch(() => {});
     }
 
     return res.json({ ...(data as object), athlete_id: who.athleteId });

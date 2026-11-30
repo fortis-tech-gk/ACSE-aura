@@ -245,7 +245,7 @@ authRouter.post('/staff/pin-login', async (req: Request, res: Response) => {
 
     const query = supabase
       .from('staff')
-      .select('id, pin_hash, display_name, role, scope_event_ids, is_active')
+      .select('id, pin_hash, display_name, role, scope_event_ids, division, hostel_id, is_active')
       .eq('is_active', true)
       .eq('role', role)
       .not('pin_hash', 'is', null);
@@ -278,6 +278,8 @@ authRouter.post('/staff/pin-login', async (req: Request, res: Response) => {
         entityId: matchedStaff.id,
         displayName: matchedStaff.display_name,
         scopeEventIds: matchedStaff.scope_event_ids || [],
+        ...(matchedStaff.division ? { division: matchedStaff.division } : {}),
+        ...(matchedStaff.hostel_id ? { hostelId: matchedStaff.hostel_id } : {}),
       },
       '21d'
     );

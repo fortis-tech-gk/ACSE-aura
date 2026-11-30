@@ -1,6 +1,6 @@
 import { Router, Response } from 'express';
 import { supabase } from '../config/supabase';
-import { assertCanWriteEntry, finalizeHeat, ProgressionError } from '../utils/progression';
+import { assertCanWriteEntry, assertHeatScope, finalizeHeat, ProgressionError } from '../utils/progression';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { sendDbError } from '../utils/db-error';
 
@@ -34,6 +34,7 @@ async function heatIdOfEntry(heatAthleteId: string): Promise<string> {
 fieldRouter.get('/heats/:heatId', async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { heatId } = req.params;
+    try { await assertHeatScope(req.user!, heatId); } catch (e: any) { return res.status(e instanceof ProgressionError ? e.status : 500).json({ error: e.message }); }
 
     const { data: heat, error: heatErr } = await supabase
       .from('heats')
@@ -173,6 +174,7 @@ fieldRouter.post('/vertical-attempt', async (req: AuthenticatedRequest, res: Res
 fieldRouter.get('/standings/:heatId', async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { heatId } = req.params;
+    try { await assertHeatScope(req.user!, heatId); } catch (e: any) { return res.status(e instanceof ProgressionError ? e.status : 500).json({ error: e.message }); }
 
     const { data, error } = await supabase.rpc('compute_field_standings', {
       p_heat_id: heatId,

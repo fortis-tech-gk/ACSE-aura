@@ -16,10 +16,9 @@ accommodationRouter.use(requireRole(['meet_admin', 'warden']));
  */
 accommodationRouter.get('/hostels', async (_req: AuthenticatedRequest, res: Response) => {
   try {
-    const { data: hostels, error: hostelErr } = await supabase
-      .from('hostels')
-      .select('*')
-      .order('name');
+    let hostelQuery = supabase.from('hostels').select('*').order('name');
+    if (_req.user?.role === 'warden' && _req.user.hostelId) hostelQuery = hostelQuery.eq('id', _req.user.hostelId);
+    const { data: hostels, error: hostelErr } = await hostelQuery;
 
     if (hostelErr) return sendDbError(res, hostelErr);
 
@@ -67,6 +66,9 @@ accommodationRouter.post('/checkin', async (req: AuthenticatedRequest, res: Resp
     const who = await resolveAthlete(req.body);
     if (!who.ok) return res.status(who.status).json({ error: who.error });
 
+    // A warden tied to one hostel (staff.hostel_id) only works in that hostel
+    const myHostel = req.user!.role === 'warden' ? req.user!.hostelId : undefined;
+
     // A faculty / PED / official pass (migration 0057): free, no college check-in, and not
     // tied to a squad's hostel allotment — the warden picks the hostel in the app.
     const { data: pass } = await supabase.from('delegates').select('id').eq('id', who.athleteId).maybeSingle();
@@ -74,7 +76,7 @@ accommodationRouter.post('/checkin', async (req: AuthenticatedRequest, res: Resp
       const { data, error } = await supabase.rpc('process_delegate_accommodation_checkin', {
         p_client_uuid: clientScanUuid,
         p_delegate_id: who.athleteId,
-        p_hostel_id: hostelId ?? null,
+        p_hostel_id: myHostel ?? hostelId ?? null,
         p_warden_id: req.user!.entityId,
         p_room_assigned: roomAssigned || 'General Dorm',
         p_device_timestamp: deviceTimestamp || new Date().toISOString(),
@@ -84,7 +86,7 @@ accommodationRouter.post('/checkin', async (req: AuthenticatedRequest, res: Resp
     }
 
     let roomRange: string | null = null;
-    if (!hostelId) {
+    if (!hostelId || myHostel) {
       const { data: prof } = await supabase
         .from('profiles')
         .select('squad_id, accommodation_checked_in')
@@ -96,12 +98,26 @@ accommodationRouter.post('/checkin', async (req: AuthenticatedRequest, res: Resp
         .select('hostel_id, room_range')
         .eq('squad_id', prof.squad_id)
         .maybeSingle();
-      // Already checked in: the RPC reports where, so no hostel needs to be chosen
-      if (!alloc && !prof.accommodation_checked_in) {
-        return res.status(400).json({ error: 'No hostel is allotted to this athlete\'s college yet. Pick the hostel in the app and scan again.' });
+      if (myHostel) {
+        // A warden tied to a hostel: only athletes allotted to it, never a hostel picked by hand
+        if (alloc && alloc.hostel_id !== myHostel) {
+          const { data: hs } = await supabase.from('hostels').select('id, name').in('id', [alloc.hostel_id, myHostel]);
+          const nameOf = (id: string) => (hs || []).find((h: any) => h.id === id)?.name || 'another hostel';
+          return res.status(403).json({ error: `Wrong hostel: this athlete is allotted to ${nameOf(alloc.hostel_id)}. You are the warden of ${nameOf(myHostel)}.` });
+        }
+        if (!alloc && !prof.accommodation_checked_in) {
+          return res.status(400).json({ error: "No hostel is allotted to this athlete's college yet. Ask the meet office." });
+        }
+        hostelId = myHostel;
+        roomRange = alloc?.room_range || null;
+      } else {
+        // Already checked in: the RPC reports where, so no hostel needs to be chosen
+        if (!alloc && !prof.accommodation_checked_in) {
+          return res.status(400).json({ error: 'No hostel is allotted to this athlete\'s college yet. Pick the hostel in the app and scan again.' });
+        }
+        hostelId = alloc?.hostel_id;
+        roomRange = alloc?.room_range || null;
       }
-      hostelId = alloc?.hostel_id;
-      roomRange = alloc?.room_range || null;
     }
 
     const { data, error } = await supabase.rpc('process_accommodation_checkin', {

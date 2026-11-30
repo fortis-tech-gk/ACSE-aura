@@ -58,6 +58,13 @@ export function assertEventScope(user: TokenPayload, eventId: string) {
   }
 }
 
+/** A referee may only open the heats of their own events (also for reading, not just writing) */
+export async function assertHeatScope(user: TokenPayload, heatId: string) {
+  if (user.role === 'meet_admin' || !(user.scopeEventIds || []).length) return;
+  const { data } = await supabase.from('heats').select('event_id').eq('id', heatId).maybeSingle();
+  if (data) assertEventScope(user, data.event_id);
+}
+
 /** Heat of a heat_athlete row, for scope and "already finalized" checks on result writes */
 export async function heatOfEntry(heatAthleteId: string): Promise<{ id: string; event_id: string; status: string } | null> {
   const { data } = await supabase.from('heat_athletes').select('heats(id, event_id, status)').eq('id', heatAthleteId).maybeSingle();

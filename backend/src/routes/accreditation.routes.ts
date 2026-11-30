@@ -4,6 +4,8 @@ import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/a
 import { isClientScanUuid, resolveAthlete } from '../utils/athlete-resolve';
 import { sendDbError } from '../utils/db-error';
 
+const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
+
 export const accreditationRouter = Router();
 
 accreditationRouter.use(authenticate);
@@ -25,6 +27,21 @@ accreditationRouter.post('/scan', async (req: AuthenticatedRequest, res: Respons
     }
     const who = await resolveAthlete(req.body);
     if (!who.ok) return res.status(who.status).json({ error: who.error });
+
+    // A desk tied to a division (staff.division) only checks in colleges of that division
+    const desk = req.user!.division;
+    if (desk && req.user!.role !== 'meet_admin') {
+      const { data: prof } = await supabase.from('profiles').select('squads(colleges(code, name, region))').eq('id', who.athleteId).maybeSingle();
+      const sq: any = Array.isArray((prof as any)?.squads) ? (prof as any).squads[0] : (prof as any)?.squads;
+      const col: any = Array.isArray(sq?.colleges) ? sq.colleges[0] : sq?.colleges;
+      if (col && norm(col.region) !== norm(desk)) {
+        return res.status(403).json({
+          error: col.region
+            ? `Wrong desk: ${col.name || col.code} is in the ${col.region} division. This is the ${desk} desk. Send them to the ${col.region} desk.`
+            : `This is the ${desk} desk, but the division of ${col.name || col.code} is not set. Ask the meet office.`,
+        });
+      }
+    }
 
     const { data, error } = await supabase.rpc('process_accreditation_scan', {
       p_client_uuid: clientScanUuid,
