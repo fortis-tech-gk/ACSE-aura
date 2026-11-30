@@ -75,3 +75,8 @@ docs/college_division_ped_contact*
 docs/reports/colleges-not-registered*
 docs/reports/college-registration-status.*
 docs/reports/contacts-overlay.json
+
+# Firebase / FCM push credentials — never commit
+google-services.json
+**/google-services.json
+*-firebase-adminsdk-*.json

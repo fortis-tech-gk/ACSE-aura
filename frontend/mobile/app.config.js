@@ -1,4 +1,5 @@
 // @ts-check
+const fs = require('node:fs');
 
 /**
  * One codebase, two apps:
@@ -68,6 +69,12 @@ module.exports = ({ config }) => {
     },
     android: {
       package: v.id,
+      // FCM push (wake the app when frozen). google-services.json is a secret kept out of git: locally it
+      // sits in frontend/mobile/, on EAS it comes from the GOOGLE_SERVICES_JSON file variable, in the GitHub
+      // Actions build from a secret. Only the athletes app is registered in the Firebase project.
+      ...(variant === 'athletes' && (process.env.GOOGLE_SERVICES_JSON || fs.existsSync('./google-services.json'))
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON || './google-services.json' }
+        : {}),
       // Set by the GitHub Actions Play build; EAS builds manage it remotely and ignore this
       ...(process.env.ANDROID_VERSION_CODE ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) } : {}),
       adaptiveIcon: {
