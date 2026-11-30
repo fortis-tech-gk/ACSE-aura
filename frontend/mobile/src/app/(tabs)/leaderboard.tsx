@@ -141,7 +141,7 @@ export default function LeaderboardScreen() {
       {data && (
         <Muted style={{ fontSize: 12 }}>
           {view === 'athletes'
-            ? 'Best Athlete: World Athletics scoring-table points of the best performance in a final (the final counts, not the heats). Ties go to the second-best performance.'
+            ? 'Best Athlete: the total of the World Athletics scoring-table points of all of an athlete\'s performances in finals (heats do not count). Ties go to the higher single score.'
             : `${view === 'overall' ? 'Overall: every event' : `${view === 'men' ? "Men's" : "Women's"} college: the division's events, relays included`}. Individual 5 / 3 / 1, combined events and relays 10 / 6 / 2. Mixed Relay counts for Overall only.`}
         </Muted>
       )}
