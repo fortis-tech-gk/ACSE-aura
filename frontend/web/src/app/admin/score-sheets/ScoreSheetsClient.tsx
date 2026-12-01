@@ -66,7 +66,7 @@ function Rows({ n, cols }: { n: number; cols: number }) {
   );
 }
 
-function Sheet({ e, kind, rows, discs, onlyDay }: { e: Ev; kind: Kind; rows: number; discs: Disc[]; onlyDay?: number }) {
+function Sheet({ e, kind, rows, discs, onlyDay, trials = 6 }: { e: Ev; kind: Kind; rows: number; discs: Disc[]; onlyDay?: number; trials?: 3 | 6 }) {
   const allDays = [...new Set(discs.map((d) => d.day))];
   const days = onlyDay ? [onlyDay] : allDays;
   const title = kind === 'combined' ? `REPORT of REFEREE  *  ${e.name.toUpperCase()}` : kind === 'track' ? 'REPORT of REFEREE TRACK' : kind === 'field' ? '* DISTANCE SCORE CARD *' : `RESULT CARD  *  ${e.code.startsWith('PV') ? 'POLE VAULT' : 'HIGH JUMP'}`;
@@ -97,7 +97,23 @@ function Sheet({ e, kind, rows, discs, onlyDay }: { e: Ev; kind: Kind; rows: num
         </table>
       )}
 
-      {kind === 'field' && (
+      {kind === 'field' && trials === 3 && (
+        <table className="bs-grid">
+          <thead>
+            <tr>
+              <th colSpan={4} /><th colSpan={3}>TRIALS</th><th colSpan={2} />
+            </tr>
+            <tr>
+              <th>S.N.</th><th>NAME of the ATHLETES</th><th>BIB NUMBER</th><th>COLLEGE</th>
+              <th>FIRST</th><th>SECOND</th><th>THIRD</th>
+              <th>BEST OF THREE<div className="sub">TRIALS</div></th><th>POSITION<div className="sub">Best 8 go to the final</div></th>
+            </tr>
+          </thead>
+          <tbody><Rows n={rows} cols={9} /></tbody>
+        </table>
+      )}
+
+      {kind === 'field' && trials === 6 && (
         <table className="bs-grid">
           <thead>
             <tr>
@@ -179,7 +195,7 @@ function Sheet({ e, kind, rows, discs, onlyDay }: { e: Ev; kind: Kind; rows: num
           : kind === 'track'
           ? 'Write the status (finished / DNS / DNF / DQ) and time against each lane.'
           : kind === 'field'
-            ? 'X foul · – pass · NM no valid mark. Trials 4–6 for the best 8 after three trials.'
+            ? (trials === 3 ? 'X foul · – pass · NM no valid mark. Three trials each; the best 8 of the heat go to the final (a new sheet, 3 new trials).' : 'X foul · – pass · NM no valid mark. Trials 4–6 for the best 8 after three trials.')
             : 'LEGEND: O cleared · – pass · X failure. Three failures in a row and the athlete is out.'}
       </div>
       <div className="sigs">
@@ -201,6 +217,7 @@ export default function ScoreSheetsClient({ events, disciplines }: { events: Ev[
   const [copies, setCopies] = useState(1);
   const [trackRows, setTrackRows] = useState(8);
   const [fieldRows, setFieldRows] = useState(14);
+  const [fieldTrials, setFieldTrials] = useState<3 | 6>(6);
 
   const chosen = usable.filter((x) => selected.has(x.e.id));
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -239,6 +256,7 @@ export default function ScoreSheetsClient({ events, disciplines }: { events: Ev[
           <label>Copies of each <input type="number" min={1} max={10} value={copies} onChange={(e) => setCopies(Math.max(1, Math.min(10, +e.target.value || 1)))} style={{ width: 56 }} /></label>
           <label>Track rows <input type="number" min={4} max={16} value={trackRows} onChange={(e) => setTrackRows(Math.max(4, Math.min(16, +e.target.value || 8)))} style={{ width: 56 }} /></label>
           <label>Field rows <input type="number" min={8} max={20} value={fieldRows} onChange={(e) => setFieldRows(Math.max(8, Math.min(20, +e.target.value || 14)))} style={{ width: 56 }} /></label>
+          <label>Throws / jumps sheet <select value={fieldTrials} onChange={(e) => setFieldTrials(e.target.value === '3' ? 3 : 6)}><option value={6}>6 trials (8 or fewer athletes)</option><option value={3}>3 trials (heat or final of 9+ athletes)</option></select></label>
           <button type="button" className="bs-print" disabled={!chosen.length} onClick={() => window.print()}>
             Print / save as PDF
           </button>
@@ -252,7 +270,7 @@ export default function ScoreSheetsClient({ events, disciplines }: { events: Ev[
           // A decathlon / heptathlon gets one page per day
           const pages: (number | undefined)[] = kind === 'combined' ? [...new Set(ds.map((d) => d.day))] : [undefined];
           return Array.from({ length: copies }, (_, c) =>
-            pages.map((day) => <Sheet key={`${e.id}-${c}-${day ?? 0}`} e={e} kind={kind} rows={rowsFor} discs={ds} onlyDay={day} />)
+            pages.map((day) => <Sheet key={`${e.id}-${c}-${day ?? 0}`} e={e} kind={kind} rows={rowsFor} discs={ds} onlyDay={day} trials={fieldTrials} />)
           ).flat();
         })}
       </div>

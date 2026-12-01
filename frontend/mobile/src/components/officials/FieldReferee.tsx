@@ -221,32 +221,51 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
   };
 
   const W = { sn: 40, name: 190, bib: 62, col: 74, trial: 74, best: 78, pos: 74 };
-  const cols: Col[] = [
-    { key: 'sn', title: 'S.N.', width: W.sn },
-    { key: 'name', title: 'NAME of the ATHLETES', width: W.name },
-    { key: 'bib', title: 'BIB NUMBER', width: W.bib },
-    { key: 'col', title: 'COLLEGE', width: W.col },
-    { key: 't1', title: 'FIRST', width: W.trial },
-    { key: 't2', title: 'SECOND', width: W.trial },
-    { key: 't3', title: 'THIRD', width: W.trial },
-    { key: 'b3', title: 'BEST OF THREE', sub: 'TRIALS', width: W.best },
-    { key: 'p3', title: 'POSITION', sub: 'After Three Trials', width: W.pos },
-    { key: 't4', title: 'FOURTH', width: W.trial },
-    { key: 't5', title: 'FIFTH', width: W.trial },
-    { key: 'b5', title: 'BEST OF Five', sub: 'TRIALS', width: W.best },
-    { key: 'p5', title: 'POSITION', sub: 'After Five Trials', width: W.pos },
-    { key: 't6', title: 'SIXTH', width: W.trial },
-    { key: 'ba', title: 'BEST OF ALL', sub: 'TRIALS', width: W.best },
-    { key: 'pf', title: 'FINAL', sub: 'POSITION', width: W.pos },
-  ];
-  const groups = [
-    { title: '', span: 4 },
-    { title: 'TRIALS', span: 3 },
-    { title: '', span: 2 },
-    { title: 'TRIALS', span: 2 },
-    { title: '', span: 2 },
-    { title: '', span: 3 },
-  ];
+  const three = maxRounds === 3;   // heat of everyone / final of the best 8: 3 trials only
+  const cols: Col[] = three
+    ? [
+        { key: 'sn', title: 'S.N.', width: W.sn },
+        { key: 'name', title: 'NAME of the ATHLETES', width: W.name },
+        { key: 'bib', title: 'BIB NUMBER', width: W.bib },
+        { key: 'col', title: 'COLLEGE', width: W.col },
+        { key: 't1', title: 'FIRST', width: W.trial },
+        { key: 't2', title: 'SECOND', width: W.trial },
+        { key: 't3', title: 'THIRD', width: W.trial },
+        { key: 'b3', title: 'BEST OF THREE', sub: 'TRIALS', width: W.best },
+        { key: 'pf', title: 'POSITION', sub: data.heat.stage === 'HEATS' ? 'Top 8 go to the final' : 'FINAL', width: W.pos },
+      ]
+    : [
+        { key: 'sn', title: 'S.N.', width: W.sn },
+        { key: 'name', title: 'NAME of the ATHLETES', width: W.name },
+        { key: 'bib', title: 'BIB NUMBER', width: W.bib },
+        { key: 'col', title: 'COLLEGE', width: W.col },
+        { key: 't1', title: 'FIRST', width: W.trial },
+        { key: 't2', title: 'SECOND', width: W.trial },
+        { key: 't3', title: 'THIRD', width: W.trial },
+        { key: 'b3', title: 'BEST OF THREE', sub: 'TRIALS', width: W.best },
+        { key: 'p3', title: 'POSITION', sub: 'After Three Trials', width: W.pos },
+        { key: 't4', title: 'FOURTH', width: W.trial },
+        { key: 't5', title: 'FIFTH', width: W.trial },
+        { key: 'b5', title: 'BEST OF Five', sub: 'TRIALS', width: W.best },
+        { key: 'p5', title: 'POSITION', sub: 'After Five Trials', width: W.pos },
+        { key: 't6', title: 'SIXTH', width: W.trial },
+        { key: 'ba', title: 'BEST OF ALL', sub: 'TRIALS', width: W.best },
+        { key: 'pf', title: 'FINAL', sub: 'POSITION', width: W.pos },
+      ];
+  const groups = three
+    ? [
+        { title: '', span: 4 },
+        { title: 'TRIALS', span: 3 },
+        { title: '', span: 2 },
+      ]
+    : [
+        { title: '', span: 4 },
+        { title: 'TRIALS', span: 3 },
+        { title: '', span: 2 },
+        { title: 'TRIALS', span: 2 },
+        { title: '', span: 2 },
+        { title: '', span: 3 },
+      ];
 
   const trialCell = (e: Entry, r: number, isOut: boolean) => {
     const a = attempts.get(e.id)?.get(r);
@@ -277,14 +296,20 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
             <Cell width={W.bib} text={e.profiles?.bid_number ?? ''} />
             <Cell width={W.col} text={e.profiles?.squads?.colleges?.code || ''} />
             {[1, 2, 3].map((r) => trialCell(e, r, isOut))}
-            <Cell width={W.best} text={isOut ? '' : bestText(e.id, 3)} textStyle={s.computed} />
-            <Cell width={W.pos} text={p(3)} textStyle={s.computed} />
-            {[4, 5].map((r) => trialCell(e, r, isOut))}
-            <Cell width={W.best} text={isOut ? '' : bestText(e.id, 5)} textStyle={s.computed} />
-            <Cell width={W.pos} text={p(5)} textStyle={s.computed} />
-            {trialCell(e, 6, isOut)}
-            <Cell width={W.best} text={isOut ? 'DNS' : bestText(e.id, 6)} textStyle={s.computed} />
-            <Cell width={W.pos} text={p(6)} textStyle={[s.computed, { color: colors.blue, fontSize: 16 }]} />
+            <Cell width={W.best} text={isOut ? (three ? 'DNS' : '') : bestText(e.id, 3)} textStyle={s.computed} />
+            {three ? (
+              <Cell width={W.pos} text={p(3)} textStyle={[s.computed, { color: colors.blue, fontSize: 16 }]} />
+            ) : (
+              <>
+                <Cell width={W.pos} text={p(3)} textStyle={s.computed} />
+                {[4, 5].map((r) => trialCell(e, r, isOut))}
+                <Cell width={W.best} text={isOut ? '' : bestText(e.id, 5)} textStyle={s.computed} />
+                <Cell width={W.pos} text={p(5)} textStyle={s.computed} />
+                {trialCell(e, 6, isOut)}
+                <Cell width={W.best} text={isOut ? 'DNS' : bestText(e.id, 6)} textStyle={s.computed} />
+                <Cell width={W.pos} text={p(6)} textStyle={[s.computed, { color: colors.blue, fontSize: 16 }]} />
+              </>
+            )}
           </SheetRow>
         );
       })}
@@ -320,9 +345,14 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
                 const sh = (r: number) => !isOut && !eligible(e.id, r);
                 return {
                   dim: isOut,
-                  cells: [e.lane_number ?? i + 1, isOut ? `${entryName(e)} (DNS)` : entryName(e), e.profiles?.bid_number ?? '', e.profiles?.squads?.colleges?.code || '',
-                    t(1), t(2), t(3), isOut ? '' : bestText(e.id, 3), p(3), t(4), t(5), isOut ? '' : bestText(e.id, 5), p(5), t(6), isOut ? 'DNS' : bestText(e.id, 6), p(6)],
-                  shaded: [false, false, false, false, sh(1), sh(2), sh(3), false, false, sh(4), sh(5), false, false, sh(6), false, false],
+                  cells: three
+                    ? [e.lane_number ?? i + 1, isOut ? `${entryName(e)} (DNS)` : entryName(e), e.profiles?.bid_number ?? '', e.profiles?.squads?.colleges?.code || '',
+                      t(1), t(2), t(3), isOut ? 'DNS' : bestText(e.id, 3), p(3)]
+                    : [e.lane_number ?? i + 1, isOut ? `${entryName(e)} (DNS)` : entryName(e), e.profiles?.bid_number ?? '', e.profiles?.squads?.colleges?.code || '',
+                      t(1), t(2), t(3), isOut ? '' : bestText(e.id, 3), p(3), t(4), t(5), isOut ? '' : bestText(e.id, 5), p(5), t(6), isOut ? 'DNS' : bestText(e.id, 6), p(6)],
+                  shaded: three
+                    ? [false, false, false, false, sh(1), sh(2), sh(3), false, false]
+                    : [false, false, false, false, sh(1), sh(2), sh(3), false, false, sh(4), sh(5), false, false, sh(6), false, false],
                 };
               }),
             },
