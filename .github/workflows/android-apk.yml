@@ -18,7 +18,8 @@ name: Build Android APKs (GitHub runner)
 #   APKs signed by EAS earlier have a different key: uninstall those once before installing these.
 #
 # Run: Actions → "Build Android APKs (GitHub runner)" → Run workflow, or
-#   gh workflow run android-apk.yml --repo ganeshak11/vtu-athletics -f target=both
+#   gh workflow run android-apk.yml --repo ganeshak11/vtu-athletics -f target=both            # small APKs (default)
+#   gh workflow run android-apk.yml --repo ganeshak11/vtu-athletics -f target=both -f small=false   # full universal APKs
 # The APKs are attached to the run as artifacts (kept 30 days).
 
 on:
@@ -29,6 +30,11 @@ on:
         type: choice
         options: [both, production, staging]
         default: both
+      small:
+        description: Small APK (arm64 only, code and resource shrinking). Choose false for the full universal APK (~2.5x larger) if a device cannot install it or the small build misbehaves
+        type: choice
+        options: ['true', 'false']
+        default: 'true'
 
 jobs:
   apk:
@@ -48,6 +54,9 @@ jobs:
       APP_VARIANT: ${{ matrix.app }}
       # OTA channel of this build (EAS Update): staging APKs get staging updates, production APKs production ones
       UPDATE_CHANNEL: ${{ matrix.target }}
+      # Small build (default): 64-bit ARM only + R8/resource shrinking + compressed native libs (see app.config.js)
+      ANDROID_BUILD_ARCHS: ${{ inputs.small != 'false' && 'arm64-v8a' || '' }}
+      ANDROID_SMALL_APK: ${{ inputs.small != 'false' && '1' || '0' }}
       APK_NAME: aura-${{ matrix.app }}-${{ matrix.target }}-${{ github.run_number }}.apk
       KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
