@@ -44,7 +44,7 @@ export default function EditAthleteModal({ athlete, onClose, onSaved, onEditEven
     try {
       const res = await checkEventEditAllowedAction();
       if (res.allowed) onEditEvents?.();
-      else setEventsBlocked(res.reason || 'Events cannot be edited once the college has paid the entry fee.');
+      else setEventsBlocked(res.reason || 'Events cannot be edited right now.');
     } catch {
       setEventsBlocked('Unable to check the payment status. Please try again.');
     } finally {
@@ -196,7 +196,7 @@ export default function EditAthleteModal({ athlete, onClose, onSaved, onEditEven
               Edit Athlete Bio-data
             </h2>
             <p style={{ margin: '0.3rem 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Correct identification details. Events can be changed with Edit Events until the college pays.
+              Correct identification details. Events can be changed with Edit Events; if the fee changes, the payment page shows the new balance.
             </p>
             {onEditEvents && (
               <button

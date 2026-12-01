@@ -197,7 +197,7 @@ export default function EditEventsModal({ athlete, athletes, availableEvents, si
               Edit Events
             </h2>
             <p style={{ margin: '0.3rem 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              {athlete.sslc_name} · {athlete.usn}. Events can be changed only until the college pays the entry fee.
+              {athlete.sslc_name} · {athlete.usn}. Events can be changed after payment too; the fee is recalculated and any extra amount shows as a balance due on the payment page.
             </p>
           </div>
           <button

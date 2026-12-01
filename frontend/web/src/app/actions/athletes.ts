@@ -807,30 +807,16 @@ export async function updateAthleteAction(formData: FormData): Promise<UpdateAth
 }
 
 /**
- * Event edits are allowed only until the college has paid: once either squad of the college
- * has a payment submitted or verified (one payment per college), events are frozen for good.
- * A rejected payment does not count as paid.
+ * Events used to freeze once the college had paid (1 Dec 2026: removed). A college may now edit athletes'
+ * details and events after paying while the roster is open (or its late-entry window); the fee is
+ * recalculated and the payment status follows it (a higher fee leaves a balance due). Kept as a hook
+ * so the call sites stay in one place.
  */
-async function getEventEditPaidBlock(collegeId: string, squadId: string): Promise<string | null> {
-  let squadIds: string[] = [squadId];
-  if (collegeId) {
-    const { data: siblings } = await supabaseAdmin.from('squads').select('id').eq('college_id', collegeId);
-    if (siblings?.length) squadIds = siblings.map((s: any) => s.id);
-  }
-  const { data: paid, error } = await supabaseAdmin
-    .from('payments')
-    .select('id')
-    .in('squad_id', squadIds)
-    .in('status', ['SUBMITTED', 'VERIFIED'])
-    .limit(1);
-  if (error) return 'Unable to check the payment status. Please try again.';
-  if (paid && paid.length > 0) {
-    return 'Events cannot be edited once the college has paid the entry fee. Contact the VTU Directorate if a change is essential.';
-  }
+async function getEventEditPaidBlock(_collegeId: string, _squadId: string): Promise<string | null> {
   return null;
 }
 
-/** Whether this squad may still change athletes' events (roster open AND college not yet paid). */
+/** Whether this squad may still change athletes' events (roster open, or its late-entry window). */
 export async function checkEventEditAllowedAction(): Promise<{ allowed: boolean; reason?: string }> {
   try {
     const session = await requireSquad();
@@ -846,8 +832,7 @@ export async function checkEventEditAllowedAction(): Promise<{ allowed: boolean;
 
 /**
  * Replaces an athlete's events (Event 1 / 2, reserve, relays, Half Marathon) with the same
- * VTU rules as registration. Allowed only while the roster is open and before the college
- * has paid. Quotas count the squad's other athletes, not this athlete's current entries.
+ * VTU rules as registration. Allowed while the roster is open (paid or not). Quotas count the squad's other athletes, not this athlete's current entries.
  */
 export async function updateAthleteEventsAction(formData: FormData): Promise<{ success: boolean; error?: string }> {
   try {
@@ -1007,7 +992,7 @@ export async function updateAthleteEventsAction(formData: FormData): Promise<{ s
 
     if (toDelete.length === 0 && toInsert.length === 0) return { success: true };
 
-    // Re-check right before writing: a payment may have been submitted while this was validated
+    // Hook for a late block right before writing (none today)
     const latePaid = await getEventEditPaidBlock(session.collegeId, session.squadId);
     if (latePaid) return { success: false, error: latePaid };
 
