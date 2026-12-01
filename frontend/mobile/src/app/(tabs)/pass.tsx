@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import QRCode from 'react-native-qrcode-svg';
 import { useAthleteSession } from '@/lib/athlete-session';
@@ -11,6 +11,9 @@ import { AppHeader, Card, Icon, Muted, OfflineBanner, Pill, Screen, SectionLabel
 export default function PassScreen() {
   const { me, refreshing, refresh, offline, lastSyncedAt, loginExpired } = useAthleteSession();
   const now = useNow();
+  // Wide window / tablet in landscape: the ID card on the left, call room and QR on the right
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
   // Saved copy on the phone when there is one, so the photo shows with no network
   const photoUri = usePhotoUri(me?.athlete.photoUrl);
   if (!me) {
@@ -30,7 +33,8 @@ export default function PassScreen() {
     <Screen
       refreshing={refreshing}
       onRefresh={refresh}
-      header={<AppHeader eyebrow="AURA Athletes" title={`Hi, ${firstName.charAt(0)}${firstName.slice(1).toLowerCase()}`} subtitle="Your pass for Dr. ACS AURA 2026" />}
+      maxWidth={wide ? 1080 : undefined}
+      header={<AppHeader maxWidth={wide ? 1080 : undefined} eyebrow="AURA Athletes" title={`Hi, ${firstName.charAt(0)}${firstName.slice(1).toLowerCase()}`} subtitle="Your pass for Dr. ACS AURA 2026" />}
     >
       <OfflineBanner offline={offline} lastSyncedAt={lastSyncedAt} />
       {loginExpired && (
@@ -42,6 +46,8 @@ export default function PassScreen() {
         </Pressable>
       )}
 
+      <View style={wide ? { flexDirection: 'row', gap: 18, alignItems: 'flex-start' } : undefined}>
+      <View style={wide ? { flex: 1.15 } : undefined}>
       {/* Digital ID card */}
       <View style={s.card}>
         <View style={s.cardTop}>
@@ -97,6 +103,8 @@ export default function PassScreen() {
         </View>
       </View>
 
+      </View>
+      <View style={wide ? { flex: 1 } : undefined}>
       {next && (
         <>
           <SectionLabel>Next call room</SectionLabel>
@@ -134,6 +142,8 @@ export default function PassScreen() {
         </View>
         <Muted style={{ textAlign: 'center' }}>Show this at meals, the hostel and the call room. Your printed ID card has the same code.</Muted>
       </Card>
+      </View>
+      </View>
     </Screen>
   );
 }

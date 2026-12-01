@@ -78,6 +78,9 @@ export const shadow: ViewStyle = Platform.select({
 // Page frame
 // ---------------------------------------------------------------------------------------------
 
+/** Default width of the centred content column on tablets and wide windows */
+export const TABLET_COLUMN = 720;
+
 /**
  * A screen: optional navy header band (drawn under the status bar), then the scrolling page.
  * Without `header`, the page simply starts below the status bar.
@@ -97,11 +100,11 @@ export function Screen({
   onRefresh?: () => void;
   scroll?: boolean;
   edges?: ('top' | 'bottom')[];
-  /** Keep content readable on tablets: centred column at most this wide */
+  /** Keep content readable on tablets: centred column at most this wide (default 720; officials screens ask for more) */
   maxWidth?: number;
 }) {
   const insets = useSafeAreaInsets();
-  const limit = maxWidth ? { width: '100%' as const, maxWidth, alignSelf: 'center' as const } : null;
+  const limit = { width: '100%' as const, maxWidth: maxWidth ?? TABLET_COLUMN, alignSelf: 'center' as const };
   const top = header ? 0 : edges.includes('top') ? insets.top : 0;
   const bottom = edges.includes('bottom') ? insets.bottom : 0;
   const content = [styles.scroll, { paddingBottom: 32 + bottom }, limit];
@@ -146,7 +149,7 @@ export function AppHeader({
   maxWidth?: number;
 }) {
   const insets = useSafeAreaInsets();
-  const limit = maxWidth ? { width: '100%' as const, maxWidth, alignSelf: 'center' as const } : null;
+  const limit = { width: '100%' as const, maxWidth: maxWidth ?? TABLET_COLUMN, alignSelf: 'center' as const };
   return (
     <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
       <View style={[{ gap: 4 }, limit]}>

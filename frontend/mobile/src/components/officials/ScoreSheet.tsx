@@ -118,35 +118,52 @@ function InfoBox({ label, value, grow = 1 }: { label: string; value: string; gro
 
 export type Col = { key: string; title: string; width: number; sub?: string };
 
+/**
+ * Width factor of the grid the cell sits in. On tablets a sheet that is a little narrower (or slightly wider)
+ * than the screen is stretched (or squeezed) to fit exactly, so it does not get a scroll bar for a few pixels;
+ * a really wide sheet (phones, 6-trial cards) still scrolls sideways at its natural width.
+ */
+const GridScale = React.createContext(1);
+const MIN_FIT = 0.9;
+const MAX_FIT = 1.6;
+
 /** A ruled table: optional group row above the column titles, then the rows. Scrolls sideways. */
 export function SheetGrid({ groups, cols, children }: { groups?: { title: string; span: number }[]; cols: Col[]; children: React.ReactNode }) {
+  const [avail, setAvail] = React.useState(0);
+  const total = cols.reduce((n, c) => n + c.width, 0);
+  const fit = avail > 0 ? avail / (total + 1) : 1;
+  const k = fit >= MIN_FIT ? Math.min(fit, MAX_FIT) : 1;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }}>
-      <View style={s.grid}>
-        {groups && (
-          <View style={s.row}>
-            {groups.map((g, i) => {
-              const start = groups.slice(0, i).reduce((n, x) => n + x.span, 0);
-              const w = cols.slice(start, start + g.span).reduce((n, c) => n + c.width, 0);
-              return (
-                <View key={i} style={[s.head, { width: w }]}>
-                  <Text style={s.headText}>{g.title}</Text>
+    <View onLayout={(e) => setAvail(Math.floor(e.nativeEvent.layout.width))}>
+      <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1 }}>
+        <GridScale.Provider value={k}>
+          <View style={s.grid}>
+            {groups && (
+              <View style={s.row}>
+                {groups.map((g, i) => {
+                  const start = groups.slice(0, i).reduce((n, x) => n + x.span, 0);
+                  const w = cols.slice(start, start + g.span).reduce((n, c) => n + c.width, 0) * k;
+                  return (
+                    <View key={i} style={[s.head, { width: w }]}>
+                      <Text style={s.headText}>{g.title}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+            <View style={s.row}>
+              {cols.map((c) => (
+                <View key={c.key} style={[s.head, { width: c.width * k }]}>
+                  <Text style={s.headText}>{c.title}</Text>
+                  {!!c.sub && <Text style={s.headSub}>{c.sub}</Text>}
                 </View>
-              );
-            })}
-          </View>
-        )}
-        <View style={s.row}>
-          {cols.map((c) => (
-            <View key={c.key} style={[s.head, { width: c.width }]}>
-              <Text style={s.headText}>{c.title}</Text>
-              {!!c.sub && <Text style={s.headSub}>{c.sub}</Text>}
+              ))}
             </View>
-          ))}
-        </View>
-        {children}
-      </View>
-    </ScrollView>
+            {children}
+          </View>
+        </GridScale.Provider>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -176,12 +193,13 @@ export function Cell({
   textStyle?: StyleProp<TextStyle>;
   label?: string;
 }) {
+  const k = React.useContext(GridScale);
   const body = children ?? (
     <Text style={[s.cellText, align === 'left' && { textAlign: 'left' }, textStyle]} numberOfLines={2}>
       {text ?? ''}
     </Text>
   );
-  const style = [s.cell, { width }, shaded && { backgroundColor: SHADE }, selected && s.cellSel];
+  const style = [s.cell, { width: width * k }, shaded && { backgroundColor: SHADE }, selected && s.cellSel];
   if (onPress) {
     return (
       <Pressable onPress={onPress} style={style} accessibilityRole="button" accessibilityLabel={label}>
