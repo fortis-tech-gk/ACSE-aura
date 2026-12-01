@@ -12,6 +12,7 @@ import { Button, colors } from '@/components/ui';
 import { notify } from '@/lib/officials/confirm';
 import { mqsFor } from '@/lib/officials/mqs';
 import { printSheet, type PrintSheet } from './printSheet';
+import { recordLine, type SheetRecord } from './records';
 
 const INK = '#111827';
 const RULE = '#374151';
@@ -46,7 +47,6 @@ export function SheetTitle({ title }: { title: string }) {
 const STAGE_TEXT: Record<string, string> = { HEATS: 'HEAT', SEMI_FINAL: 'SEMI-FINAL', FINAL: 'FINAL', QUALIFYING: 'QUALIFYING' };
 const GROUP: Record<string, string> = { men: 'MEN', women: 'WOMEN', mixed: 'MIXED' };
 
-export type SheetRecord = { mark: string; holder: string | null; college: string | null; year: number | null };
 export type SheetHeat = {
   heat_number: number;
   stage: string;
@@ -54,13 +54,6 @@ export type SheetHeat = {
   /** VTU / Indian national record of the event (from the server) */
   records?: { vtu: SheetRecord | null; national: SheetRecord | null };
 };
-
-/** "10.87 · Abhishek Pakhare, KLESCET, Belgaum (2014)" */
-export function recordLine(r: SheetRecord | null | undefined): string {
-  if (!r) return '';
-  const who = [r.holder, r.college].filter(Boolean).join(', ');
-  return `${r.mark}${who ? ` · ${who}` : ''}${r.year ? ` (${r.year})` : ''}`;
-}
 
 /** EVENT No. / EVENT / DATE / GROUP / TIME Hrs. / HEAT No. – SEMI-FINAL – FINAL boxes */
 export function SheetInfo({ heat, startAt, extra }: { heat: SheetHeat; startAt?: string | null; extra?: React.ReactNode }) {

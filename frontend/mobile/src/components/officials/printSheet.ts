@@ -11,7 +11,8 @@ import * as Print from 'expo-print';
 import { MEET } from '@/lib/config';
 import { fmtDay, fmtTime } from '@/lib/format';
 import { mqsFor } from '@/lib/officials/mqs';
-import { recordLine, type SheetHeat } from './ScoreSheet';
+import { recordLine } from './records';
+import type { SheetHeat } from './ScoreSheet';
 
 export type PrintCol = { title: string; sub?: string };
 export type PrintRow = { cells: (string | number | null | undefined)[]; shaded?: boolean[]; dim?: boolean };
