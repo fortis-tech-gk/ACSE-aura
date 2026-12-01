@@ -3,22 +3,25 @@
  * the meet line, and DR. ACS / AURA / 2026 in the ID card's gold display type.
  */
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MEET } from '@/lib/config';
 import { colors, fonts } from './ui';
 
 export function BrandHero({ app }: { app: 'ATHLETES' | 'OFFICIALS' }) {
   const insets = useSafeAreaInsets();
+  // Tablets: bigger crests and meet line (the phone sizes looked tiny on a 10-inch screen)
+  const tablet = useWindowDimensions().width >= 600;
+  const logoSize = tablet ? 92 : 52;
   return (
-    <View style={[s.hero, { paddingTop: insets.top + 18 }]}>
+    <View style={[s.hero, { paddingTop: insets.top + (tablet ? 26 : 18) }]}>
       <View style={s.logos}>
-        <Image source={require('../../assets/brand/acs-logo.png')} style={s.logo} accessibilityLabel="Dr. ACS College of Engineering" />
+        <Image source={require('../../assets/brand/acs-logo.png')} style={[s.logo, { width: logoSize, height: logoSize }]} accessibilityLabel="Dr. ACS College of Engineering" />
         <View style={s.lines}>
-          <Text style={s.univ}>Visvesvaraya Technological University</Text>
-          <Text style={s.meetLine}>VTU&apos;s 28th Inter-Collegiate Athletic Meet</Text>
+          <Text style={[s.univ, tablet && { fontSize: 16 }]}>Visvesvaraya Technological University</Text>
+          <Text style={[s.meetLine, tablet && { fontSize: 14, marginTop: 4 }]}>VTU&apos;s 28th Inter-Collegiate Athletic Meet</Text>
         </View>
-        <Image source={require('../../assets/brand/vtu-logo.png')} style={s.logo} accessibilityLabel="Visvesvaraya Technological University" />
+        <Image source={require('../../assets/brand/vtu-logo.png')} style={[s.logo, { width: logoSize, height: logoSize }]} accessibilityLabel="Visvesvaraya Technological University" />
       </View>
 
       <Text style={s.dr}>DR. ACS</Text>
