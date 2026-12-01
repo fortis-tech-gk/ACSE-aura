@@ -96,6 +96,9 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
   const maxRounds = data?.maxRounds ?? 6;
   const eligible = (id: string, round: number) => round <= maxRounds && (round <= 3 || active.length <= 8 || !threeDone || (positions[3].get(id) ?? 99) <= 8);
 
+  // Preliminary flight (heat of everyone): no positions until every athlete has taken all 3 trials; finals show them live
+  const hidePos = data?.heat.stage === 'HEATS' && !threeDone;
+
   const currentRound = ROUNDS.find((r) => active.some((e) => eligible(e.id, r) && !attempts.get(e.id)?.has(r))) ?? maxRounds;
 
   function select(id: string, round: number) {
@@ -288,7 +291,7 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
     <SheetGrid groups={groups} cols={cols}>
       {entries.map((e, i) => {
         const isOut = out.has(e.id);
-        const p = (n: 3 | 5 | 6) => (isOut ? '' : positions[n].get(e.id) ?? '');
+        const p = (n: 3 | 5 | 6) => (isOut || hidePos ? '' : positions[n].get(e.id) ?? '');
         return (
           <SheetRow key={e.id} style={isOut ? { opacity: 0.5 } : undefined}>
             <Cell width={W.sn} text={e.lane_number ?? i + 1} textStyle={{ fontWeight: '900' }} />
@@ -324,7 +327,7 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
       <SheetTitle title="* DISTANCE SCORE CARD *" />
       <SheetInfo heat={data.heat} startAt={startAt} />
       {editor}
-      <SheetNote>Tap a trial box to enter it: the mark in metres, X for a foul, – for a pass. Best marks and positions fill in automatically. {maxRounds === 3 ? 'Three trials each; the best 8 of the heat go through to the final (grey boxes are not used).' : 'Trials 4–6 are for the best 8 after three trials (grey boxes are not used).'}</SheetNote>
+      <SheetNote>Tap a trial box to enter it: the mark in metres, X for a foul, – for a pass. Best marks and positions fill in automatically. {maxRounds === 3 ? (hidePos ? 'Three trials each. Positions appear when every athlete has taken all 3 trials; the best 8 then go through to the final (grey boxes are not used).' : 'Three trials each; the best 8 of the heat go through to the final (grey boxes are not used).') : 'Trials 4–6 are for the best 8 after three trials (grey boxes are not used).'}</SheetNote>
       {sheet}
       <PrintSheetButton
         build={() => ({
@@ -340,7 +343,7 @@ export function FieldReferee({ heatId, startAt }: { heatId: string; startAt?: st
               cols: cols.map((c) => ({ title: c.title, sub: c.sub })),
               rows: entries.map((e, i) => {
                 const isOut = out.has(e.id);
-                const p = (n: 3 | 5 | 6) => (isOut ? '' : positions[n].get(e.id) ?? '');
+                const p = (n: 3 | 5 | 6) => (isOut || hidePos ? '' : positions[n].get(e.id) ?? '');
                 const t = (r: number) => (isOut ? '' : show(attempts.get(e.id)?.get(r)));
                 const sh = (r: number) => !isOut && !eligible(e.id, r);
                 return {

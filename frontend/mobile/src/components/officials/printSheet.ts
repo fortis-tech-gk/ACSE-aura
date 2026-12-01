@@ -11,7 +11,7 @@ import * as Print from 'expo-print';
 import { MEET } from '@/lib/config';
 import { fmtDay, fmtTime } from '@/lib/format';
 import { mqsFor } from '@/lib/officials/mqs';
-import type { SheetHeat } from './ScoreSheet';
+import { recordLine, type SheetHeat } from './ScoreSheet';
 
 export type PrintCol = { title: string; sub?: string };
 export type PrintRow = { cells: (string | number | null | undefined)[]; shaded?: boolean[]; dim?: boolean };
@@ -73,9 +73,13 @@ export function sheetHtml(p: PrintSheet): string {
     .map(([k, v]) => `<td><div class="k">${k}</div><div class="v">${esc(v)}</div></td>`)
     .join('');
   const mqs = mqsFor(p.heat.events.code);
-  const mqsCell = mqs
-    ? `<td><div class="k">AIU MQS 2026-27</div><div class="v">${esc(mqs.mqs)}</div><div class="k">Rs. 3000 fine below ${esc(mqs.fine)}</div></td>`
-    : '';
+  const rec = p.heat.records;
+  const recLines = [
+    mqs ? `<div class="k">MINIMUM QUALIFYING STANDARD <b class="rv">${esc(mqs.mqs)}</b></div>` : '',
+    rec?.vtu ? `<div class="k">VTU RECORD <b class="rv">${esc(recordLine(rec.vtu))}</b></div>` : '',
+    rec?.national ? `<div class="k">NATIONAL RECORD <b class="rv">${esc(recordLine(rec.national))}</b></div>` : '',
+  ].join('');
+  const mqsCell = recLines ? `<td style="width:30%">${recLines}</td>` : '';
   const sigs = p.signatures
     .map(
       (r, i) => `<div class="sig"><div class="sigt">${esc(r)}</div>
@@ -107,6 +111,7 @@ export function sheetHtml(p: PrintSheet): string {
   .info td { text-align: left; }
   .info .k { font-size: 8.5px; font-weight: 800; color: #4b5563; }
   .info .v { font-size: 12px; font-weight: 800; }
+  .info .rv { font-size: 10px; color: #111; }
   .off { color: #9ca3af; }
   h3 { text-align: center; font-style: italic; font-size: 13px; margin: 8px 0 4px; }
   .note { font-size: 9.5px; color: #4b5563; margin: 2px 0 8px; }

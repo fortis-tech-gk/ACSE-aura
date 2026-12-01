@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { mqsFor } from '@/lib/mqs';
+import { formatRecordMark, holderLine, markKind, type EventRecord } from '@/lib/records';
 
 type Ev = { id: string; code: string; name: string; gender: string | null; category: string | null };
 type Kind = 'track' | 'field' | 'vertical' | 'combined';
@@ -25,8 +26,14 @@ function kindOf(e: Ev): Kind | null {
 
 const KIND_LABEL: Record<Kind, string> = { track: 'Track / relay / road', field: 'Throws and horizontal jumps', vertical: 'High jump and pole vault', combined: 'Decathlon and heptathlon (one sheet per day)' };
 
-function Info({ e, stage }: { e: Ev; stage: boolean }) {
+function Info({ e, stage, records }: { e: Ev; stage: boolean; records: EventRecord[] }) {
   const mqs = mqsFor(e.code);
+  const kind = markKind(e.category);
+  const rec = (k: 'VTU' | 'NATIONAL') => {
+    const r = records.find((x) => x.event_code.toUpperCase() === e.code.toUpperCase() && x.kind === k);
+    return r ? `${formatRecordMark(kind, Number(r.mark))}${holderLine(r) ? ' · ' + holderLine(r) : ''}` : null;
+  };
+  const vtu = rec('VTU'), nat = rec('NATIONAL');
   return (
     <table className="bs-info">
       <tbody>
@@ -40,11 +47,11 @@ function Info({ e, stage }: { e: Ev; stage: boolean }) {
             <div className="k">HEAT No. / SEMI-FINAL / FINAL</div>
             <div className="v">{stage ? 'HEAT ___ / SEMI-FINAL / FINAL' : 'FINAL'}</div>
           </td>
-          {mqs && (
-            <td>
-              <div className="k">AIU MQS 2026-27</div>
-              <div className="v">{mqs.mqs}</div>
-              <div className="k">Rs. 3000 fine below {mqs.fine}</div>
+          {(mqs || vtu || nat) && (
+            <td style={{ width: '30%' }}>
+              {mqs && <div className="k">MINIMUM QUALIFYING STANDARD <b className="rv">{mqs.mqs}</b></div>}
+              {vtu && <div className="k">VTU RECORD <b className="rv">{vtu}</b></div>}
+              {nat && <div className="k">NATIONAL RECORD <b className="rv">{nat}</b></div>}
             </td>
           )}
         </tr>
@@ -66,7 +73,7 @@ function Rows({ n, cols }: { n: number; cols: number }) {
   );
 }
 
-function Sheet({ e, kind, rows, discs, onlyDay, trials = 6 }: { e: Ev; kind: Kind; rows: number; discs: Disc[]; onlyDay?: number; trials?: 3 | 6 }) {
+function Sheet({ e, kind, rows, discs, onlyDay, trials = 6, records }: { e: Ev; kind: Kind; rows: number; discs: Disc[]; onlyDay?: number; trials?: 3 | 6; records: EventRecord[] }) {
   const allDays = [...new Set(discs.map((d) => d.day))];
   const days = onlyDay ? [onlyDay] : allDays;
   const title = kind === 'combined' ? `REPORT of REFEREE  *  ${e.name.toUpperCase()}` : kind === 'track' ? 'REPORT of REFEREE TRACK' : kind === 'field' ? '* DISTANCE SCORE CARD *' : `RESULT CARD  *  ${e.code.startsWith('PV') ? 'POLE VAULT' : 'HIGH JUMP'}`;
@@ -80,7 +87,7 @@ function Sheet({ e, kind, rows, discs, onlyDay, trials = 6 }: { e: Ev; kind: Kin
         <div><b>Organised by:</b> Visvesvaraya Technological University, Belagavi</div>
       </div>
       <div className="banner">{title}</div>
-      <Info e={e} stage={kind === 'track'} />
+      <Info e={e} stage={kind === 'track'} records={records} />
 
       {kind === 'track' && (
         <table className="bs-grid">
@@ -211,7 +218,7 @@ function Sheet({ e, kind, rows, discs, onlyDay, trials = 6 }: { e: Ev; kind: Kin
   );
 }
 
-export default function ScoreSheetsClient({ events, disciplines }: { events: Ev[]; disciplines: Disc[] }) {
+export default function ScoreSheetsClient({ events, disciplines, records }: { events: Ev[]; disciplines: Disc[]; records: EventRecord[] }) {
   const usable = useMemo(() => events.map((e) => ({ e, kind: kindOf(e) })).filter((x): x is { e: Ev; kind: Kind } => x.kind !== null), [events]);
   const [selected, setSelected] = useState<Set<string>>(new Set(usable.map((x) => x.e.id)));
   const [copies, setCopies] = useState(1);
@@ -270,7 +277,7 @@ export default function ScoreSheetsClient({ events, disciplines }: { events: Ev[
           // A decathlon / heptathlon gets one page per day
           const pages: (number | undefined)[] = kind === 'combined' ? [...new Set(ds.map((d) => d.day))] : [undefined];
           return Array.from({ length: copies }, (_, c) =>
-            pages.map((day) => <Sheet key={`${e.id}-${c}-${day ?? 0}`} e={e} kind={kind} rows={rowsFor} discs={ds} onlyDay={day} trials={fieldTrials} />)
+            pages.map((day) => <Sheet key={`${e.id}-${c}-${day ?? 0}`} e={e} kind={kind} rows={rowsFor} discs={ds} onlyDay={day} trials={fieldTrials} records={records} />)
           ).flat();
         })}
       </div>
@@ -291,6 +298,7 @@ export default function ScoreSheetsClient({ events, disciplines }: { events: Ev[
         .bs-sheet .bs-grid td { height: 24px; }
         .bs-info td { text-align: left !important; }
         .bs-info .k { font-size: 8.5px; font-weight: 800; color: #4b5563; }
+        .bs-info .rv { font-size: 10px; color: #111; }
         .bs-info .v { font-size: 12px; font-weight: 800; min-height: 15px; }
         .bs-sheet .note { font-size: 9.5px; color: #4b5563; margin: 2px 0 6px; }
         .bs-sheet .sigs { display: flex; gap: 10px; margin-top: 8px; }

@@ -10,5 +10,6 @@ export default async function BlankScoreSheetsPage() {
     supabaseAdmin.from('events').select('id, code, name, gender, category').order('code', { ascending: true }),
     supabaseAdmin.from('combined_disciplines').select('event_code, seq, code, name, day, kind').order('seq'),
   ]);
-  return <ScoreSheetsClient events={events || []} disciplines={disciplines || []} />;
+  const { data: records } = await supabaseAdmin.from('event_records').select('event_code, kind, mark, holder, college, year, meet');
+  return <ScoreSheetsClient events={events || []} disciplines={disciplines || []} records={records || []} />;
 }

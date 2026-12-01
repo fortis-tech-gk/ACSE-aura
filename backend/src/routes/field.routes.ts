@@ -3,6 +3,7 @@ import { supabase } from '../config/supabase';
 import { assertCanWriteEntry, assertHeatScope, finalizeHeat, ProgressionError } from '../utils/progression';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { sendDbError } from '../utils/db-error';
+import { recordsForEvent } from '../utils/records';
 
 export const fieldRouter = Router();
 
@@ -62,8 +63,9 @@ fieldRouter.get('/heats/:heatId', async (req: AuthenticatedRequest, res: Respons
     const { data: athletes, error: athErr } = await athletesQuery;
     if (athErr) return sendDbError(res, athErr);
 
+    const evF: any = Array.isArray((heat as any).events) ? (heat as any).events[0] : (heat as any).events;
     return res.json({
-      heat,
+      heat: { ...(heat as any), records: await recordsForEvent(evF?.code, evF?.category) },
       isVertical,
       maxRounds: isVertical ? undefined : await maxFieldRounds(heatId),
       athletes: athletes || [],

@@ -3,6 +3,7 @@ import { supabase } from '../config/supabase';
 import { assertCanWriteEntry, assertHeatScope, finalizeHeat, ProgressionError } from '../utils/progression';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { sendDbError } from '../utils/db-error';
+import { recordsForEvent } from '../utils/records';
 
 /**
  * Decathlon / Heptathlon referee endpoints. Marks are saved per athlete per discipline and the
@@ -50,7 +51,7 @@ combinedRouter.get('/heats/:heatId', async (req: AuthenticatedRequest, res: Resp
     if (!(disc.data || []).length) return res.status(400).json({ error: 'This event has no combined-event scoring table. Apply migration 0045.' });
 
     return res.json({
-      heat,
+      heat: { ...(heat as any), records: await recordsForEvent(ev?.code, ev?.category) },
       disciplines: disc.data,
       athletes: ath.data || [],
       standings: (st.data as any)?.standings || [],

@@ -46,11 +46,21 @@ export function SheetTitle({ title }: { title: string }) {
 const STAGE_TEXT: Record<string, string> = { HEATS: 'HEAT', SEMI_FINAL: 'SEMI-FINAL', FINAL: 'FINAL', QUALIFYING: 'QUALIFYING' };
 const GROUP: Record<string, string> = { men: 'MEN', women: 'WOMEN', mixed: 'MIXED' };
 
+export type SheetRecord = { mark: string; holder: string | null; college: string | null; year: number | null };
 export type SheetHeat = {
   heat_number: number;
   stage: string;
   events: { name: string; code: string; gender?: string | null };
+  /** VTU / Indian national record of the event (from the server) */
+  records?: { vtu: SheetRecord | null; national: SheetRecord | null };
 };
+
+/** "10.87 · Abhishek Pakhare, KLESCET, Belgaum (2014)" */
+export function recordLine(r: SheetRecord | null | undefined): string {
+  if (!r) return '';
+  const who = [r.holder, r.college].filter(Boolean).join(', ');
+  return `${r.mark}${who ? ` · ${who}` : ''}${r.year ? ` (${r.year})` : ''}`;
+}
 
 /** EVENT No. / EVENT / DATE / GROUP / TIME Hrs. / HEAT No. – SEMI-FINAL – FINAL boxes */
 export function SheetInfo({ heat, startAt, extra }: { heat: SheetHeat; startAt?: string | null; extra?: React.ReactNode }) {
@@ -78,11 +88,23 @@ export function SheetInfo({ heat, startAt, extra }: { heat: SheetHeat; startAt?:
           {!['HEAT', 'SEMI-FINAL', 'FINAL'].includes(stage) ? `  ${stage} ${heat.heat_number}` : ''}
         </Text>
       </View>
-      {mqs && (
-        <View style={[s.infoBox, { flexGrow: 2 }]}>
-          <Text style={s.infoLabel}>AIU MQS 2026-27</Text>
-          <Text style={s.infoValue}>{mqs.mqs}</Text>
-          <Text style={s.infoLabel}>Rs. 3000 fine below {mqs.fine}</Text>
+      {(mqs || heat.records?.vtu || heat.records?.national) && (
+        <View style={[s.infoBox, { flexGrow: 4, flexBasis: 260 }]}>
+          {mqs && (
+            <Text style={s.infoLabel}>
+              MINIMUM QUALIFYING STANDARD <Text style={s.recVal}>{mqs.mqs}</Text>
+            </Text>
+          )}
+          {!!heat.records?.vtu && (
+            <Text style={s.infoLabel}>
+              VTU RECORD <Text style={s.recVal}>{recordLine(heat.records.vtu)}</Text>
+            </Text>
+          )}
+          {!!heat.records?.national && (
+            <Text style={s.infoLabel}>
+              NATIONAL RECORD <Text style={s.recVal}>{recordLine(heat.records.national)}</Text>
+            </Text>
+          )}
         </View>
       )}
       {extra}
@@ -223,6 +245,7 @@ const s = StyleSheet.create({
   infoBox: { flexBasis: 130, flexShrink: 1, borderRightWidth: 1, borderBottomWidth: 1, borderColor: RULE, paddingHorizontal: 8, paddingVertical: 5, minHeight: 44 },
   infoLabel: { fontSize: 10, fontWeight: '800', color: colors.muted },
   infoValue: { fontSize: 14, fontWeight: '800', color: INK },
+  recVal: { fontSize: 11.5, fontWeight: '800', color: INK },
   stageOn: { color: INK, fontWeight: '900', textDecorationLine: 'underline' },
   stageOff: { color: '#9ca3af', fontWeight: '600' },
   grid: { borderTopWidth: 1, borderLeftWidth: 1, borderColor: RULE, backgroundColor: '#fff' },

@@ -111,6 +111,10 @@ export function VerticalReferee({ heatId, startAt }: { heatId: string; startAt?:
     return m;
   }, [entries, out, summaries]);
 
+  // Preliminary flight (heat of everyone): no positions until every athlete is out or the heat is finished; finals show them live
+  const allOut = entries.filter((e) => !out.has(e.id)).every((e) => summaries.get(e.id)?.eliminated);
+  const hideRank = data?.heat.stage === 'HEATS' && !allOut && !['COMPLETED', 'OFFICIAL'].includes(status || '');
+
   async function jump(e: Entry, result: 'O' | 'X' | '-') {
     if (!allowed) return notifyCallRoomOpen();
     if (barN == null) return notify('Set the bar', 'Type the bar height in metres first, like 1.65');
@@ -213,7 +217,7 @@ export function VerticalReferee({ heatId, startAt }: { heatId: string; startAt?:
       {entries.map((e, i) => {
         const sm = summaries.get(e.id)!;
         const isOut = out.has(e.id);
-        const rank = ranks.get(e.id);
+        const rank = hideRank ? undefined : ranks.get(e.id);
         const trialsAtBest = sm.best != null ? (sm.byH.get(h2(sm.best)) || []).length : null;
         return (
           <SheetRow key={e.id} style={isOut ? { opacity: 0.5 } : undefined}>
@@ -260,7 +264,7 @@ export function VerticalReferee({ heatId, startAt }: { heatId: string; startAt?:
       <SheetTitle title={`RESULT CARD  *  ${data.heat.events.code.startsWith('PV') ? 'POLE VAULT' : 'HIGH JUMP'}`} />
       <SheetInfo heat={data.heat} startAt={startAt} />
       {jumpCard}
-      <SheetNote>LEGEND: O cleared · – pass · X failure. Three failures in a row and the athlete is out. Best jump, trials at the height cleared, total failures (up to the best height) and position fill in automatically.</SheetNote>
+      <SheetNote>LEGEND: O cleared · – pass · X failure. Three failures in a row and the athlete is out. Best jump, trials at the height cleared and total failures (up to the best height) fill in automatically.{hideRank ? ' Positions appear when every athlete is out; the best 8 then go to the final.' : ' Positions fill in automatically.'}</SheetNote>
       {sheet}
       <PrintSheetButton
         build={() => ({
@@ -287,7 +291,7 @@ export function VerticalReferee({ heatId, startAt }: { heatId: string; startAt?:
                 return {
                   dim: isOut,
                   cells: [e.lane_number ?? i + 1, isOut ? `${entryName(e)} (DNS)` : sm.eliminated ? `${entryName(e)} (out)` : entryName(e), e.profiles?.bid_number ?? '', e.profiles?.squads?.colleges?.code || '',
-                    ...tries, isOut ? 'DNS' : sm.best != null ? h2(sm.best) : sm.byH.size ? 'NM' : '', trialsAtBest, sm.best != null ? sm.failsUpToBest : '', ranks.get(e.id) ?? ''],
+                    ...tries, isOut ? 'DNS' : sm.best != null ? h2(sm.best) : sm.byH.size ? 'NM' : '', trialsAtBest, sm.best != null ? sm.failsUpToBest : '', hideRank ? '' : ranks.get(e.id) ?? ''],
                   // Unused height columns stay white on paper so judges can write heights in by hand
                 };
               }),
