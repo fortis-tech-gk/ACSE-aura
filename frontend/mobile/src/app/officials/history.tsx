@@ -4,6 +4,7 @@ import { useOfficialSession } from '@/lib/officials/session';
 import type { QueuedScan } from '@/lib/officials/types';
 import { fmtTime } from '@/lib/format';
 import { AppHeader, Button, Card, Muted, Pill, Screen, Segmented, colors } from '@/components/ui';
+import { UpdateCard } from '@/components/UpdateCard';
 
 const KIND: Record<QueuedScan['kind'], string> = { meal: 'Meal', checkin: 'Hostel check-in', accreditation: 'College check-in', op: 'Entry' };
 const MEAL: Record<string, string> = { BREAKFAST: 'Breakfast', LUNCH: 'Lunch', SNACKS: 'Snacks', DINNER: 'Dinner' };
@@ -89,6 +90,8 @@ export default function ScanHistory() {
           </Card>
         );
       })}
+
+      <UpdateCard />
     </Screen>
   );
 }

@@ -15,6 +15,7 @@ import {
 import { REMINDER_OFFSETS_MIN } from '@/lib/config';
 import { confirm } from '@/lib/confirm';
 import { AppHeader, Button, Card, Muted, Pill, Screen, SectionLabel, colors } from '@/components/ui';
+import { UpdateCard } from '@/components/UpdateCard';
 
 export default function SettingsScreen() {
   const { status, me, logout, refresh, refreshing, lastSyncedAt, remindersScheduled, resyncReminders } = useAthleteSession();
@@ -131,6 +132,9 @@ export default function SettingsScreen() {
       <Muted style={{ textAlign: 'center', fontSize: 12 }}>
         AURA Athletes v{Constants.expoConfig?.version} · Dr. ACS College of Engineering, Bengaluru
       </Muted>
+
+      <SectionLabel>App</SectionLabel>
+      <UpdateCard />
     </Screen>
   );
 }

@@ -19,6 +19,7 @@
     "expo-secure-store": "~58.0.3",
     "expo-sharing": "~58.0.23",
     "expo-status-bar": "~58.0.5",
+    "expo-updates": "~58.0.23",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -48,7 +49,13 @@
     "eas:athletes:ios": "EAS_NO_VCS=1 npx eas-cli@latest build -p ios --profile athletes-production",
     "eas:officials:test-apk": "EAS_NO_VCS=1 npx eas-cli@latest build -p android --profile officials-preview",
     "eas:athletes:demo-apk": "EAS_NO_VCS=1 npx eas-cli@latest build -p android --profile athletes-demo",
-    "eas:officials:demo-apk": "EAS_NO_VCS=1 npx eas-cli@latest build -p android --profile officials-demo"
+    "eas:officials:demo-apk": "EAS_NO_VCS=1 npx eas-cli@latest build -p android --profile officials-demo",
+    "ota:athletes:staging": "bash scripts/ota.sh athletes staging",
+    "ota:athletes:production": "bash scripts/ota.sh athletes production",
+    "ota:officials:staging": "bash scripts/ota.sh officials staging",
+    "ota:officials:production": "bash scripts/ota.sh officials production",
+    "ota:both:staging": "bash scripts/ota.sh both staging",
+    "ota:both:production": "bash scripts/ota.sh both production"
   },
   "private": true
 }

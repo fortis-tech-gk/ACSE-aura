@@ -46,6 +46,8 @@ jobs:
         working-directory: frontend/mobile
     env:
       APP_VARIANT: ${{ matrix.app }}
+      # OTA channel of this build (EAS Update): staging APKs get staging updates, production APKs production ones
+      UPDATE_CHANNEL: ${{ matrix.target }}
       APK_NAME: aura-${{ matrix.app }}-${{ matrix.target }}-${{ github.run_number }}.apk
       KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}

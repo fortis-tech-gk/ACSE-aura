@@ -37,6 +37,15 @@ const VARIANTS = {
   },
 };
 
+/**
+ * OTA updates (EAS Update, 1 Dec 2026). A build is tied to a channel ('staging' or 'production') by UPDATE_CHANNEL,
+ * set by the GitHub build workflows and the EAS build profiles; without it (local dev, web preview) updates are off.
+ * JavaScript-only changes are then published with `npm run ota:...` and reach installed apps without a new APK.
+ * runtimeVersion follows `version`: bump `version` whenever a native dependency or setting changes, so an
+ * old APK never receives JS that needs newer native code.
+ */
+const UPDATE_CHANNEL = process.env.UPDATE_CHANNEL || '';
+
 /** @param {import('expo/config').ConfigContext} ctx @returns {import('expo/config').ExpoConfig} */
 module.exports = ({ config }) => {
   /** @type {'athletes' | 'officials'} */
@@ -131,6 +140,17 @@ module.exports = ({ config }) => {
         },
       ],
     ],
+    runtimeVersion: { policy: 'appVersion' },
+    updates: UPDATE_CHANNEL
+      ? {
+          url: `https://u.expo.dev/${v.easProjectId}`,
+          requestHeaders: { 'expo-channel-name': UPDATE_CHANNEL },
+          // Look for an update when the app starts and download it in the background; it applies on the next start
+          // (never mid-scan or mid-result). Settings / history show a "Check for updates" button for an immediate one.
+          checkAutomatically: 'ON_LOAD',
+          fallbackToCacheTimeout: 0,
+        }
+      : { enabled: false },
     experiments: { typedRoutes: true },
     extra: {
       appVariant: variant,

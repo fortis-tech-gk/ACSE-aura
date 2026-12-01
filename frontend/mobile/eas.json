@@ -16,15 +16,19 @@
         "buildType": "apk"
       },
       "env": {
-        "APP_VARIANT": "athletes"
-      }
+        "APP_VARIANT": "athletes",
+        "UPDATE_CHANNEL": "production"
+      },
+      "channel": "production"
     },
     "athletes-production": {
       "extends": "base",
       "autoIncrement": true,
       "env": {
-        "APP_VARIANT": "athletes"
-      }
+        "APP_VARIANT": "athletes",
+        "UPDATE_CHANNEL": "production"
+      },
+      "channel": "production"
     },
     "officials-preview": {
       "extends": "base",
@@ -33,15 +37,19 @@
         "buildType": "apk"
       },
       "env": {
-        "APP_VARIANT": "officials"
-      }
+        "APP_VARIANT": "officials",
+        "UPDATE_CHANNEL": "production"
+      },
+      "channel": "production"
     },
     "officials-production": {
       "extends": "base",
       "autoIncrement": true,
       "env": {
-        "APP_VARIANT": "officials"
-      }
+        "APP_VARIANT": "officials",
+        "UPDATE_CHANNEL": "production"
+      },
+      "channel": "production"
     },
     "athletes-usb-test": {
       "distribution": "internal",
@@ -55,8 +63,10 @@
     },
     "staging": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aura-api-staging-wgebilkjsa-el.a.run.app/api"
-      }
+        "EXPO_PUBLIC_API_URL": "https://aura-api-staging-wgebilkjsa-el.a.run.app/api",
+        "UPDATE_CHANNEL": "staging"
+      },
+      "channel": "staging"
     },
     "athletes-demo": {
       "extends": "staging",
@@ -65,8 +75,10 @@
         "buildType": "apk"
       },
       "env": {
-        "APP_VARIANT": "athletes"
-      }
+        "APP_VARIANT": "athletes",
+        "UPDATE_CHANNEL": "staging"
+      },
+      "channel": "staging"
     },
     "officials-demo": {
       "extends": "staging",
@@ -75,15 +87,19 @@
         "buildType": "apk"
       },
       "env": {
-        "APP_VARIANT": "officials"
-      }
+        "APP_VARIANT": "officials",
+        "UPDATE_CHANNEL": "staging"
+      },
+      "channel": "staging"
     },
     "athletes-store-staging": {
       "extends": "staging",
       "autoIncrement": true,
       "env": {
-        "APP_VARIANT": "athletes"
-      }
+        "APP_VARIANT": "athletes",
+        "UPDATE_CHANNEL": "staging"
+      },
+      "channel": "staging"
     }
   },
   "submit": {

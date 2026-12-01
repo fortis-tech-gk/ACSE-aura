@@ -57,6 +57,7 @@ jobs:
         working-directory: frontend/mobile
     env:
       APP_VARIANT: ${{ inputs.variant }}
+      UPDATE_CHANNEL: ${{ inputs.api }}
       KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
