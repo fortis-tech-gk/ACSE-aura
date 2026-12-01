@@ -15,13 +15,13 @@ APP="${1:?usage: ota.sh <athletes|officials|both> <staging|production> [message]
 CHANNEL="${2:?usage: ota.sh <athletes|officials|both> <staging|production> [message]}"
 MSG="${3:-OTA $(git log -1 --format=%h) $(date +%d-%b-%H:%M)}"
 case "$CHANNEL" in
-  staging)    URL=$(node -p "require('./eas.json').build.staging.env.EXPO_PUBLIC_API_URL") ;;
-  production) URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL") ;;
+  staging)    URL=$(node -p "require('./eas.json').build.staging.env.EXPO_PUBLIC_API_URL"); EASENV=preview ;;
+  production) URL=$(node -p "require('./eas.json').build.base.env.EXPO_PUBLIC_API_URL"); EASENV=production ;;
   *) echo "channel must be staging or production"; exit 1 ;;
 esac
 apps=("$APP"); [ "$APP" = both ] && apps=(athletes officials)
 for a in "${apps[@]}"; do
   echo "==> $a -> channel $CHANNEL (API $URL)"
   APP_VARIANT="$a" UPDATE_CHANNEL="$CHANNEL" EXPO_PUBLIC_API_URL="$URL" EAS_NO_VCS=1 \
-    npx eas-cli@latest update --branch "$CHANNEL" --message "$MSG" --platform android --non-interactive
+    npx eas-cli@latest update --branch "$CHANNEL" --environment "$EASENV" --message "$MSG" --platform android --non-interactive
 done
