@@ -38,16 +38,19 @@ const ROSTER_KEY = '@aura/off-roster';
 const QUEUE_KEY = '@aura/off-queue';
 const HOSTELS_KEY = '@aura/off-hostels';
 
-/** The hostel a warden is tied to, read from the login token (works for sessions saved before the staff record carried it) */
-function hostelClaim(token: string): string | null {
+/** A claim of the login token (division / hostelId of a tied desk), for sessions saved before the staff record carried it */
+function tokenClaim(token: string, key: 'division' | 'hostelId'): string | null {
   try {
     const part = token.split('.')[1];
     const json = (globalThis as any).atob?.(part.replace(/-/g, '+').replace(/_/g, '/'));
-    return json ? JSON.parse(json).hostelId || null : null;
+    return json ? JSON.parse(json)[key] || null : null;
   } catch {
     return null;
   }
 }
+const hostelClaim = (token: string) => tokenClaim(token, 'hostelId');
+const divisionClaim = (token: string) => tokenClaim(token, 'division');
+const sameText = (a: unknown, b: unknown) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 const MEALS_KEY = '@aura/off-meals';
 const ROSTER_MAX_AGE_MS = 15 * 60 * 1000;
 const SYNC_EVERY_MS = 20 * 1000;
@@ -278,6 +281,8 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
   const tokenRef = useRef<string | null>(null);
   // A warden tied to one hostel: from the login response, else from the login token (sessions saved before the lock existed)
   const myHostelRef = useRef<string | null>(null);
+  const myDivisionRef = useRef<string | null>(null);
+  const lastRejectRefreshRef = useRef(0);
   const queueRef = useRef<QueuedScan[]>([]);
   const mealLogRef = useRef<MealLog>({});
   const syncingRef = useRef(false);
@@ -449,9 +454,21 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
 
       // Food / hostel, athlete on the saved list: a "no" the server would give, from the saved list
       const myHostel = myHostelRef.current;
+      const myDivision = myDivisionRef.current;
       const localNo: Omit<Outcome, 'offline'> | null = !known
         ? null
-        : input.kind === 'checkin' && myHostel && known.hostelId && known.hostelId !== myHostel
+        : input.kind === 'accreditation' && myDivision && known.collegeRegion && !sameText(known.collegeRegion, myDivision)
+          ? {
+              tone: 'red',
+              title: 'Wrong desk',
+              detail: `${known.collegeName || known.collegeCode || 'This college'} is in the ${known.collegeRegion} division. This is the ${myDivision} desk. Send them to the ${known.collegeRegion} desk.`,
+              athlete,
+            }
+          : input.kind === 'accreditation' && !known.feesVerified
+            ? { tone: 'red', title: 'Fees not verified', detail: `${known.collegeCode || 'This college'}: send the team manager to the finance desk.`, athlete }
+            : input.kind === 'accreditation' && known.accredited
+              ? { tone: 'amber', title: 'College already checked in', detail: `${known.collegeCode || 'This college'} is already accredited.`, athlete }
+              : input.kind === 'checkin' && myHostel && known.hostelId && known.hostelId !== myHostel
           ? {
               tone: 'red',
               title: 'Wrong hostel',
@@ -467,6 +484,16 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
             : input.kind === 'checkin' && !known.checkedIn && !(input.hostelId || known.hostelId)
               ? { tone: 'red', title: 'No hostel allotted', detail: 'Pick the hostel above, or ask the meet office to allot one to this college.', athlete }
               : null;
+      // A "no" that needs no server (wrong desk, wrong hostel, fees not verified, college not checked in, no hostel):
+      // refuse at once and queue nothing. The saved list may be a few minutes old, so refresh it in the background
+      // (at most once a minute): the next scan then sees a college that was accredited or paid a moment ago.
+      if (localNo) {
+        if (Date.now() - lastRejectRefreshRef.current > 60_000) {
+          lastRejectRefreshRef.current = Date.now();
+          refreshRoster();
+        }
+        return { ...localNo, offline: false };
+      }
       // Offline-first: nothing in the way on the saved list → decide now, send in the background
       const decideHere = !!known && OFFLINE_FIRST_KINDS.includes(input.kind) && !localNo;
 
@@ -530,19 +557,6 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
           offline: true,
         };
       }
-      if (localNo) {
-        // Server unreachable and the saved list says no: nothing was given, so nothing is saved
-        await setQueue((q) => q.filter((s) => s.id !== scan.id));
-        if (scan.kind === 'meal' && scan.athleteId && scan.mealType && scan.mealDate) {
-          const key = mealKey(scan.athleteId, scan.mealType, scan.mealDate);
-          await setMealLog((log) => {
-            const next = { ...log };
-            delete next[key];
-            return next;
-          });
-        }
-        return { ...localNo, detail: `${localNo.detail} (Saved list; no network to re-check.)`, offline: false };
-      }
       if (input.kind === 'accreditation' && !known.feesVerified) {
         await setQueue((q) => q.filter((s) => s.id !== scan.id));
         return { tone: 'red', title: 'Fees not verified', detail: `${known.collegeCode || 'This college'}: send the team manager to the finance desk.`, athlete, offline: false };
@@ -555,7 +569,7 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
       const detail = input.kind === 'checkin' ? [known.hostelName, input.room ? `Room ${input.room}` : known.roomRange].filter(Boolean).join(' · ') : undefined;
       return { tone: 'green', title, detail, athlete, offline: true };
     },
-    [patchScan, sessionExpired, setQueue, setMealLog, networkLooksDown, noteNetwork, settleMeal, syncNow]
+    [patchScan, sessionExpired, setQueue, setMealLog, networkLooksDown, noteNetwork, settleMeal, syncNow, refreshRoster]
   );
 
   const submitOp = useCallback(
@@ -640,6 +654,7 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
       const r = await api<{ token: string; staff: Staff }>('/auth/staff/pin-login', { method: 'POST', body: { role, pin } });
       tokenRef.current = r.token;
       myHostelRef.current = r.staff.hostelId ?? hostelClaim(r.token);
+      myDivisionRef.current = r.staff.division ?? divisionClaim(r.token);
       await SecureStore.setItemAsync(TOKEN_KEY, r.token);
       await AsyncStorage.setItem(STAFF_KEY, JSON.stringify(r.staff));
       setToken(r.token);
@@ -658,6 +673,7 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
   const logout = useCallback(async () => {
     tokenRef.current = null;
     myHostelRef.current = null;
+    myDivisionRef.current = null;
     setToken(null);
     setStaff(null);
     await Promise.all([SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {}), AsyncStorage.removeItem(STAFF_KEY).catch(() => {})]);
@@ -702,6 +718,7 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
       if (savedToken && savedStaff) {
         tokenRef.current = savedToken;
     myHostelRef.current = hostelClaim(savedToken);
+    myDivisionRef.current = divisionClaim(savedToken);
         setToken(savedToken);
         const s = JSON.parse(savedStaff) as Staff;
         setStaff(s);

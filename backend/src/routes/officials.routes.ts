@@ -138,7 +138,7 @@ type RosterRow = {
   accreditation_status: string;
   accommodation_checked_in: boolean | null;
   squad_id: string;
-  squads: { gender: string; payment_status: string; colleges: { code: string; name: string } | null } | null;
+  squads: { gender: string; payment_status: string; colleges: { code: string; name: string; region: string | null } | null } | null;
 };
 
 officialsRouter.get('/roster', async (_req: AuthenticatedRequest, res: Response) => {
@@ -148,7 +148,7 @@ officialsRouter.get('/roster', async (_req: AuthenticatedRequest, res: Response)
         supabase
           .from('profiles')
           .select(
-            'id, sslc_name, usn, bid_number, photo_url, accreditation_status, accommodation_checked_in, squad_id, squads ( gender, payment_status, colleges ( code, name ) )'
+            'id, sslc_name, usn, bid_number, photo_url, accreditation_status, accommodation_checked_in, squad_id, squads ( gender, payment_status, colleges ( code, name, region ) )'
           )
           .neq('accreditation_status', 'WITHDrAWN')
           .order('id')
@@ -186,6 +186,8 @@ officialsRouter.get('/roster', async (_req: AuthenticatedRequest, res: Response)
         gender: p.squads?.gender ?? null,
         collegeCode: p.squads?.colleges?.code ?? null,
         collegeName: p.squads?.colleges?.name ?? null,
+        // VTU division of the college: an accreditation desk tied to a division refuses other divisions on the phone itself
+        collegeRegion: p.squads?.colleges?.region ?? null,
         feesVerified: p.squads?.payment_status === 'VERIFIED',
         accredited: p.accreditation_status === 'ACCREDITED',
         checkedIn: !!p.accommodation_checked_in,

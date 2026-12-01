@@ -24,6 +24,8 @@ export type RosterAthlete = {
   gender: 'men' | 'women' | null;
   collegeCode: string | null;
   collegeName: string | null;
+  /** VTU division (colleges.region) */
+  collegeRegion?: string | null;
   feesVerified: boolean;
   accredited: boolean;
   checkedIn: boolean;
