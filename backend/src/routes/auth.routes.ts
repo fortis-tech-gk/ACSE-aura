@@ -291,6 +291,8 @@ authRouter.post('/staff/pin-login', async (req: Request, res: Response) => {
         id: matchedStaff.id,
         displayName: matchedStaff.display_name,
         role: matchedStaff.role,
+        division: matchedStaff.division || null,
+        hostelId: matchedStaff.hostel_id || null,
       },
     });
   } catch (err: any) {

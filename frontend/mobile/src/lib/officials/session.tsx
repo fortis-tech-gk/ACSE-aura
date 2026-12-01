@@ -37,6 +37,17 @@ const STAFF_KEY = '@aura/off-staff';
 const ROSTER_KEY = '@aura/off-roster';
 const QUEUE_KEY = '@aura/off-queue';
 const HOSTELS_KEY = '@aura/off-hostels';
+
+/** The hostel a warden is tied to, read from the login token (works for sessions saved before the staff record carried it) */
+function hostelClaim(token: string): string | null {
+  try {
+    const part = token.split('.')[1];
+    const json = (globalThis as any).atob?.(part.replace(/-/g, '+').replace(/_/g, '/'));
+    return json ? JSON.parse(json).hostelId || null : null;
+  } catch {
+    return null;
+  }
+}
 const MEALS_KEY = '@aura/off-meals';
 const ROSTER_MAX_AGE_MS = 15 * 60 * 1000;
 const SYNC_EVERY_MS = 20 * 1000;
@@ -265,6 +276,8 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
 
   const tokenRef = useRef<string | null>(null);
+  // A warden tied to one hostel: from the login response, else from the login token (sessions saved before the lock existed)
+  const myHostelRef = useRef<string | null>(null);
   const queueRef = useRef<QueuedScan[]>([]);
   const mealLogRef = useRef<MealLog>({});
   const syncingRef = useRef(false);
@@ -435,9 +448,19 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
       const unknownBib = 'bib' in input.ref && !known;
 
       // Food / hostel, athlete on the saved list: a "no" the server would give, from the saved list
+      const myHostel = myHostelRef.current;
       const localNo: Omit<Outcome, 'offline'> | null = !known
         ? null
-        : !known.feesVerified && OFFLINE_FIRST_KINDS.includes(input.kind)
+        : input.kind === 'checkin' && myHostel && known.hostelId && known.hostelId !== myHostel
+          ? {
+              tone: 'red',
+              title: 'Wrong hostel',
+              detail: `This athlete is allotted to ${known.hostelName || 'another hostel'}. Send them there; you cannot check them in here.`,
+              athlete,
+            }
+          : input.kind === 'checkin' && myHostel && !known.hostelId && !known.checkedIn
+            ? { tone: 'red', title: 'No hostel allotted', detail: 'No hostel is allotted to this college yet. Ask the meet office.', athlete }
+            : !known.feesVerified && OFFLINE_FIRST_KINDS.includes(input.kind)
           ? { tone: 'red', title: 'Fees not verified', detail: `${known.collegeCode || 'This college'}: send the team manager to the finance desk.`, athlete }
           : input.kind === 'meal' && !known.accredited
             ? { tone: 'red', title: 'College not checked in', detail: `${known.collegeCode || 'This college'} has not checked in at the accreditation desk yet.`, athlete }
@@ -616,6 +639,7 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
     async (role: LoginRole, pin: string) => {
       const r = await api<{ token: string; staff: Staff }>('/auth/staff/pin-login', { method: 'POST', body: { role, pin } });
       tokenRef.current = r.token;
+      myHostelRef.current = r.staff.hostelId ?? hostelClaim(r.token);
       await SecureStore.setItemAsync(TOKEN_KEY, r.token);
       await AsyncStorage.setItem(STAFF_KEY, JSON.stringify(r.staff));
       setToken(r.token);
@@ -633,6 +657,7 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
   /** Logging out keeps unsent scans on the phone — they are sent after the next login */
   const logout = useCallback(async () => {
     tokenRef.current = null;
+    myHostelRef.current = null;
     setToken(null);
     setStaff(null);
     await Promise.all([SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {}), AsyncStorage.removeItem(STAFF_KEY).catch(() => {})]);
@@ -676,6 +701,7 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
       }
       if (savedToken && savedStaff) {
         tokenRef.current = savedToken;
+    myHostelRef.current = hostelClaim(savedToken);
         setToken(savedToken);
         const s = JSON.parse(savedStaff) as Staff;
         setStaff(s);

@@ -6,7 +6,14 @@ export type ScanRole = 'food_volunteer' | 'warden' | 'accreditation_volunteer';
 /** Duties an official can log in as */
 export type LoginRole = ScanRole | 'call_room_official' | 'referee';
 
-export type Staff = { id: string; displayName: string; role: OfficialRole };
+export type Staff = {
+  id: string;
+  displayName: string;
+  role: OfficialRole;
+  /** Accreditation desk tied to one division / warden tied to one hostel (server enforces it; the app mirrors it for offline scans) */
+  division?: string | null;
+  hostelId?: string | null;
+};
 
 export type RosterAthlete = {
   id: string;
