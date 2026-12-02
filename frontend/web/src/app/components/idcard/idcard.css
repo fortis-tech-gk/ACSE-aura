@@ -494,10 +494,13 @@
   background: var(--idc-gold);
 }
 
-/* ---------- print: one card per 4×6 page, edge to edge ---------- */
+/* ---------- print: one card per 4×6 page, edge to edge ----------
+   admin.css sets '@page { size: auto }' for every admin page and Chrome lets that later rule
+   win over a named page, which made the cards come out on A4. Hence !important here, and the sheets that print cards
+   (IdCardsClient, PassSheet) also set the default page to 4×6 while they are open. */
 @page idcard {
-  size: 4in 6in;
-  margin: 0;
+  size: 4in 6in !important;
+  margin: 0 !important;
 }
 @media print {
   .idc-sheet {

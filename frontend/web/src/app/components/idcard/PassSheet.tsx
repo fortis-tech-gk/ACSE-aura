@@ -68,6 +68,15 @@ export default function PassSheet({
           ))}
         </div>
       )}
+      {/* Print on 4×6″ paper, not A4 (overrides admin.css '@page { size: auto }'); removed on unmount */}
+      <style jsx global>{`
+        @media print {
+          @page {
+            size: 4in 6in !important;
+            margin: 0 !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
