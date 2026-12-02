@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useOfficialSession } from '@/lib/officials/session';
 import { useHeat } from '@/lib/officials/useHeat';
 import { confirm, notify } from '@/lib/officials/confirm';
-import { one, parseTime, showTime } from '@/lib/officials/heats';
+import { isHeatEvent, one, parseTime, showTime } from '@/lib/officials/heats';
 import { ordinal } from '@/lib/format';
 import { HeatHeader } from './HeatHeader';
+import { FinishOrderSheet } from './FinishOrderSheet';
 import { afterFinalize } from './finalize';
 import { entryName, type EntryPerson } from './entry';
 import { Cell, POSITION_WORD, PrintSheetButton, SheetGrid, SheetInfo, SheetNote, SheetRow, SheetTitle, type Col } from './ScoreSheet';
@@ -263,6 +264,13 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
     ],
   });
 
+  // Long races without heats (5000m, 10000m, walk, half marathon): finish-order sheet on top of the list
+  const finishOrder = !lanes && !isHeatEvent(data.heat.events.code) && !entries.some((e) => e.relay_teams);
+  const sheetAthletes = finishOrder
+    ? entries.filter((e) => e.profiles && e.profiles.bid_number != null).map((e) => ({ id: e.id, bib: String(e.profiles!.bid_number), name: entryName(e), unit: unitOf(e) }))
+    : [];
+  const entryById = (id: string) => entries.find((e) => e.id === id);
+
   return (
     <View style={{ gap: 14 }}>
       <OfflineBanner offline={offline} lastSyncedAt={savedAt} note="Entries are saved on this device and sent when the network is back." />
@@ -272,7 +280,36 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
       <SheetTitle title="REPORT of REFEREE TRACK" />
       <SheetInfo heat={data.heat} startAt={startAt} />
 
-      <SheetNote>Type times like 10.42 or 1:52.34 — each result saves itself. Places and the FINAL RESULT fill in automatically. Finalize when every lane has a result.</SheetNote>
+      {finishOrder ? (
+        <>
+          <SheetNote>
+            Write the bibs in the order the runners finish and type each time. Places follow the times. Use the athlete list below only to mark DNF / DQ / DNS or to correct a time. Finalize when everyone has a result or status.
+          </SheetNote>
+          <FinishOrderSheet
+            heatId={heatId}
+            athletes={sheetAthletes}
+            timeOf={(id) => valueOf(id).time}
+            savedOf={(id) => {
+              const sv = saved.get(id);
+              return !!sv && sv.status === 'FINISHED' && sv.time !== '' && !isDirty(id);
+            }}
+            statusOf={(id) => valueOf(id).status}
+            lockedNote={(id) => (locked(id) ? 'Did not report to the call room, so no result can be entered' : null)}
+            setTime={(id, time) => {
+              const e = entryById(id);
+              if (e) edit(e, { ...valueOf(id), status: 'FINISHED', time }, 1200);
+            }}
+            flush={(id) => {
+              const e = entryById(id);
+              if (e) flush(e);
+            }}
+            readOnly={done || !allowed}
+          />
+          <Text style={s.blockTitle}>ALL ATHLETES</Text>
+        </>
+      ) : (
+        <SheetNote>Type times like 10.42 or 1:52.34 — each result saves itself. Places and the FINAL RESULT fill in automatically. Finalize when every lane has a result.</SheetNote>
+      )}
 
       <SheetGrid cols={entryCols}>
         {entries.map((e) => {
