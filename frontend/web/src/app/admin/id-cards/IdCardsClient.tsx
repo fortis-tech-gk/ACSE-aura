@@ -148,12 +148,23 @@ export default function IdCardsClient({ athletes, filters, loadAll, colleges, to
           ))}
         </div>
       )}
-      {/* Print on 4×6″ paper, not A4 (overrides admin.css '@page { size: auto }'); removed on unmount */}
+      {/* Print on 4×6″ paper, not A4 (overrides admin.css '@page { size: auto }'), each card edge to
+          edge: a 4″ page is narrow enough to trigger the phone layout's page padding, which shifted
+          the card right and pushed it onto a second page. Removed on unmount. */}
       <style jsx global>{`
         @media print {
           @page {
             size: 4in 6in !important;
             margin: 0 !important;
+          }
+          html,
+          body,
+          html :has(.idc-sheet) {
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            max-width: none !important;
+            min-height: 0 !important;
           }
         }
       `}</style>
