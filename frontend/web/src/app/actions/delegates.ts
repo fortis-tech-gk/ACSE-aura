@@ -14,7 +14,6 @@
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, requireSquad } from '@/lib/auth-guard';
 import { supabaseAdmin } from '@/lib/supabase';
-import { canEditRoster } from '@/lib/roster-window';
 import { fetchAllRows } from '@/lib/db-fetch-all';
 import { tryMakeDelegateQrToken } from '@/lib/delegate-qr';
 import {
@@ -67,18 +66,14 @@ export type DelegateWithQr = DelegateRow & { qr_token: string | null };
 // -----------------------------------------------------------------------------
 
 /**
- * PED entries follow the roster window: open while registration is open, or while the admin
- * has opened a late-entry window for the squad. Passes are free, so a verified payment does
- * NOT freeze them.
+ * A college may add, correct or remove its PED passes at any time (02-12-2026): passes are free
+ * and touch no athlete, event or fee, so neither the registration close nor a verified payment
+ * locks them. Only a squad that no longer exists is refused.
  */
 async function squadMayEditDelegates(squadId: string): Promise<string | null> {
-  const [{ data: meet }, { data: squad, error }] = await Promise.all([
-    supabaseAdmin.from('meet_settings').select('registration_open').limit(1).maybeSingle(),
-    supabaseAdmin.from('squads').select('*').eq('id', squadId).maybeSingle(),
-  ]);
+  const { data: squad, error } = await supabaseAdmin.from('squads').select('id').eq('id', squadId).maybeSingle();
   if (error || !squad) return 'Unable to verify your squad. Please try again.';
-  if (canEditRoster(meet?.registration_open !== false, squad)) return null;
-  return 'Championship registrations are closed. Ask the meet office to add or change a PED pass.';
+  return null;
 }
 
 function withQr(rows: any[]): DelegateWithQr[] {
