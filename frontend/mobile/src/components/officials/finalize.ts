@@ -1,3 +1,4 @@
+import { Alert, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { notify } from '@/lib/officials/confirm';
 
@@ -8,7 +9,36 @@ type FinalizeResult = {
   waitingFor?: number[];
   nextRound?: { nextStage: string; heats?: { heatNumber: number; entries: number }[]; qualified?: number; skipped?: string } | null;
   pointsAwarded?: { placers_awarded?: number } | null;
+  recordsBroken?: RecordBroken[];
 };
+
+/** A result in this heat that beats the VTU / national record (backend/src/utils/records.ts) */
+type RecordBroken = {
+  kind: 'VTU' | 'NATIONAL';
+  event: string;
+  who: string;
+  bib: number | null;
+  college: string | null;
+  mark: string;
+  oldMark: string;
+  oldHolder: string | null;
+  oldYear: number | null;
+  windAssisted: number | null;
+};
+
+const KIND_NAME = { NATIONAL: 'NATIONAL RECORD', VTU: 'VTU MEET RECORD' } as const;
+
+/** One block per record: kind, who (bib, college): new mark, then the old record and a wind warning */
+function recordLines(list: RecordBroken[]): string {
+  return list
+    .map((r) => {
+      const tag = [r.bib != null ? `bib ${r.bib}` : null, r.college].filter(Boolean).join(', ');
+      const old = `old record ${r.oldMark}${r.oldHolder ? ` by ${r.oldHolder}` : ''}${r.oldYear ? ` (${r.oldYear})` : ''}`;
+      const wind = r.windAssisted != null ? `\n⚠ Wind +${r.windAssisted.toFixed(1)} m/s: over +2.0, so it does not count as a record.` : '';
+      return `${KIND_NAME[r.kind]}\n${r.who}${tag ? ` (${tag})` : ''}: ${r.mark}\n${old}${wind}`;
+    })
+    .join('\n\n');
+}
 
 const STAGE_NAME: Record<string, string> = { SEMI_FINAL: 'the semi-final', FINAL: 'the final' };
 
@@ -24,6 +54,18 @@ export function afterFinalize(d: FinalizeResult | undefined, heatId: string) {
   } else if (d && d.roundComplete === false && d.waitingFor?.length) {
     lines.push(`The next round is drawn when heat ${d.waitingFor.join(', ')} ${d.waitingFor.length === 1 ? 'is' : 'are'} finalized too.`);
   }
-  notify('Results finalized', lines.join('\n\n'));
-  router.replace({ pathname: '/officials', params: { finished: heatId } });
+  const done = () => {
+    notify('Results finalized', lines.join('\n\n'));
+    router.replace({ pathname: '/officials', params: { finished: heatId } });
+  };
+  const recs = d?.recordsBroken || [];
+  if (!recs.length) return done();
+  // Record popup first; the usual summary follows when the referee taps OK
+  const title = `🏆 RECORD BROKEN — ${recs[0].event}`;
+  const body = `${recordLines(recs)}\n\nTell the technical delegate / announcer. The record is checked and ratified by the meet office.`;
+  if (Platform.OS === 'web') {
+    notify(title, body);
+    return done();
+  }
+  Alert.alert(title, body, [{ text: 'OK', onPress: done }], { cancelable: false });
 }
