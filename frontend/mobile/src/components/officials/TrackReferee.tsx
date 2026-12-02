@@ -171,7 +171,7 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
     const dirty = entries.filter((e) => isDirty(e.id)).length;
     if (dirty) return notify('Save first', `${dirty} result${dirty === 1 ? ' is' : 's are'} typed but not saved.`);
     if (!allowed) return notifyCallRoomOpen();
-    const missing = entries.filter((e) => !saved.has(e.id) && !locked(e.id)).length;
+    const missing = finishOrder ? 0 : entries.filter((e) => !saved.has(e.id) && !locked(e.id)).length;
     const final = data.heat.stage === 'FINAL';
     const msg = `${missing ? `${missing} lane${missing === 1 ? ' has' : 's have'} no result. ` : ''}${final ? 'This is the final: championship points are awarded now.' : 'The heat will be marked done.'}`;
     if (!(await confirm('Finish this heat?', msg, 'Finish & save'))) return;
@@ -283,7 +283,7 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
       {finishOrder ? (
         <>
           <SheetNote>
-            Write the bibs in the order the runners finish and type each time. Places follow the times. Use the athlete list below only to mark DNF / DQ / DNS or to correct a time. Finalize when everyone has a result or status.
+            Write the bibs in the order the runners finish and type each time. Places follow the times. Only the places on this sheet are recorded; the rest of the field needs nothing. Finalize when the sheet is complete.
           </SheetNote>
           <FinishOrderSheet
             heatId={heatId}
@@ -303,14 +303,23 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
               const e = entryById(id);
               if (e) flush(e);
             }}
+            removeResult={(id) => {
+              const e = entryById(id);
+              if (e) {
+                const t = timers.current.get(id);
+                if (t) clearTimeout(t);
+                timers.current.delete(id);
+                save(e, { time: '', status: 'DNS', dq: '' }, true);
+              }
+            }}
             readOnly={done || !allowed}
           />
-          <Text style={s.blockTitle}>ALL ATHLETES</Text>
         </>
       ) : (
         <SheetNote>Type times like 10.42 or 1:52.34 — each result saves itself. Places and the FINAL RESULT fill in automatically. Finalize when every lane has a result.</SheetNote>
       )}
 
+      {!finishOrder && (
       <SheetGrid cols={entryCols}>
         {entries.map((e) => {
           const v = valueOf(e.id);
@@ -393,8 +402,10 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
           );
         })}
       </SheetGrid>
+      )}
 
-      <Text style={s.blockTitle}>FINAL RESULT</Text>
+      {!finishOrder && <Text style={s.blockTitle}>FINAL RESULT</Text>}
+      {!finishOrder && (
       <SheetGrid cols={resultCols}>
         {Array.from({ length: Math.max(8, resultRows.length) }, (_, i) => {
           const r = resultRows[i];
@@ -411,6 +422,7 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
           );
         })}
       </SheetGrid>
+      )}
 
       <PrintSheetButton build={printable} />
 

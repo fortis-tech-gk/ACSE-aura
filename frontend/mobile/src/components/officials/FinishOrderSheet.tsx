@@ -21,6 +21,7 @@ export function FinishOrderSheet({
   lockedNote,
   setTime,
   flush,
+  removeResult,
   readOnly,
 }: {
   heatId: string;
@@ -33,6 +34,8 @@ export function FinishOrderSheet({
   lockedNote: (id: string) => string | null;
   setTime: (id: string, time: string) => void;
   flush: (id: string) => void;
+  /** Takes a saved athlete out of the results (wrong bib, or a disqualified walker) */
+  removeResult: (id: string) => void;
   readOnly: boolean;
 }) {
   const storeKey = `@aura/finish-order:${heatId}`;
@@ -82,11 +85,12 @@ export function FinishOrderSheet({
     const a = byBib.get(rows[i].trim());
     if (a && savedOf(a.id)) {
       const ok = await confirm(
-        'Take this row off the sheet?',
-        `${a.name} keeps the time that is already saved. To change or remove it, use the athlete list below (set Finished with a new time, or DNF / DQ / DNS).`,
-        'Take off'
+        'Remove this runner from the results?',
+        `${a.name} (bib ${a.bib}) will have no time and no place. Use this for a wrong bib or a disqualified walker.`,
+        'Remove'
       );
       if (!ok) return;
+      removeResult(a.id);
     }
     setBibs((cur) => {
       const next = Array.from({ length: Math.max(cur.length, n) }, (_, k) => cur[k] ?? '');

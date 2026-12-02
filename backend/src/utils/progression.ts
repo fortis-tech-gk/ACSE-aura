@@ -421,7 +421,12 @@ async function assertResultsEntered(h: HeatRow) {
     throw new ProgressionError('No results are entered for this heat yet. Enter them first, or ask the meet office.', 409);
   }
   const category = h.events?.category || '';
-  if (isTrack(category) && category !== 'combined') {
+  // Long races without heats (5000m, 10000m, walk, half marathon): the referee records only the
+  // runners placed (top 10 on the finish-order sheet); the rest of the field has no result and is not placed
+  const single =
+    ['mass', 'road'].includes(String(h.events?.start_type || '')) &&
+    !/^(100M|200M|400M|800M|1500M|110H|100H|400H|4X)/i.test(String(h.events?.code || ''));
+  if (isTrack(category) && category !== 'combined' && !single) {
     const missing = rows.filter((r) => !hasResult(r) && !outAtCallRoom(r)).length;
     if (missing > 0) {
       throw new ProgressionError(
