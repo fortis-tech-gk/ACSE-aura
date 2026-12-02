@@ -64,7 +64,7 @@ export async function getBidOverviewAction() {
 /**
  * Withdraws an athlete post-close and preserves their bid number gap.
  */
-export async function withdrawAthleteAction(profileId: string, reason: string) {
+export async function withdrawAthleteAction(profileId: string, reason: string, disqualified = false) {
   const admin = await requireAdmin();
 
   if (!reason?.trim()) {
@@ -73,11 +73,20 @@ export async function withdrawAthleteAction(profileId: string, reason: string) {
 
   const { data, error } = await supabaseAdmin.rpc('withdraw_athlete', {
     p_profile_id: profileId,
-    p_reason: reason.trim(),
+    p_reason: `${disqualified ? 'DISQUALIFIED (DSQ): ' : ''}${reason.trim()}`,
     p_admin_id: admin.entityId,
   });
 
   if (error) return { success: false, error: error.message };
+
+  // Disqualified by the meet director: also record why, so "DSQ" shows next to the name (migration 0069)
+  if (disqualified) {
+    const { error: dsqErr } = await supabaseAdmin
+      .from('profiles')
+      .update({ disqualified_reason: reason.trim(), disqualified_at: new Date().toISOString() })
+      .eq('id', profileId);
+    if (dsqErr) return { success: false, error: `Withdrawn, but the DSQ label could not be saved: ${dsqErr.message}` };
+  }
 
   revalidatePath('/admin/amendments');
   revalidatePath('/admin/bids');

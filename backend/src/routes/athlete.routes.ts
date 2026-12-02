@@ -103,11 +103,14 @@ athleteRouter.post('/login', loginLimiter, async (req: Request, res: Response) =
 
     const { data: athlete, error: athleteErr } = await supabase
       .from('profiles')
-      .select('id, sslc_name, bid_number, accreditation_status, squads ( colleges ( id ) )')
+      .select('id, sslc_name, bid_number, accreditation_status, disqualified_reason, squads ( colleges ( id ) )')
       .eq('id', profileId)
       .maybeSingle();
 
     if (athleteErr) return sendDbError(res, athleteErr);
+    if (athlete?.accreditation_status === 'WITHDrAWN' && (athlete as any).disqualified_reason) {
+      return res.status(403).json({ error: 'This athlete has been disqualified (DSQ) from the championship. Contact the meet office.' });
+    }
     if (!athlete || athlete.accreditation_status === 'WITHDrAWN') {
       return res.status(404).json({ error: 'This athlete is not registered for the championship.' });
     }

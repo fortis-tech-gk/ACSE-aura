@@ -85,7 +85,7 @@ export function buildExportRows(list: any[]): ExportRow[] {
       'PED Name': sq.ped_name || '',
       'PED Phone': sq.ped_phone || '',
       'Payment Status': PAYMENT_LABEL[normalizePaymentStatus(sq.payment_status)] || '',
-      Accreditation: a.accreditation_status || 'REGISTERED',
+      Accreditation: a.disqualified_reason ? 'DISQUALIFIED (DSQ)' : a.accreditation_status || 'REGISTERED',
     };
   });
 }

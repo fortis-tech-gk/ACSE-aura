@@ -15,6 +15,7 @@ interface AthleteOption {
   college_code?: string;
   region?: string | null;
   accreditation_status: string;
+  disqualified_reason?: string | null;
 }
 
 interface AmendmentItem {
@@ -41,6 +42,7 @@ export default function AmendmentsManager({ athletes, initialAmendments }: Props
   const [amendments, setAmendments] = useState<AmendmentItem[]>(initialAmendments);
   const [selectedAthleteId, setSelectedAthleteId] = useState('');
   const [withdrawReason, setWithdrawReason] = useState('');
+  const [isDisqualified, setIsDisqualified] = useState(false);
   const [substituteWithdrawnId, setSubstituteWithdrawnId] = useState('');
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
@@ -59,11 +61,12 @@ export default function AmendmentsManager({ athletes, initialAmendments }: Props
     setLoading(true);
     setMsg(null);
 
-    const res = await withdrawAthleteAction(selectedAthleteId, withdrawReason);
+    const res = await withdrawAthleteAction(selectedAthleteId, withdrawReason, isDisqualified);
     if (res.success) {
       setMsg({ text: `✓ Athlete successfully withdrawn. Bid number preserved as void gap.`, error: false });
       setSelectedAthleteId('');
       setWithdrawReason('');
+      setIsDisqualified(false);
       window.location.reload();
     } else {
       setMsg({ text: res.error || 'Failed to withdraw athlete.', error: true });
@@ -158,6 +161,11 @@ export default function AmendmentsManager({ athletes, initialAmendments }: Props
               />
             </div>
 
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', margin: '0.25rem 0 0.5rem' }}>
+              <input type="checkbox" checked={isDisqualified} onChange={(e) => setIsDisqualified(e.target.checked)} />
+              Disqualified by the meet director (shows DSQ next to the name)
+            </label>
+
             <button
               type="submit"
               disabled={loading || !selectedAthleteId}
@@ -192,7 +200,7 @@ export default function AmendmentsManager({ athletes, initialAmendments }: Props
                 <option value="">Select Voided Bid Slot</option>
                 {withdrawnAthletes.map((w) => (
                   <option key={w.id} value={w.id}>
-                    {w.college_code || w.squad_code}: {w.sslc_name} ({w.squad_code}, Voided Chest #{w.bid_number})
+                    {w.college_code || w.squad_code}: {w.sslc_name}{w.disqualified_reason ? ' [DSQ]' : ''} ({w.squad_code}, Voided Chest #{w.bid_number})
                   </option>
                 ))}
               </select>

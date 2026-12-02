@@ -22,6 +22,7 @@ export default async function AdminAmendmentsPage() {
       usn,
       bid_number,
       accreditation_status,
+      disqualified_reason,
       squads (
         squad_code,
         colleges (name, code, region)
@@ -44,6 +45,7 @@ export default async function AdminAmendmentsPage() {
       college_code: (Array.isArray(s?.colleges) ? s.colleges[0] : s?.colleges)?.code || String(s?.squad_code || '').split('-')[0],
       region: (Array.isArray(s?.colleges) ? s.colleges[0] : s?.colleges)?.region || null,
       accreditation_status: a.accreditation_status,
+      disqualified_reason: a.disqualified_reason || null,
     };
   });
 

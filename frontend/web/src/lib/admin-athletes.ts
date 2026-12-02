@@ -30,7 +30,7 @@ export const ATHLETES_PAGE_SIZE = 50;
 
 /** Columns the athlete table, the ID card and the Excel/PDF export read */
 const PROFILE_COLUMNS =
-  'id, squad_id, sslc_name, usn, semester, blood_group, date_of_birth, phone, photo_url, bid_number, accreditation_status, created_at';
+  'id, squad_id, sslc_name, usn, semester, blood_group, date_of_birth, phone, photo_url, bid_number, accreditation_status, disqualified_reason, created_at';
 
 const REG_EMBED = 'registrations(id, kind, event_id, events(id, name, code, category))';
 
