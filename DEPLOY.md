@@ -81,7 +81,7 @@ psql "$STAG_DB" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0040_example.sql
 
 `-1` runs the whole file in one transaction: if anything fails, nothing is applied.
 
-**Reset staging with fresh demo data.** This wipes staging. Don't do it while Apple is reviewing the app, because it changes every login. It writes the new logins to `docs/staging-demo.stag.md`.
+**Reset staging with fresh demo data.** This wipes staging. Don't do it while Apple is reviewing the app, because it changes every login. It writes the new logins to `docs/private/logins/staging-demo.stag.md`.
 
 ```bash
 python3 scripts/staging/seed_demo.py --yes-reset-staging
@@ -319,7 +319,7 @@ cd frontend/mobile && npx eas-cli submit -p android --profile athletes-productio
 cd frontend/mobile && npx eas-cli submit -p ios --profile athletes-production --latest
 ```
 
-The App Store listing text and the reviewer notes are in `docs/app-store/athletes-app-store.md`.
+The App Store listing text and the reviewer notes are in `docs/store-listings/app-store/athletes-app-store.md`.
 
 **Rollback:** an installed app can't be pulled back. Reinstall the previous APK from its EAS build page, or publish a fixed build. An app needs a new build when `frontend/mobile/` changes. A change in the API, website or database alone doesn't need one.
 
@@ -365,7 +365,7 @@ The App Store listing text and the reviewer notes are in `docs/app-store/athlete
 oldest versions of 10 functions (points, standings, field ranking, call room, check-in, payment trigger);
 0055 repaired it. After any production migration, compare the two databases (function bodies, columns,
 triggers, indexes, constraints, policies, grants) — they must have 0 differences. The queries are in
-`docs/audit/e2e-audit-2026-11-26.md` §6.
+`docs/private/audit/e2e-audit-2026-11-26.md` §6.
 
 ## Deploy log
 

@@ -1,6 +1,6 @@
 /**
- * VTU divisions (region) by college code: the 8 divisions from docs/divisions (Nov 2026), plus
- * the Bengaluru colleges the docs do not list, placed by area (docs/college_divisions_8_proposed.xlsx).
+ * VTU divisions (region) by college code: the 8 divisions from docs/private/divisions (Nov 2026), plus
+ * the Bengaluru colleges the docs do not list, placed by area (docs/private/divisions/college_divisions_8_proposed.xlsx).
  * Same data as migration 0060 (colleges.region); this map is the fallback when the column is empty.
  */
 export const VTU_DIVISIONS = ['Belagavi', 'Central Bengaluru', 'Central Karnataka', 'Kalaburagi', 'Mangalore', 'Mysuru', 'North Bengaluru', 'South Bengaluru'] as const;

@@ -1,6 +1,6 @@
 # College reports
 
-Printable A4-landscape reports for the PED follow-up desk. Output goes to `docs/reports/`
+Printable A4-landscape reports for the PED follow-up desk. Output goes to `docs/private/reports/`
 and is **gitignored** — the tables carry personal phone numbers and e-mail addresses, and
 this repository is public.
 
@@ -11,7 +11,7 @@ node scripts/reports/college-registration-status.mjs
 ```
 
 Reads the production database (`PROD_DB` in `.env.prod-db`, or `DB_URL=...` in the
-environment), writes `docs/reports/college-registration-status.html` and prints it to
+environment), writes `docs/private/reports/college-registration-status.html` and prints it to
 `college-registration-status.pdf` with headless Chrome.
 
 * **Table 1 — Colleges registered**: Sl. no., college, PED contacts, principal contacts,
@@ -26,7 +26,7 @@ A balance against a college whose squads read VERIFIED means entries were added 
 payment was verified — those colleges owe the difference.
 
 The same run also writes the not-registered table on its own, as
-`docs/reports/colleges-not-registered.html` / `.pdf` (the calling desk's contact list).
+`docs/private/reports/colleges-not-registered.html` / `.pdf` (the calling desk's contact list).
 
 ## Admin dashboard download
 
@@ -47,6 +47,6 @@ those matches:
 node scripts/reports/extract-contacts-overlay.mjs
 ```
 
-It writes `docs/reports/contacts-overlay.json` (college code → PED / principal cell), which
+It writes `docs/private/reports/contacts-overlay.json` (college code → PED / principal cell), which
 the report picks up automatically when a college has no contacts in the database. Without
 it the report still runs, with fewer contacts in Table 2.

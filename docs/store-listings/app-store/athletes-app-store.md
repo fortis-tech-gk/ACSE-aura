@@ -9,7 +9,7 @@ Everything to paste into App Store Connect for the **AURA Athletes** iOS app
 
 | When | What | Build profile | Review login |
 |---|---|---|---|
-| After the developer account is approved | Version **1.0.0** against **staging**, set to **Manually release** (never released) | `athletes-store-staging` | A staging demo athlete (see `docs/staging-demo.stag.md`) |
+| After the developer account is approved | Version **1.0.0** against **staging**, set to **Manually release** (never released) | `athletes-store-staging` | A staging demo athlete (see `docs/private/logins/staging-demo.stag.md`) |
 | 26–27 Nov, after bibs are issued | Version **1.0.1** against **production**, then release | `athletes-production` | A real athlete of our college, with their consent |
 
 - **Do not reset staging** (`seed_demo.py`) while version 1.0.0 is in review — the reset changes every demo login.
@@ -96,7 +96,7 @@ Answer in App Store Connect → App Privacy. The app collects (sends off the pho
 
 **Sign-in required:** Yes. Enter a demo bib number and date of birth in the user name / password fields:
 
-- User name: *bib number* (staging: take a current one from `docs/staging-demo.stag.md`)
+- User name: *bib number* (staging: take a current one from `docs/private/logins/staging-demo.stag.md`)
 - Password: *date of birth as DD-MM-YYYY*
 
 **Notes for the reviewer** (paste as is, then fill in the bib and date of birth):

@@ -2,7 +2,7 @@
 
 > **Audit Date**: 2026-08-16
 > **Auditor Roles**: Principal Software Architect, Staff Backend Engineer, Sports Event Operations Director, Database Architect, Product Owner, Security Reviewer, DevOps Reviewer
-> **Source of Truth**: [plan.md](file:///home/ganeshak11/dev/Projects/vtu-atletics/docs/plan.md)
+> **Source of Truth**: [plan.md](file:///home/ganeshak11/dev/Projects/vtu-atletics/docs/engineering/history/plan.md)
 > **Verdict**: Read through to the end.
 
 ---

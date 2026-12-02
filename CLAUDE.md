@@ -68,7 +68,7 @@ frontend/web/
   - Event 1 is mandatory unless athlete is registered **only** for a standalone Relay or Half Marathon.
   - Event 1 and Event 2 must be different.
   - **Reserve Event**: Maximum 1 reserve event (`reserveEventId`).
-    - **Rule (amended 07-11-2026)**: 1 reserve event is allowed **even when the athlete has both Event 1 and Event 2** (see `docs/rules/vtu_rules.txt` → AMENDMENTS). Do not re-add the old "no reserve with two events" block.
+    - **Rule (amended 07-11-2026)**: 1 reserve event is allowed **even when the athlete has both Event 1 and Event 2** (see `docs/meet-reference/rules/vtu_rules.txt` → AMENDMENTS). Do not re-add the old "no reserve with two events" block.
     - **Rule 36**: A reserve event can **only** be nominated if the athlete is registered for at least one individual regular event.
     - Reserve event must be distinct from Event 1 and Event 2.
 - **Squad Quota (College-wide limit per event)**:

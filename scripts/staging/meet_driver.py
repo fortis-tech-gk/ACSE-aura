@@ -1,9 +1,9 @@
-"""Staging meet-day driver: calls the real backend API as each official (PIN logins from docs/staging-demo.stag.md)."""
+"""Staging meet-day driver: calls the real backend API as each official (PIN logins from docs/private/logins/staging-demo.stag.md)."""
 import re, json, uuid, time, urllib.request, urllib.error, concurrent.futures as cf, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 API = 'https://aura-api-staging-wgebilkjsa-el.a.run.app/api'
-GUIDE = open(os.path.join(ROOT, 'docs/staging-demo.stag.md')).read()
+GUIDE = open(os.path.join(ROOT, 'docs/private/logins/staging-demo.stag.md')).read()
 
 
 def cred(label):

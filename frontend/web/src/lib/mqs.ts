@@ -1,5 +1,5 @@
 /**
- * AIU Minimum Qualifying Standards for athletics, 2026-27 (docs/AIU_MQS_for_IUT_2026-27.pdf,
+ * AIU Minimum Qualifying Standards for athletics, 2026-27 (docs/meet-reference/AIU_MQS_for_IUT_2026-27.pdf,
  * letter AIU/MQS/2026/10-13). Keyed by our event code. `fine` is the score below which AIU's
  * Rs. 3000 per athlete penalty applies. Times are h:mm:ss / m:ss.cc, jumps and throws metres,
  * combined events points. Same table on mobile in frontend/mobile/src/lib/officials/mqs.ts (keep both in sync).

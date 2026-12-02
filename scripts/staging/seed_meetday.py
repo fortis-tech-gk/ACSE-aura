@@ -15,7 +15,7 @@ What it makes (fictional, staging only; refuses production):
   * 4 hostels (2 boys, 2 girls) with room numbers per college, 4 wardens (one per hostel): an athlete allotted
     to another hostel is refused.
   * 4 referees: track / jumps / throws / combined, each sees and writes only its own events.
-Writes the logins to docs/staging-meetday.stag.md (git-ignored).
+Writes the logins to docs/private/logins/staging-meetday.stag.md (git-ignored).
 """
 import os, re, sys, uuid, random, subprocess, datetime as dt, json
 
@@ -312,12 +312,13 @@ lines = [f"# AURA 2026 - staging meet-day demo logins\n",
          "## Referees (duty = Referee, PIN) - each sees and writes only its own events\n",
          "| Referee | PIN | Events |\n|---|---|---|"] + [f"| {n} | `{p}` | " + {'Track referee': 'all running events and relays', 'Jumps referee': 'long jump, triple jump, high jump, pole vault',
                                                        'Throws referee': 'shot put, discus, javelin, hammer', 'Combined events referee': 'decathlon, heptathlon'}[n] + ' |' for n, p in creds['referee']] + [
-         "\nCall room, food counter, finance and admin keep the PINs / passwords in `docs/staging-demo.stag.md`.\n",
+         "\nCall room, food counter, finance and admin keep the PINs / passwords in `docs/private/logins/staging-demo.stag.md`.\n",
          "## Athletes to show in the athletes app (bib + date of birth)\n", "| Event | Bib | Athlete | DOB | College |\n|---|---|---|---|---|"]
 for code in ('100M-M', 'HJ-M', 'LJ-M', 'SP-M', 'DEC-M'):
     p = pick(code)
     if p: lines.append(f"| {code} | {p[0]} | {p[1]} | {p[2]} | {p[3]} |")
 lines.append("\nRun the demo with `scripts/staging/demo.py` (see `python3 scripts/staging/demo.py --help`).\n")
-open(os.path.join(ROOT, 'docs/staging-meetday.stag.md'), 'w').write('\n'.join(lines))
-print('wrote docs/staging-meetday.stag.md')
+os.makedirs(os.path.join(ROOT, 'docs/private/logins'), exist_ok=True)
+open(os.path.join(ROOT, 'docs/private/logins/staging-meetday.stag.md'), 'w').write('\n'.join(lines))
+print('wrote docs/private/logins/staging-meetday.stag.md')
 print(psql("select count(*) from staff")[0])

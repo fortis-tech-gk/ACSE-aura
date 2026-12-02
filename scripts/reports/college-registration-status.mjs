@@ -9,7 +9,7 @@
  * (the standalone contact list for the calling desk).
  *
  * Data comes from scripts/reports/college-registration-status.sql (run through psql);
- * fees mirror frontend/web/src/lib/payments.ts. Output: HTML + PDF in docs/reports/
+ * fees mirror frontend/web/src/lib/payments.ts. Output: HTML + PDF in docs/private/reports/
  * (gitignored — the tables carry personal phone numbers and e-mail addresses).
  *
  * Usage:
@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const SQL = resolve(HERE, 'college-registration-status.sql');
-const OUT_DIR = resolve(ROOT, 'docs/reports');
+const OUT_DIR = resolve(ROOT, 'docs/private/reports');
 const OUT_HTML = resolve(OUT_DIR, 'college-registration-status.html');
 const OUT_PDF = resolve(OUT_DIR, 'college-registration-status.pdf');
 const NOT_HTML = resolve(OUT_DIR, 'colleges-not-registered.html');

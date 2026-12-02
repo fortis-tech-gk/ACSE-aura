@@ -20,7 +20,7 @@ WIPES every college, athlete, heat, result and staff account in that database, t
     4x100m Relay Women — so standings and results pages have data. Day 2 (8 Dec) is ready to run
     live in the officials app: 100m Men heats (final builds itself), Long Jump Men, High Jump Women.
 
-Demo logins are written to docs/staging-demo.stag.md (git-ignored).
+Demo logins are written to docs/private/logins/staging-demo.stag.md (git-ignored).
 Refuses to run unless the database is the staging project named in .env.stag and differs from
 the production project in .env.local.
 """
@@ -29,7 +29,7 @@ import os, re, sys, uuid, random, secrets, string, subprocess, json, io, urllib.
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 STAG = os.path.join(ROOT, 'frontend/web/.env.stag')
 PROD = os.path.join(ROOT, 'frontend/web/.env.local')
-OUT_GUIDE = os.path.join(ROOT, 'docs/staging-demo.stag.md')
+OUT_GUIDE = os.path.join(ROOT, 'docs/private/logins/staging-demo.stag.md')
 
 
 
@@ -491,6 +491,7 @@ Data: {counts.replace('|', ' colleges · ', 1).replace('|', ' athletes · ', 1).
 {WALK_PRE if PRE else WALK_MID}To reset everything back to this starting point: `python3 scripts/staging/seed_demo.py --yes-reset-staging`
 (new passwords and PINs are written to this file).
 """
+os.makedirs(os.path.dirname(OUT_GUIDE), exist_ok=True)
 open(OUT_GUIDE, 'w').write(guide)
 print(f'  {counts}')
 print(f'Done. Logins written to {os.path.relpath(OUT_GUIDE, ROOT)}')

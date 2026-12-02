@@ -104,7 +104,7 @@ Decisions: the 1500m is split into **heats of 8**, and **a final never has more 
 ## Changes made during the rehearsal
 1. `0042_college_points_10_6_2.sql` — college points 10-6-2, athlete 5-3-1 (staging applied; **production not applied**).
 2. `0043_relay_swap_full_team.sql` — relay swap fix (staging applied; **production not applied**).
-3. Website Norm 05 text and `docs/rules/vtu_rules.txt` amendment (17-11-2026).
+3. Website Norm 05 text and `docs/meet-reference/rules/vtu_rules.txt` amendment (17-11-2026).
 4. `backend/src/routes/leaderboard.routes.ts` — college detail route totals use 10-6-2.
 5. Test scripts in `scripts/staging/`. **Nothing is committed yet.**
 

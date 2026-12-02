@@ -238,7 +238,7 @@ Health check: `GET /health` (also pings the database).
 - **Throttling:** per-IP rate limits (general and auth), per-bib athlete login throttle, per-login throttle on the web.
 - **Audit:** `admin_audit_logs` for admin actions, `result_changes` for every result edit, `payments` keeps
   every submission.
-- Known open points are tracked in the project memory notes and `docs/audit/`.
+- Known open points are tracked in the project memory notes and `docs/private/audit/`.
 
 ---
 

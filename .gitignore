@@ -45,6 +45,10 @@ next-env.d.ts
 **/.vercel
 scratch/
 prototype/
+# Private meet papers (logins, contacts, athlete data, audits, finance, exports): one folder,
+# never committed. Put anything with personal data or logins under docs/private/.
+docs/private/
+
 # Credentials — never commit (plaintext passphrases/PINs, and bcrypt hashes of
 # low-entropy passphrases, which are cheap to brute-force offline)
 docs/College Login Credentials*.xlsx

@@ -1,4 +1,4 @@
-"""Load the official 'Order of Events' (docs/Order of Events.pdf, Days 1-4, no Decathlon/Heptathlon) into schedule_items."""
+"""Load the official 'Order of Events' (docs/meet-reference/Order of Events.pdf, Days 1-4, no Decathlon/Heptathlon) into schedule_items."""
 import os, subprocess, uuid, datetime as dt
 DB = os.environ['DB']
 def psql(s):

@@ -18,7 +18,7 @@ Typical show for 100m (men):
     8. referee app: run the final by hand (you)  ... or finish everything at once from any point:
        python3 scripts/staging/demo.py event 100M-M
 Works the same for HJ-M, LJ-M, SP-M (flight of everyone, then the final of the best 8) and DEC-M (one competition).
-Staging only: it reads the staging database and the staging PINs from docs/staging-demo.stag.md."""
+Staging only: it reads the staging database and the staging PINs from docs/private/logins/staging-demo.stag.md."""
 import sys, os, re, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

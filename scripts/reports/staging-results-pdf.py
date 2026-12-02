@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Results book (PDF) from the STAGING database: team championship, best athletes, event-wise finals.
-    python3 scripts/reports/staging-results-pdf.py          -> docs/reports/staging-results.pdf (+ .html)
+    python3 scripts/reports/staging-results-pdf.py          -> docs/private/reports/staging-results.pdf (+ .html)
 Read-only. Everything on staging is fictional."""
 import os, re, json, subprocess, html, datetime as dt
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -87,7 +87,8 @@ for e in events:
     cls = ['g' if r[0] == 1 else 's' if r[0] == 2 else 'br' if r[0] == 3 else '' for r in rows]
     body.append(f'<div class="ev"><h2>{E(e["name"])}</h2>' + table([('Pos', 1), ('Bib', 1), ('Athlete / Team', 0), ('College', 0), (label, 1)], rows, cls) + '</div>')
 body.append(f'<div class="foot">{done} finals &middot; generated {dt.datetime.now().strftime("%d %b %Y %H:%M")} from the STAGING database (fictional demo data)</div>')
-out = os.path.join(ROOT, 'docs/reports/staging-results.html')
+out = os.path.join(ROOT, 'docs/private/reports/staging-results.html')
+os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><title>Results</title><style>{css}</style></head><body>' + ''.join(body) + '</body></html>')
 pdf = out.replace('.html', '.pdf')
 subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', f'--print-to-pdf={pdf}', '--no-pdf-header-footer', 'file://' + out], capture_output=True, timeout=180)

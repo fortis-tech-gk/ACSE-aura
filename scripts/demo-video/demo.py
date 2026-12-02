@@ -6,7 +6,7 @@ Automatic walkthrough video of the VTU SportsOS web registration flow (STAGING o
   .venv/bin/python demo.py --code KVGI           # real take: records video + voice + subtitles -> out/walkthrough.mp4
   .venv/bin/python demo.py --only 7,8 --dry      # run only some scenes (state is kept in out/state.json)
 
-Everything it types is fictional. It logs in with the staging demo logins from docs/staging-demo.stag.md.
+Everything it types is fictional. It logs in with the staging demo logins from docs/private/logins/staging-demo.stag.md.
 """
 import argparse, asyncio, json, os, random, re, shutil, subprocess, sys, time
 from pathlib import Path
@@ -21,7 +21,7 @@ VOICE = 'en-IN-NeerjaNeural'
 W, H = 1440, 810
 CHROME_ARGS = ['--disable-features=AsyncDns,DnsOverHttps']
 
-doc = (ROOT / 'docs/staging-demo.stag.md').read_text()
+doc = (ROOT / 'docs/private/logins/staging-demo.stag.md').read_text()
 _m = re.search(r'Meet admin \| `([^`]+)` \| `([^`]+)`', doc)
 ADMIN_USER, ADMIN_PW = _m.group(1), _m.group(2)
 

@@ -1,5 +1,5 @@
 /**
- * Digital copies of the Athletics Federation of India score sheets (docs/score-sheet.pdf):
+ * Digital copies of the Athletics Federation of India score sheets (docs/meet-reference/score-sheets/score-sheet.pdf):
  * the same header block, title banner and ruled grid, so a referee fills the screen exactly like
  * the paper card. Wide sheets scroll sideways on phones. Signature boxes appear only on the
  * printed / PDF copy (PrintSheetButton).

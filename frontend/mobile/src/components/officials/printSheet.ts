@@ -1,5 +1,5 @@
 /**
- * Printable copy of a referee score sheet (AFI layout, docs/score-sheet.pdf).
+ * Printable copy of a referee score sheet (AFI layout, docs/meet-reference/score-sheets/score-sheet.pdf).
  * The on-screen sheet has no signature boxes; the printed / saved PDF adds them at the bottom
  * so the officials can sign the paper copy.
  *

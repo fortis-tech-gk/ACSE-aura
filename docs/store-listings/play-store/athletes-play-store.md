@@ -1,6 +1,6 @@
 # AURA Athletes — Google Play submission kit
 
-Package `in.acsce.aura.athletes`. Reuses the text in `docs/app-store/athletes-app-store.md`.
+Package `in.acsce.aura.athletes`. Reuses the text in `docs/store-listings/app-store/athletes-app-store.md`.
 Account type: **personal** → must pass a closed test before production (see §1).
 
 ## 1. Timeline (started 24 Nov; meet is 7–10 Dec)
@@ -47,7 +47,7 @@ gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athle
 | Privacy policy | https://acse-aura.vercel.app/privacy |
 | Free / ads | Free, no ads |
 
-### Graphics (ready in `docs/play-store/graphics/`)
+### Graphics (ready in `docs/store-listings/play-store/graphics/`)
 - **App icon 512×512**: `play-icon-512.png` (same art as the app icon: the website torch flame + track lanes on the app navy).
 - **Feature graphic 1024×500**: `feature-graphic-1024x500.png`.
 - **Phone screenshots**: `01-login.png` … `06-stay.png`, 1080×2160 (2:1), cropped from the App Store set.
@@ -57,7 +57,7 @@ gh workflow run android-aab.yml --repo ganeshak11/vtu-athletics -f variant=athle
 - **Privacy policy**: URL above.
 - **Ads**: No.
 - **App access**: login required → give reviewers a demo bib + date of birth (production: a consenting
-  host-college athlete; staging demo logins are in `docs/staging-demo.stag.md`).
+  host-college athlete; staging demo logins are in `docs/private/logins/staging-demo.stag.md`).
 - **Content rating**: questionnaire, answer "No" throughout → rated for everyone.
 - **Target audience**: 18+ (college students). Not directed at children.
 - **News app / COVID / government**: No. (Do not claim government affiliation; VTU is a university.)
