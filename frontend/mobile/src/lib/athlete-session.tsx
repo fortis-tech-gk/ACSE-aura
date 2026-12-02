@@ -10,6 +10,7 @@ import { api, ApiError } from './api';
 import { syncReminders, getNotificationPermission, requestNotificationPermission } from './reminders';
 import { registerPushToken, unregisterPushToken } from './push';
 import { clearSavedPhotos, savePhoto } from './photo-cache';
+import { clearRulesAccepted } from './rules-ack';
 import type { AthleteMe } from './types';
 
 const TOKEN_KEY = 'aura_athlete_token';
@@ -95,6 +96,8 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
       SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {}),
       AsyncStorage.removeItem(CACHE_KEY).catch(() => {}),
       syncReminders([]).catch(() => 0),
+      // The next athlete to log in on this phone reads and accepts the rules too
+      clearRulesAccepted(),
     ]);
     setStatus('signedOut');
   }, []);

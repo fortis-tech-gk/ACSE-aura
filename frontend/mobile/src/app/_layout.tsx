@@ -68,6 +68,10 @@ export default function RootLayout() {
           <Stack.Screen name="stay" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="certificate" />
+          {/* Rules open once after login (no swipe back past them) and again from More */}
+          <Stack.Screen name="rules" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="help" />
+          <Stack.Screen name="emergency" />
           <Stack.Screen name="officials" />
           {/* College PED login (one login for the Men's and Women's squads) */}
           <Stack.Screen name="ped" />

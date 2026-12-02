@@ -1,7 +1,9 @@
 import React from 'react';
 import { Redirect, Tabs } from 'expo-router';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAthleteSession } from '@/lib/athlete-session';
+import { useRulesAccepted } from '@/lib/rules-ack';
 import { APP_VARIANT } from '@/lib/config';
 import { Icon, colors, type IconName } from '@/components/ui';
 
@@ -13,9 +15,13 @@ const icon = (name: IconName) => {
 export default function TabsLayout() {
   const { status } = useAthleteSession();
   const insets = useSafeAreaInsets();
+  const rulesAccepted = useRulesAccepted();
   // The athlete screens exist only in the AURA Athletes app
   if (APP_VARIANT === 'officials') return <Redirect href="/officials" />;
   if (status === 'signedOut') return <Redirect href="/login" />;
+  // First open after login: rules & code of conduct before anything else
+  if (rulesAccepted === null) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (!rulesAccepted) return <Redirect href={{ pathname: '/rules', params: { first: '1' } }} />;
 
   return (
     <Tabs

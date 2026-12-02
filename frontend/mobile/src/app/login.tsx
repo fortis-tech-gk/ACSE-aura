@@ -146,6 +146,7 @@ export default function LoginScreen() {
           </Card>
 
           <Button title="Directions to the venue" icon="location" variant="ghost" onPress={openVenueDirections} />
+          <Button title="Trouble logging in? Technical help" icon="support" variant="ghost" onPress={() => router.push('/help')} />
 
           <Muted style={{ textAlign: 'center', fontSize: 12.5 }}>
             If your date of birth is not accepted, ask your college PED to check it on the registration portal.
