@@ -11,8 +11,9 @@
  *      Next-round heats and lanes follow the WA ranking: heat winners by time, then 2nd places by
  *      time, …, then the q athletes by time; inside each heat the best runner takes lane 5, then 4, 3, 6,
  *      then 2, 7, 8, 1.
- *      Field events (throws, jumps) with more than 8 athletes are one flight of everyone (HEATS);
- *      the best 8 go to a fresh FINAL in reverse order (8th first … the best last).
+ *      Throws, long jump and triple jump with more than 8 athletes are one flight of everyone (HEATS);
+ *      the best 8 go to a fresh FINAL in reverse order (8th first … the best last). High jump and
+ *      pole vault are always one straight FINAL, however many compete (migration 0068).
  *   3. When every section of the FINAL is done, championship points are awarded. A final run
  *      in several sections (e.g. 5000m) is ranked across all sections by time.
  *   4. Live results, leaderboard and schedule caches are cleared, and qualified athletes get a
