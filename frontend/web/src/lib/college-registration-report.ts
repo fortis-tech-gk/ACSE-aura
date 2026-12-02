@@ -65,7 +65,7 @@ export async function loadCollegeRegistrationRows(): Promise<{
         .select('id, college_id, gender, ped_name, ped_phone, ped_email, payment_status')
         .order('id')
     ),
-    fetchAllRows<any>(() => supabaseAdmin.from('profiles').select('squad_id').order('id')),
+    fetchAllRows<any>(() => supabaseAdmin.from('profiles').select('squad_id').neq('accreditation_status', 'WITHDrAWN').order('id')),
     fetchAllRows<any>(() =>
       supabaseAdmin.from('payments').select('squad_id, status, amount_received, amount_submitted').order('id')
     ),

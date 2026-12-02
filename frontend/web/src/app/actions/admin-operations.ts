@@ -65,10 +65,14 @@ export async function getAdminDashboardStatsAction(): Promise<AdminDashboardStat
   const [{ data: settings }, { count: totalAthletes }, { count: totalColleges }, { data: squads }, { count: totalBibsGenerated }] =
     await Promise.all([
       supabaseAdmin.from('meet_settings').select('registration_open, registration_closed_at').limit(1).maybeSingle(),
-      supabaseAdmin.from('profiles').select('id', { count: 'exact', head: true }),
+      supabaseAdmin.from('profiles').select('id', { count: 'exact', head: true }).neq('accreditation_status', 'WITHDrAWN'),
       supabaseAdmin.from('colleges').select('id', { count: 'exact', head: true }),
       // Few hundred squads (well under the 1,000-row cap); profiles(count) = athletes per squad
-      supabaseAdmin.from('squads').select('id, gender, payment_status, roster_locked, colleges (code, region), profiles (count)'),
+      // Withdrawn athletes are not counted (the filter on the embedded profiles applies to the count)
+      supabaseAdmin
+        .from('squads')
+        .select('id, gender, payment_status, roster_locked, colleges (code, region), profiles (count)')
+        .neq('profiles.accreditation_status', 'WITHDrAWN'),
       supabaseAdmin.from('profiles').select('id', { count: 'exact', head: true }).not('bid_number', 'is', null),
     ]);
 
