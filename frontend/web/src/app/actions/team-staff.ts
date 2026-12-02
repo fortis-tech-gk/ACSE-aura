@@ -5,7 +5,7 @@
  *
  * Anyone can submit, so the action trusts nothing: every field is checked again here, the photo's
  * bytes must really be an image, a hidden "website" field catches form-filling bots, one IP may
- * send only so many entries an hour, and one college only MAX_TEAM_STAFF_PER_COLLEGE entries.
+ * send only so many entries an hour. A college may add any number of people, in any roles.
  * Sending the same name for the same college again replaces the earlier entry (and its photo).
  */
 
@@ -24,14 +24,13 @@ import {
   normalizeDelegatePhone,
 } from '@/lib/delegates';
 import {
-  MAX_TEAM_STAFF_PER_COLLEGE,
   TEAM_STAFF_ROLES,
   type CollegeOption,
   type TeamStaffEntry,
 } from '@/lib/team-staff';
 
-/** Entries one client IP may send in an hour (a whole college often shares one IP). */
-const IP_LIMIT_PER_HOUR = 40;
+/** Entries one client IP may send in an hour: only stops a flood (a whole college or the meet desk shares one IP). */
+const IP_LIMIT_PER_HOUR = 200;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -123,12 +122,6 @@ export async function submitTeamStaffAction(formData: FormData): Promise<TeamSta
     const existing = (sameCollege || []).find((r: any) => String(r.full_name).trim().toUpperCase() === key) as
       | { id: string; photo_url: string | null }
       | undefined;
-    if (!existing && (sameCollege?.length || 0) >= MAX_TEAM_STAFF_PER_COLLEGE) {
-      return {
-        success: false,
-        error: `Your college already has ${MAX_TEAM_STAFF_PER_COLLEGE} staff entries. Please contact the meet office to add more.`,
-      };
-    }
 
     await supabaseAdmin.storage.createBucket(ATHLETE_PHOTO_BUCKET, { public: false }).catch(() => {});
     const path = `team-staff/${collegeId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${PHOTO_EXT[photo.mime]}`;

@@ -12,8 +12,6 @@ export const TEAM_STAFF_ROLES = [
   'Other',
 ] as const;
 
-/** Most entries one college may make on the open form (stops spam; the meet office can add more). */
-export const MAX_TEAM_STAFF_PER_COLLEGE = 25;
 
 export interface TeamStaffEntry {
   id: string;
