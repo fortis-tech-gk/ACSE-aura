@@ -358,6 +358,7 @@ The App Store listing text and the reviewer notes are in `docs/app-store/athlete
 | 0057 passes for ACS faculty / PEDs / volunteers / officials (`delegates`) | ✅ 2026-11-27 | ✅ 2026-11-27 (+ history row) |
 | 0058 heats for 800m / 1500m | ✅ | ✅ (+ history row) |
 | 0059 athletes' meal-scan reply exactly as before 0057 | ✅ 2026-11-27 | ✅ 2026-11-27 (+ history row) |
+| 0067 team staff details from the public form `/team-staff` (`team_staff_entries`) | ✅ 2026-12-02 | ✅ 2026-12-02 (+ history row) |
 
 **Never re-run an old migration file.** Re-running 0001–0018 on production on 26 Nov silently put back the
 oldest versions of 10 functions (points, standings, field ranking, call room, check-in, payment trigger);
@@ -394,3 +395,4 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-11-27 | API | staging | request logs | revision `aura-api-staging-00025-4ng`; failed food scan found in BigQuery by its scan id |
 | 2026-11-27 | API | production | request logs | revision `aura-api-00030-kxn`, normal sizing; lines reach BigQuery in ~10 s |
 | 2026-11-27 | Logging | project | sink + alert | sink `aura-api-logs` → BigQuery `aura_logs`; alert "AURA API (production): server errors" (>10 5xx / 5 min) |
+| 2026-12-02 | Database | staging + production | 0067 | `team_staff_entries` for the public team-staff form; new table only, nothing existing changed |

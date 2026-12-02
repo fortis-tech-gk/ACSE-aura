@@ -1,0 +1,34 @@
+.ts-form { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+.ts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .ts-row { grid-template-columns: 1fr; } }
+.ts-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ts-field > span { font-size: 0.82rem; font-weight: 800; color: var(--accent-navy); }
+.ts-field input:not([type='file']), .ts-field select {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1rem;
+  border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a;
+}
+.ts-field input:focus, .ts-field select:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+.ts-field input[aria-invalid='true'] { border-color: #dc2626; }
+.ts-field small { color: #64748b; font-size: 0.8rem; display: block; margin-top: 4px; }
+.ts-field small.ts-hint-bad { color: #b91c1c; }
+.ts-photo { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.ts-photo-box {
+  width: 90px; height: 110px; border-radius: 10px; border: 1px dashed #94a3b8; background: #f8fafc;
+  display: flex; align-items: center; justify-content: center; font-size: 2.2rem; overflow: hidden; flex-shrink: 0;
+}
+.ts-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+.ts-photo input[type='file'] { max-width: 100%; font-size: 0.9rem; }
+.ts-btn {
+  padding: 12px 18px; font-size: 1rem; font-weight: 800; color: #fff; background: var(--accent-navy, #0f2a5f);
+  border: none; border-radius: 10px; cursor: pointer;
+}
+.ts-btn:disabled { opacity: 0.6; cursor: wait; }
+.ts-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 0.92rem; }
+.ts-note { margin: 0; color: #64748b !important; font-size: 0.84rem !important; text-align: center; }
+.ts-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.ts-done { text-align: center; padding: 28px 20px; }
+.ts-done-icon {
+  width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; background: #dcfce7; color: #15803d;
+  font-size: 1.8rem; font-weight: 900; display: flex; align-items: center; justify-content: center;
+}
+.ts-done .ts-btn { margin-top: 10px; }
