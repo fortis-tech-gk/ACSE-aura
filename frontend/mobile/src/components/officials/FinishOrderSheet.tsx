@@ -113,7 +113,8 @@ export function FinishOrderSheet({
         const chk = checkRow(i, rows, times, byBib, statusOf);
         const a = chk.athlete;
         const note = a ? lockedNote(a.id) : null;
-        const saved = a ? savedOf(a.id) : false;
+        const dup = !!chk.warning && chk.warning.includes('already on position');
+        const saved = a && !dup ? savedOf(a.id) : false;
         const warn = note || chk.warning;
         const timeBad = !!a && !!times[i] && parseTime(times[i]) == null;
         return (
@@ -135,8 +136,8 @@ export function FinishOrderSheet({
                 {a ? `${a.name} · ${a.unit}` : ''}
               </Text>
               <TextInput
-                value={a ? times[i] : ''}
-                editable={!!a && !readOnly && !note && statusOf(a.id) === 'FINISHED'}
+                value={a && !dup ? times[i] : ''}
+                editable={!!a && !dup && !readOnly && !note && statusOf(a.id) === 'FINISHED'}
                 onChangeText={(t) => a && setTime(a.id, t.replace(/[^0-9.:,]/g, ''))}
                 onBlur={() => a && flush(a.id)}
                 onSubmitEditing={() => a && flush(a.id)}
@@ -146,7 +147,7 @@ export function FinishOrderSheet({
                 style={[s.input, { width: 116 }, timeBad && { borderColor: colors.red }]}
                 accessibilityLabel={`Time for position ${i + 1}`}
               />
-              <Text style={[s.state, { width: 64, color: saved ? colors.green : colors.muted }]}>{saved ? 'Saved ✓' : a && times[i] ? 'Saving…' : ''}</Text>
+              <Text style={[s.state, { width: 64, color: saved ? colors.green : colors.muted }]}>{saved ? 'Saved ✓' : a && !dup && times[i] ? 'Saving…' : ''}</Text>
               <Pressable
                 onPress={() => clearRow(i)}
                 disabled={readOnly || !bib}
