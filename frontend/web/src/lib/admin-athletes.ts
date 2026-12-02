@@ -101,7 +101,8 @@ async function buildQuery(f: AthleteFilters, extraSelect: string, count: boolean
     .join(', ');
 
   return () => {
-    let query = supabaseAdmin.from('profiles').select(select, count ? { count: 'exact' } : undefined);
+    // Disqualified (DSQ) athletes stay in the database but are not shown in athlete lists
+    let query = supabaseAdmin.from('profiles').select(select, count ? { count: 'exact' } : undefined).is('disqualified_reason', null);
     if (f.college) query = query.eq('squads.colleges.code', f.college);
     // A division with no colleges matches nothing (the placeholder code never exists)
     if (divisionCodes) query = query.in('squads.colleges.code', divisionCodes.length ? divisionCodes : ['__none__']);
@@ -160,7 +161,7 @@ export async function athleteFilterOptions() {
   const [{ data: colleges }, { data: events }, { count }] = await Promise.all([
     supabaseAdmin.from('colleges').select('code, name, region'),
     supabaseAdmin.from('events').select('id, name, code').order('name'),
-    supabaseAdmin.from('profiles').select('id', { count: 'exact', head: true }),
+    supabaseAdmin.from('profiles').select('id', { count: 'exact', head: true }).is('disqualified_reason', null),
   ]);
   return {
     // A-Z by name, each tagged with its VTU division (for the division filter)

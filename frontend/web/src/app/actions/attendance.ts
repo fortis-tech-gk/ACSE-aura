@@ -59,7 +59,8 @@ export async function listCollegesForDeskAction(): Promise<{ colleges: DeskColle
         profiles (count)
       )
     `)
-    .order('name', { ascending: true }),
+      .is('squads.profiles.disqualified_reason', null)
+      .order('name', { ascending: true }),
     fetchCollegeParticipation(),
   ]);
 

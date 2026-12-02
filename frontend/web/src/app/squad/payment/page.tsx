@@ -17,7 +17,7 @@ export default async function SquadPaymentPage() {
     getSquadFeeBreakdownAction(),
     supabaseAdmin
       .from('profiles')
-      .select('id, sslc_name, usn, squads(gender), registrations(id, kind, events(code, name))')
+      .select('id, sslc_name, usn, disqualified_reason, squads(gender), registrations(id, kind, events(code, name))')
       .in('squad_id', collegeSquadIds)
       .order('sslc_name'),
   ]);
@@ -25,7 +25,8 @@ export default async function SquadPaymentPage() {
   // Minimal roster for the Registration Form / Fee Invoice (no Aadhaar or other personal data)
   const athletes: InvoiceAthlete[] = (athletesRaw || []).map((a: any) => ({
     id: a.id,
-    sslc_name: a.sslc_name,
+    // A disqualified athlete's fee is not returned: kept on the invoice so it adds up, marked DSQ
+    sslc_name: a.disqualified_reason ? `${a.sslc_name} (DSQ)` : a.sslc_name,
     usn: a.usn,
     gender: (Array.isArray(a.squads) ? a.squads[0] : a.squads)?.gender || '',
     registrations: (a.registrations || []).map((r: any) => {

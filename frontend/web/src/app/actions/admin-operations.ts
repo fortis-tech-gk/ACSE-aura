@@ -328,6 +328,7 @@ export async function getSquadRosterAction(squadId: string) {
     .from('profiles')
     .select('id, sslc_name, usn, bid_number, registrations(id, kind, events(name, code))')
     .eq('squad_id', squadId)
+    .is('disqualified_reason', null)
     .order('sslc_name');
   if (error) return { athletes: [], error: error.message };
   return { athletes: data || [] };
@@ -346,6 +347,7 @@ export async function listDelegationsAction() {
       colleges (name, code, district, region),
       profiles (id, sslc_name, usn, semester, bid_number, registrations (kind, events (name, code)))
     `)
+    .is('profiles.disqualified_reason', null)
     .order('squad_code', { ascending: true });
   if (error) throw new Error(error.message);
   return data || [];
@@ -373,6 +375,7 @@ export async function listPaymentsForAdminAction() {
       profiles (count),
       payments (*)
     `)
+    .is('profiles.disqualified_reason', null)
     .order('squad_code', { ascending: true });
 
   if (sqErr) throw new Error(sqErr.message);

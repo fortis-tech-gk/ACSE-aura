@@ -20,7 +20,8 @@ export async function countCollegeAthletes(collegeId: string): Promise<CollegeSt
   const { data, error } = await supabaseAdmin
     .from('profiles')
     .select('id, squads!inner(gender, college_id)')
-    .eq('squads.college_id', collegeId);
+    .eq('squads.college_id', collegeId)
+    .is('disqualified_reason', null);
 
   if (error || !data) return empty;
 

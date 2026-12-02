@@ -1103,6 +1103,7 @@ export async function listSquadAthletesAction() {
       )
     `)
     .eq('squad_id', session.squadId)
+    .is('disqualified_reason', null)
     .order('created_at', { ascending: true });
 
   // Safe fallback if database columns haven't been added yet
