@@ -79,8 +79,28 @@ export async function withdrawAthleteAction(profileId: string, reason: string, d
 
   if (error) return { success: false, error: error.message };
 
-  // Disqualified by the meet director: also record why, so "DSQ" shows next to the name (migration 0069)
+  // Disqualified by the meet director: also record why, so "DSQ" shows next to the name (migration 0069).
+  // The fee of a disqualified athlete is not returned. Fees are counted from registrations, so the
+  // entries removed by the withdrawal are put back; the WITHDrAWN status keeps the athlete out of the meet.
   if (disqualified) {
+    const { data: amendment, error: amErr } = await supabaseAdmin
+      .from('roster_amendments')
+      .select('withdrawn_registrations')
+      .eq('original_profile_id', profileId)
+      .eq('amendment_type', 'withdraw')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .single();
+    if (amErr) return { success: false, error: `Withdrawn, but the entries could not be read back: ${amErr.message}` };
+    const entries = ((amendment?.withdrawn_registrations || []) as { event_id: string; kind: string }[]).map((r) => ({
+      profile_id: profileId,
+      event_id: r.event_id,
+      kind: r.kind,
+    }));
+    if (entries.length) {
+      const { error: regErr } = await supabaseAdmin.from('registrations').insert(entries);
+      if (regErr) return { success: false, error: `Withdrawn, but the fee entries could not be restored: ${regErr.message}` };
+    }
     const { error: dsqErr } = await supabaseAdmin
       .from('profiles')
       .update({ disqualified_reason: reason.trim(), disqualified_at: new Date().toISOString() })
