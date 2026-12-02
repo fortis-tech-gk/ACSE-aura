@@ -48,12 +48,12 @@ export function TrackReferee({ heatId, startAt }: { heatId: string; startAt?: st
     const m = new Map<string, Draft>();
     for (const e of entries) {
       const r = one(e.track_results);
-      if (r) m.set(e.id, { time: r.time_seconds != null ? showTime(Number(r.time_seconds)) : '', status: r.status, dq: r.dq_rule || '' });
+      if (r) m.set(e.id, { time: r.time_seconds != null ? showTime(Number(r.time_seconds)) : '', status: r.status, dq: r.dq_rule && r.dq_rule !== 'DQ' ? r.dq_rule : '' });
     }
     for (const op of pending) {
       if (op.path !== '/track/result') continue;
       const b = op.body as any;
-      m.set(b.heatAthleteId, { time: b.timeSeconds != null ? showTime(Number(b.timeSeconds)) : '', status: b.status, dq: b.dqRule || '' });
+      m.set(b.heatAthleteId, { time: b.timeSeconds != null ? showTime(Number(b.timeSeconds)) : '', status: b.status, dq: b.dqRule && b.dqRule !== 'DQ' ? b.dqRule : '' });
     }
     return m;
   }, [entries, pending]);
