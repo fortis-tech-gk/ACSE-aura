@@ -43,9 +43,9 @@ export default function IdCardsClient({ athletes, filters, loadAll, colleges, to
       {/* Page Header (Hidden on Print) */}
       <div className="admin-page-header no-print">
         <div className="admin-title-group">
-          <h2>Accreditation ID Cards — 4×6″ Portrait</h2>
+          <h2>Accreditation ID Cards — 95 × 135 mm Portrait</h2>
           <p>
-            Dr. ACS AURA 2026 athlete cards, one per 4×6″ page. In the print dialog choose <strong>Save as PDF</strong> for a print-ready file (Margins: None, Background graphics: on).
+            Dr. ACS AURA 2026 athlete cards, one per 95 × 135 mm page. In the print dialog choose <strong>Save as PDF</strong> for a print-ready file (Margins: None, Background graphics: on).
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export default function IdCardsClient({ athletes, filters, loadAll, colleges, to
             id="btn-print-id-cards"
           >
             <span>📄</span>
-            <span>Print / Save PDF · {filteredAthletes.length} cards (4×6″)</span>
+            <span>Print / Save PDF · {filteredAthletes.length} cards (95 × 135 mm)</span>
           </button>
         </div>
       </div>
@@ -116,11 +116,11 @@ export default function IdCardsClient({ athletes, filters, loadAll, colleges, to
         </div>
 
         <div style={{ fontSize: '0.85rem', color: '#64748b' }}>
-          Format: <strong>4″ × 6″ portrait</strong> • Ready: <strong>{filteredAthletes.length}</strong> cards
+          Format: <strong>95 × 135 mm portrait</strong> • Ready: <strong>{filteredAthletes.length}</strong> cards
         </div>
       </div>
 
-      {/* ID Cards — one 4×6″ portrait card per printed page */}
+      {/* ID Cards — one 95 × 135 mm portrait card per printed page */}
       {pending ? (
         <div style={{ background: '#ffffff', borderRadius: '12px', padding: '3rem 1rem', textAlign: 'center', color: '#2563eb', border: '1px solid var(--border-color)', fontWeight: 600 }}>
           Building ID cards…
@@ -148,13 +148,13 @@ export default function IdCardsClient({ athletes, filters, loadAll, colleges, to
           ))}
         </div>
       )}
-      {/* Print on 4×6″ paper, not A4 (overrides admin.css '@page { size: auto }'), each card edge to
-          edge: a 4″ page is narrow enough to trigger the phone layout's page padding, which shifted
+      {/* Print on 95 × 135 mm paper, not A4 (overrides admin.css '@page { size: auto }'), each card edge to
+          edge: a 95 mm page is narrow enough to trigger the phone layout's page padding, which shifted
           the card right and pushed it onto a second page. Removed on unmount. */}
       <style jsx global>{`
         @media print {
           @page {
-            size: 4in 6in !important;
+            size: 95mm 135mm !important;
             margin: 0 !important;
           }
           html,

@@ -1,8 +1,8 @@
 /**
- * Official 4″ × 6″ (portrait) athlete accreditation card — Dr. ACS AURA 2026.
+ * Official 95 × 135 mm (portrait) athlete accreditation card — Dr. ACS AURA 2026.
  * Header mirrors the meet banner (ACS crest left, VTU seal right); the body keeps photo, bib and
  * QR on the left and name, college, date of birth, blood group and events on the right.
- * One card per printed page (named @page `idcard`), so "Save as PDF" gives a print-ready 4×6 PDF.
+ * One card per printed page (named @page `idcard`), so "Save as PDF" gives a print-ready 95 × 135 mm PDF.
  */
 import QRCode from 'react-qr-code';
 import { collegeDivision } from '@/lib/college-regions';

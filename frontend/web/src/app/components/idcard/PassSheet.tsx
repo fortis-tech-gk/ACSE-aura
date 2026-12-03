@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Printable sheet of faculty / PED / official passes — one 4×6″ pass per page.
+ * Printable sheet of faculty / PED / official passes — one 95 × 135 mm pass per page.
  * Used by the contingent portal (its own college) and by the meet office (anyone).
  */
 
@@ -33,7 +33,7 @@ export default function PassSheet({
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: '#475569', maxWidth: '80ch' }}>{subtitle}</p>
           <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: '#64748b' }}>
             In the print dialog choose <strong>Save as PDF</strong>, Margins: <strong>None</strong>, Background graphics:{' '}
-            <strong>on</strong>. Each pass prints on its own 4×6 inch page.
+            <strong>on</strong>. Each pass prints on its own 95 × 135 mm page.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -68,13 +68,13 @@ export default function PassSheet({
           ))}
         </div>
       )}
-      {/* Print on 4×6″ paper, not A4 (overrides admin.css '@page { size: auto }'), each card edge to
-          edge: a 4″ page is narrow enough to trigger the phone layout's page padding, which shifted
+      {/* Print on 95 × 135 mm paper, not A4 (overrides admin.css '@page { size: auto }'), each card edge to
+          edge: a 95 mm page is narrow enough to trigger the phone layout's page padding, which shifted
           the card right and pushed it onto a second page. Removed on unmount. */}
       <style jsx global>{`
         @media print {
           @page {
-            size: 4in 6in !important;
+            size: 95mm 135mm !important;
             margin: 0 !important;
           }
           html,

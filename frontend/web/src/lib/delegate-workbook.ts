@@ -338,7 +338,7 @@ function addInstructionsSheet(wb: Workbook, ctx: TemplateContext) {
         ]),
     '',
     ['Passes'],
-    '• Each person gets a 4×6 inch pass with their own QR code and a pass number (90001 onwards).',
+    '• Each person gets a 95 × 135 mm pass with their own QR code and a pass number (90001 onwards).',
     ctx.manualReturn
       ? '• The meet office prints the passes and hands them over at the accreditation desk.'
       : '• Print them from the portal: "Faculty & Officials" → Print passes.',

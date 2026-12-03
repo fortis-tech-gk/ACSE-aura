@@ -1,4 +1,6 @@
-/* Dr. ACS AURA 2026 — 4″ × 6″ portrait accreditation card (1in = 96px) */
+/* Dr. ACS AURA 2026 — 95 mm × 135 mm portrait accreditation card.
+   The layout is drawn on a 107.3 mm × 6in canvas (1in = 96px) and zoomed to 0.885, which gives
+   94.96 mm × 134.9 mm: a hair under the page, so rounding never spills a card onto a second page. */
 .idc-sheet {
   --idc-navy: #0f1e3d;
   --idc-navy-2: #1b2f5c;
@@ -18,8 +20,9 @@
 
 .idc-card {
   position: relative;
-  width: 4in;
+  width: 107.3mm;
   height: 6in;
+  zoom: 0.885;
   flex: 0 0 auto;
   overflow: hidden;
   border-radius: 14px;
@@ -494,12 +497,12 @@
   background: var(--idc-gold);
 }
 
-/* ---------- print: one card per 4×6 page, edge to edge ----------
+/* ---------- print: one card per 95 × 135 mm page, edge to edge ----------
    admin.css sets '@page { size: auto }' for every admin page and Chrome lets that later rule
    win over a named page, which made the cards come out on A4. Hence !important here, and the sheets that print cards
-   (IdCardsClient, PassSheet) also set the default page to 4×6 while they are open. */
+   (IdCardsClient, PassSheet) also set the default page to 95 × 135 mm while they are open. */
 @page idcard {
-  size: 4in 6in !important;
+  size: 95mm 135mm !important;
   margin: 0 !important;
 }
 @media print {

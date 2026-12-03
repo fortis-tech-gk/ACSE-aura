@@ -39,7 +39,7 @@ export default async function AdminPassesPage({
   return (
     <PassSheet
       delegates={delegates}
-      title="Passes — ACS Faculty · PED · Volunteer · Technical Official (4×6″)"
+      title="Passes — ACS Faculty · PED · Volunteer · Technical Official (95 × 135 mm)"
       subtitle={`${delegates.length} pass${delegates.length === 1 ? '' : 'es'}${where ? ` · ${where}` : ' · everyone with a pass'}. Cancelled passes print with a red CANCELLED stamp — leave those out of the envelope.`}
       backHref="/admin/officials"
       backLabel="Back to Faculty & Officials"

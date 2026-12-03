@@ -6,7 +6,7 @@
  * Four ways in: upload the workbook (all three sheets), make a numbered batch of BLANK
  * ACS-faculty / volunteer passes that are filled in by hand, make PED passes from this year's
  * registration, or add one person. Every pass is free, needs no check-in, and its QR is used
- * only at food and (when asked for) the hostel. Passes print from here, one per 4×6 page.
+ * only at food and (when asked for) the hostel. Passes print from here, one per 95 × 135 mm page.
  */
 
 import { useEffect, useRef, useState, useTransition } from 'react';

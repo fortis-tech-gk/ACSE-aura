@@ -1,5 +1,5 @@
 /**
- * Official 4″ × 6″ (portrait) pass for everyone who is not an athlete (migration 0057):
+ * Official 95 × 135 mm (portrait) pass for everyone who is not an athlete (migration 0057):
  *   ACS FACULTY (blue)  · P.E.D. (purple) · VOLUNTEER (green) · TECHNICAL OFFICIAL (red)
  *
  * Same frame as the athlete card so the meet's cards look like one set. A coloured type bar
@@ -7,7 +7,7 @@
  * is no photo: the signed QR takes its place, with the pass number under it.
  * ACS faculty and volunteer passes print blank lines for the name when none is on record, so
  * they can be printed in numbered batches and filled in by hand.
- * One pass per printed page (@page `idcard`), so "Save as PDF" gives a print-ready 4×6 file.
+ * One pass per printed page (@page `idcard`), so "Save as PDF" gives a print-ready 95 × 135 mm file.
  */
 import QRCode from 'react-qr-code';
 import { PASS_TYPE, SCOPE_LABEL, formatPassNo, type DelegateRow } from '@/lib/delegates';
