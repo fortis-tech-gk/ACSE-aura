@@ -4,14 +4,17 @@ import { unstable_cache } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase';
 import AutoRefresh from '../results/AutoRefresh';
 import PrintButton from './PrintButton';
+import type { EventRecord } from '@/lib/records';
+import { ScoreSheet, SCORE_SHEET_CSS, sheetKindOf, type SheetAthlete, type SheetDiscipline, type SheetEvent } from '@/components/score-sheet/ScoreSheet';
 import './sheets.css';
 
 /**
  * Paper result sheets (the second record next to the officials app).
  *
  * Public, no login: the moment the call room closes a heat, its sheet is here, ready to print.
- * It holds only what a start list shows (serial no / lane, bib, name) and empty boxes for the
- * marks, laid out like the officials app. Athletes the call room did not mark present are left
+ * Same official layout as the blank sheets on /admin/score-sheets (shared ScoreSheet component),
+ * filled with only what a start list shows (lane / S.N., bib, name: no college) and the round
+ * highlighted. Athletes the call room did not mark present are left
  * off (their bibs are listed as DNS at the bottom).
  *
  * If the paper and the app differ, the signed paper wins and the app is corrected.
@@ -52,11 +55,6 @@ function stageLabel(h: any) {
 function heatTitle(h: any) {
   const ev = one<any>(h.events) || {};
   return `${ev.name || 'Event'}${genderSuffix(ev, ' · ')} · ${stageLabel(h)}`;
-}
-
-/** Wind is measured for 100 m / 200 m / sprint hurdles (per heat); LJ / TJ have it per attempt */
-function needsHeatWind(code: string) {
-  return /^(100M|200M|100H|110H)/i.test(code);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -142,8 +140,6 @@ async function SheetList() {
 // One heat's printable sheet
 // ---------------------------------------------------------------------------------------------
 
-type Entry = { sl: number; bib: number | null; name: string; legs?: { leg: number; name: string; bib: number | null }[] };
-
 async function loadHeat(heatId: string) {
   const { data: h, error } = await supabaseAdmin
     .from('heats')
@@ -158,33 +154,30 @@ async function loadHeat(heatId: string) {
     )
     .eq('id', heatId)
     .maybeSingle();
-  if (error || !h) return { heat: null as any, maxRounds: 6, discs: [] as any[] };
+  if (error || !h) return null;
 
   const ev = one<any>((h as any).events) || {};
-  let maxRounds = 6;
-  if (h.stage === 'HEATS') maxRounds = 3;
+  let trials: 3 | 6 = 6;
+  if (h.stage === 'HEATS') trials = 3;
   else if (h.stage === 'FINAL') {
     // Same rule as the officials app: a final after qualifying heats has 3 trials
     const { count } = await supabaseAdmin.from('heats').select('id', { count: 'exact', head: true }).eq('event_id', ev.id).eq('stage', 'HEATS');
-    maxRounds = (count || 0) > 0 ? 3 : 6;
+    trials = (count || 0) > 0 ? 3 : 6;
   }
-  const discs =
+  const [discs, recs] = await Promise.all([
     ev.category === 'combined'
-      ? (await supabaseAdmin.from('combined_disciplines').select('seq, code, name, day').eq('event_code', ev.code).order('seq')).data || []
-      : [];
-  return { heat: h as any, maxRounds, discs };
+      ? supabaseAdmin.from('combined_disciplines').select('event_code, seq, code, name, day, kind').eq('event_code', ev.code).order('seq')
+      : Promise.resolve({ data: [] as any[] }),
+    supabaseAdmin.from('event_records').select('event_code, kind, mark, holder, college, year, meet').eq('event_code', ev.code),
+  ]);
+  return { heat: h as any, trials, discs: (discs.data || []) as SheetDiscipline[], records: ((recs as any).error ? [] : (recs as any).data || []) as EventRecord[] };
 }
 
-function Sheet({ heat, maxRounds, discs }: { heat: any; maxRounds: number; discs: any[] }) {
+function Sheet({ heat, trials, discs, records }: { heat: any; trials: 3 | 6; discs: SheetDiscipline[]; records: EventRecord[] }) {
   const ev = one<any>(heat.events) || {};
   const cat = String(ev.category || '');
+  const kind = sheetKindOf(cat);
   const laned = LANED.includes(cat) || /^800M/i.test(ev.code || '');
-  const relay = cat === 'relay';
-  const field = cat.startsWith('field');
-  const vertical = cat === 'field_vertical_jump';
-  const hJump = cat === 'field_horizontal_jump';
-  const combined = cat === 'combined';
-  const landscape = field || combined;
 
   const all = ((heat.heat_athletes || []) as any[]).sort((a, b) => a.lane_number - b.lane_number);
   const statusOf = (a: any) => one<any>(a.call_room_inspections)?.reported_status || (a.call_room_reported ? 'REPORTED' : null);
@@ -196,137 +189,67 @@ function Sheet({ heat, maxRounds, discs }: { heat: any; maxRounds: number; discs
     if (p) return { bib: p.bid_number ?? null, name: p.sslc_name || 'Athlete' };
     const team = one<any>(a.relay_teams);
     const code = one<any>(one<any>(team?.squads)?.colleges)?.code;
-    return { bib: null, name: code ? `${code} relay team` : 'Relay team' };
+    return { bib: null, name: code ? `${code} RELAY TEAM` : 'RELAY TEAM' };
   };
 
-  const rows: Entry[] = present.map((a, i) => {
-    const base = { sl: laned ? a.lane_number : i + 1, ...label(a) };
-    if (!relay) return base;
+  const athletes: SheetAthlete[] = present.map((a, i) => {
+    const row: SheetAthlete = { sl: kind === 'track' && laned ? a.lane_number : i + 1, ...label(a) };
     const team = one<any>(a.relay_teams);
-    const legs = ((team?.relay_members || []) as any[])
+    if (!team) return row;
+    const legs = ((team.relay_members || []) as any[])
       .filter((m) => !m.is_reserve && m.leg_order)
       .sort((x, y) => x.leg_order - y.leg_order)
-      .map((m) => ({ leg: m.leg_order, name: one<any>(m.profiles)?.sslc_name || '', bib: one<any>(m.profiles)?.bid_number ?? null }));
-    return { ...base, legs };
+      .map((m) => `${one<any>(m.profiles)?.bid_number ?? ''} ${one<any>(m.profiles)?.sslc_name || ''}`.trim());
+    return { ...row, legs: legs.length ? legs : ['________________', '________________', '________________', '________________'] };
   });
-  const absentText = absent
+  const absentNote = absent
     .map((a) => {
       const l = label(a);
       return `${l.bib ?? l.name} (${statusOf(a) || 'DNS'})`;
     })
     .join(', ');
 
-  const sched = one<any>(heat.schedule_items)?.scheduled_time?.slice(0, 5);
-  const blank = <td className="rs-write" />;
-  const heights = Array.from({ length: 12 });
+  const date = heat.call_room_closed_at
+    ? new Date(heat.call_room_closed_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' })
+    : '';
+  const time = one<any>(heat.schedule_items)?.scheduled_time?.slice(0, 5) || '';
+  const e: SheetEvent = { id: ev.id, code: ev.code || '', name: ev.name || '', gender: ev.gender, category: ev.category };
+  const pages: (number | undefined)[] = kind === 'combined' ? [...new Set(discs.map((d) => d.day))] : [undefined];
 
   return (
-    <main className={`rs-sheet ${landscape ? 'rs-landscape' : ''}`}>
-      <style>{`@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 10mm; }`}</style>
+    <main className="rs-sheet-page">
       <div className="rs-toolbar">
         <Link href="/result-sheets">← All sheets</Link>
+        <span className="rs-printed">Printed {ist(new Date().toISOString(), true)}</span>
         <PrintButton />
       </div>
-
-      <header className="rs-head">
-        <p className="rs-kicker">Dr. ACS-AURA 2026 · 28th VTU Inter-Collegiate State Level Athletic Meet · Result Sheet</p>
-        <h1>
-          {ev.name}
-          {genderSuffix(ev, ' — ')}
-        </h1>
-        <div className="rs-meta">
-          <span><b>{stageLabel(heat)}</b></span>
-          {sched && <span>Scheduled {sched}</span>}
-          <span>Call room closed {ist(heat.call_room_closed_at, true)}</span>
-          <span>Start time ________</span>
-          {needsHeatWind(ev.code || '') && <span>Wind ______ m/s</span>}
-          <span>Printed {ist(new Date().toISOString(), true)}</span>
-        </div>
-      </header>
-
-      <table className="rs-table">
-        <thead>
-          {vertical ? (
-            <>
-              <tr>
-                <th rowSpan={2}>Order</th>
-                <th rowSpan={2}>Bib</th>
-                <th rowSpan={2} className="rs-left">Name</th>
-                <th colSpan={heights.length}>Bar height (m) → write O / X / – for each attempt</th>
-                <th rowSpan={2}>Best</th>
-                <th rowSpan={2}>Place</th>
-              </tr>
-              <tr>{heights.map((_, i) => <th key={i} className="rs-height" />)}</tr>
-            </>
-          ) : (
-            <tr>
-              <th>{laned ? 'Lane' : field ? 'Order' : 'Sl No'}</th>
-              {!relay && <th>Bib</th>}
-              <th className="rs-left">{relay ? 'Team / Runners' : 'Name'}</th>
-              {field && Array.from({ length: maxRounds }).map((_, i) => <th key={i}>Trial {i + 1}{hJump ? <small> mark / wind</small> : null}</th>)}
-              {field && <th>Best</th>}
-              {combined && discs.map((d: any) => <th key={d.code} title={d.name}>{d.code}</th>)}
-              {combined && <th>Total pts</th>}
-              {!field && !combined && <th>Time</th>}
-              <th>Place</th>
-            </tr>
-          )}
-        </thead>
-        <tbody>
-          {rows.map((r, i) =>
-            vertical ? (
-              <tr key={i}>
-                <td>{r.sl}</td>
-                <td className="rs-bib">{r.bib ?? ''}</td>
-                <td className="rs-left rs-name">{r.name}</td>
-                {heights.map((_, k) => <td key={k} className="rs-write rs-cell-hj" />)}
-                {blank}
-                {blank}
-              </tr>
-            ) : (
-              <tr key={i} className={relay ? 'rs-relay' : ''}>
-                <td>{r.sl}</td>
-                {!relay && <td className="rs-bib">{r.bib ?? ''}</td>}
-                <td className="rs-left rs-name">
-                  {r.name}
-                  {relay && (
-                    <ol className="rs-legs">
-                      {[1, 2, 3, 4].map((leg) => {
-                        const m = r.legs?.find((x) => x.leg === leg);
-                        return <li key={leg}>{m ? `${m.bib ?? ''} ${m.name}` : '______________________'}</li>;
-                      })}
-                    </ol>
-                  )}
-                </td>
-                {field && Array.from({ length: maxRounds }).map((_, k) => <td key={k} className={`rs-write ${hJump ? 'rs-cell-wind' : ''}`} />)}
-                {field && blank}
-                {combined && discs.map((d: any) => <td key={d.code} className="rs-write" />)}
-                {combined && blank}
-                {!field && !combined && blank}
-                {blank}
-              </tr>
-            )
-          )}
-          {rows.length === 0 && (
-            <tr><td colSpan={30} className="rs-empty">No athlete was marked present in the call room.</td></tr>
-          )}
-        </tbody>
-      </table>
-
-      <section className="rs-foot">
-        <p><b>Not competing (call room):</b> {absentText || 'none'}</p>
-        <p className="rs-check">
-          Checked against the officials app: ☐ Matches &nbsp;&nbsp; ☐ Differs — app corrected (paper is the official record)
-        </p>
-        <div className="rs-signs">
-          {['Recorder', 'Chief Judge', 'Referee'].map((t) => (
-            <div key={t} className="rs-sign">
-              <div className="rs-sign-line" />
-              <span>{t} — name, signature &amp; time</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      {pages.map((day) => (
+        <ScoreSheet
+          key={day ?? 0}
+          e={e}
+          kind={kind}
+          discs={discs}
+          onlyDay={day}
+          trials={trials}
+          records={records}
+          athletes={athletes}
+          showCollege={false}
+          round={{ stage: heat.stage, heatNumber: heat.heat_number }}
+          date={date}
+          time={time}
+          laned={laned}
+          absentNote={absentNote || undefined}
+        />
+      ))}
+      {athletes.length === 0 && <p className="rs-empty">No athlete was marked present in the call room.</p>}
+      <style>{`
+        ${SCORE_SHEET_CSS}
+        @media print {
+          @page { size: A4 landscape; margin: 8mm; }
+          .bs-sheet { border: 0; margin: 0; padding: 0; break-after: page; }
+          .bs-sheet:last-of-type { break-after: auto; }
+        }
+      `}</style>
     </main>
   );
 }
@@ -337,10 +260,10 @@ export default async function ResultSheetsPage({ searchParams }: { searchParams:
   if (!heatId) return <SheetList />;
 
   if (!/^[0-9a-f-]{36}$/i.test(heatId)) return <NotReady text="This sheet link is not valid." />;
-  const { heat, maxRounds, discs } = await loadHeat(heatId);
-  if (!heat) return <NotReady text="Sheet not found." />;
-  if (!heat.call_room_closed_at) return <NotReady text="The call room for this heat has not closed yet. The sheet appears the moment it closes." refresh />;
-  return <Sheet heat={heat} maxRounds={maxRounds} discs={discs} />;
+  const loaded = await loadHeat(heatId);
+  if (!loaded) return <NotReady text="Sheet not found." />;
+  if (!loaded.heat.call_room_closed_at) return <NotReady text="The call room for this heat has not closed yet. The sheet appears the moment it closes." refresh />;
+  return <Sheet {...loaded} />;
 }
 
 function NotReady({ text, refresh }: { text: string; refresh?: boolean }) {
