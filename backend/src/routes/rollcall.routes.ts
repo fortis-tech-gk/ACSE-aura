@@ -3,7 +3,7 @@ import { supabase } from '../config/supabase';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { invalidateCache } from '../middleware/cache';
 import { resolveAthlete } from '../utils/athlete-resolve';
-import { assertEventScope, ProgressionError } from '../utils/progression';
+import { assertEventScope, isRefereeSplitEvent, ProgressionError } from '../utils/progression';
 import { signPhotoFieldsDeep, signPhotoUrl } from '../utils/photo-links';
 import { sendPushToProfiles } from '../utils/push';
 import { fetchAll } from '../utils/fetch-all';
@@ -275,8 +275,14 @@ rollCallRouter.post('/reserve-swap', async (req: AuthenticatedRequest, res: Resp
   }
 });
 
+const intIn = (v: unknown, min: number, max: number) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+};
+
 /**
- * POST /api/callroom/rollcalls/prepare  { eventId, stage }
+ * POST /api/callroom/rollcalls/prepare  { eventId, stage, referee?: { heats, perHeat, fastest } }
+ * referee (1500m and longer only): the referee's number of heats and who goes to the final.
  * Draws the heats from the athletes who reported and sends them to the referee. Each athlete gets
  * a push with their heat and lane.
  */
@@ -286,8 +292,25 @@ rollCallRouter.post('/prepare', async (req: AuthenticatedRequest, res: Response)
     const stage = String(req.body?.stage || 'HEATS');
     if (!eventId) return res.status(400).json({ error: 'eventId is required.' });
     assertEventScope(req.user!, eventId);
-    const { data: event } = await supabase.from('events').select('name, category, max_lanes').eq('id', eventId).maybeSingle();
+    const { data: event } = await supabase.from('events').select('name, code, category, max_lanes').eq('id', eventId).maybeSingle();
     if (!event) return res.status(404).json({ error: 'Event not found.' });
+
+    const split = isRefereeSplitEvent(event.code);
+    let plan: { referee_heats: number | null; q_per_heat: number | null; q_fastest: number | null } = { referee_heats: null, q_per_heat: null, q_fastest: null };
+    if (req.body?.referee) {
+      if (!split) return res.status(400).json({ error: 'The referee split applies to 1500m and longer races only.' });
+      const heats = intIn(req.body.referee.heats, 1, 20);
+      const perHeat = intIn(req.body.referee.perHeat ?? 0, 0, 100);
+      const fastest = intIn(req.body.referee.fastest ?? 0, 0, 100);
+      if (heats == null || perHeat == null || fastest == null) return res.status(400).json({ error: 'Enter whole numbers: heats 1 to 20, qualifiers 0 to 100.' });
+      if (heats > 1 && perHeat + fastest === 0) return res.status(400).json({ error: 'Say how many qualify for the final.' });
+      plan = { referee_heats: heats, q_per_heat: heats > 1 ? perHeat : null, q_fastest: heats > 1 ? fastest : null };
+    }
+    if (split) {
+      // Saved (or cleared) before the draw, which reads it from the roll call
+      const { error: planErr } = await supabase.from('roll_calls').update(plan).eq('event_id', eventId).eq('stage', stage).eq('status', 'OPEN');
+      if (planErr && req.body?.referee) return sendDbError(res, planErr);
+    }
 
     const { data, error } = await supabase.rpc('prepare_heats_from_roll_call', {
       p_event_id: eventId,
@@ -313,7 +336,8 @@ rollCallRouter.post('/prepare', async (req: AuthenticatedRequest, res: Response)
         for (const r of (rows || []) as any[]) {
           const ids = r.profile_id ? [r.profile_id] : (r.relay_teams?.relay_members || []).map((m: any) => m.profile_id);
           const heatNo = (Array.isArray(r.heats) ? r.heats[0] : r.heats)?.heat_number;
-          const where = field ? `order ${r.lane_number}` : heatIds.length > 1 ? `heat ${heatNo}, lane ${r.lane_number}` : `lane ${r.lane_number}`;
+          const spot = field ? `order ${r.lane_number}` : split ? `start no. ${r.lane_number}` : `lane ${r.lane_number}`;
+          const where = !field && heatIds.length > 1 ? `heat ${heatNo}, ${spot}` : spot;
           sendPushToProfiles(ids, {
             title: `📋 ${event.name}: ${where}`,
             body: 'The heats are drawn. Stay with the call room official — you go to the start from here.',

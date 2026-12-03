@@ -277,6 +277,18 @@ async function buildFieldFinal(heat: HeatRow, roundHeats: HeatRow[]) {
   return { nextStage: 'FINAL', heats: [{ heatId: h.id, heatNumber: 1, entries: rows.length }], qualified: rows.length };
 }
 
+/** 1500m and longer: the referee decides the heats and the qualifiers (same rule as is_referee_split_event, 0070) */
+export const isRefereeSplitEvent = (code: string | null | undefined) => /^(1500M|3000|5000M|10000M|20KM|HM)/i.test(String(code || ''));
+
+/** The referee's qualification rule entered at the roll call, when the first round was split into heats */
+async function refereeRule(eventId: string, code: string) {
+  if (!isRefereeSplitEvent(code)) return null;
+  const { data, error } = await supabase.from('roll_calls').select('q_per_heat, q_fastest').eq('event_id', eventId).eq('status', 'DRAWN').gt('referee_heats', 1).maybeSingle();
+  // Falling back to the standard rule here would build the wrong final
+  if (error) throw new ProgressionError(`Could not read the referee's qualification rule: ${error.message}`, 503);
+  return data ? { perHeat: Number(data.q_per_heat) || 0, fastest: Number(data.q_fastest) || 0 } : null;
+}
+
 /** Build the next round from a completed round. Returns null when it cannot or need not be built. */
 async function buildNextRound(heat: HeatRow, roundHeats: HeatRow[]) {
   const ev = heat.events!;
@@ -289,8 +301,9 @@ async function buildNextRound(heat: HeatRow, roundHeats: HeatRow[]) {
 
   const finishers = await trackFinishers(roundHeats.map((h) => h.id));
   if (!finishers.length) throw new ProgressionError('No finishers to qualify for the next round.');
+  const referee = heat.stage === 'HEATS' ? await refereeRule(ev.id, ev.code) : null;
   // Qualifiers on place alone, to decide whether a semi-final is needed
-  const onPlace = qualifyRound(roundHeats.map((h) => h.id), finishers, heat.stage === 'HEATS' ? QUALIFY_PER_HEAT : maxLanes, Number.MAX_SAFE_INTEGER).filter((f) => f.qual === 'Q').length;
+  const onPlace = qualifyRound(roundHeats.map((h) => h.id), finishers, referee ? referee.perHeat : heat.stage === 'HEATS' ? QUALIFY_PER_HEAT : maxLanes, Number.MAX_SAFE_INTEGER).filter((f) => f.qual === 'Q').length;
 
   // Next stage on the schedule for this event (fallback: FINAL)
   const { data: items } = await supabase.from('schedule_items').select('id, stage').eq('event_id', ev.id);
@@ -302,10 +315,14 @@ async function buildNextRound(heat: HeatRow, roundHeats: HeatRow[]) {
   // 1500m is a mass start but is drawn in heats of 8, so its rounds are capped the same way.
   const inLanes = lanes || ev.start_type === 'waterfall' || ev.start_type === 'mass';
   if (inLanes && nextStage === 'FINAL' && heat.stage === 'HEATS' && onPlace > maxLanes) nextStage = 'SEMI_FINAL';
+  // The referee's rule goes straight to one final of everyone who qualifies
+  if (referee) nextStage = 'FINAL';
   // Semi-finals: enough heats for every Q (12 Q → 2 semis of 8; the other 4 places go to q).
   // A final is one race of maxLanes. Non-lane races (none today) stay one race.
   const nHeats = inLanes && nextStage !== 'FINAL' ? Math.max(1, Math.ceil(onPlace / maxLanes)) : 1;
-  const plan = inLanes
+  const plan = referee
+    ? { perHeat: referee.perHeat, slots: onPlace + referee.fastest }
+    : inLanes
     ? qualifyPlan(heat.stage, roundHeats.length, nHeats, maxLanes)
     : { perHeat: heat.stage === 'HEATS' ? QUALIFY_PER_HEAT : maxLanes, slots: Number.MAX_SAFE_INTEGER };
   const qualified = qualifyRound(roundHeats.map((h) => h.id), finishers, plan.perHeat, plan.slots);

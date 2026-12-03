@@ -1,12 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useOfficialSession, type Outcome } from '@/lib/officials/session';
 import { useHeat } from '@/lib/officials/useHeat';
 import { useOfficialsLayout } from '@/lib/officials/layout';
 import { athleteIdFromQr } from '@/lib/officials/scan-logic';
 import { confirm, notify } from '@/lib/officials/confirm';
-import { isHeatEvent } from '@/lib/officials/heats';
+import { isHeatEvent, isRefereeSplitEvent } from '@/lib/officials/heats';
 import type { AthleteRef, OpPayload } from '@/lib/officials/types';
 import { ScanPanel } from './ScanPanel';
 import { Button, Card, Muted, OfflineBanner, Pill, colors, shadow } from '@/components/ui';
@@ -51,6 +51,8 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
   const { data, offline, savedAt, error, reload, pending } = useHeat<Data>(tag, path, 10000);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // 1500m and longer: what the referee decided. Empty = the suggested number
+  const [ref, setRef] = useState({ heats: '', perHeat: '', fastest: '' });
 
   const entries = useMemo(() => data?.entries || [], [data]);
   const rc = data?.rollCall || null;
@@ -58,6 +60,7 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
   const drawn = rc?.status === 'DRAWN';
   const field = !!data?.event.category.startsWith('field');
   const relay = data?.event.category === 'relay';
+  const split = isRefereeSplitEvent(data?.event.code);
 
   /** Server status, then what is saved on the device but not sent yet */
   const statusOf = useMemo(() => {
@@ -83,6 +86,15 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
     }
     return { present, missing, out };
   }, [entries, statusOf]);
+
+  const referee = useMemo(() => {
+    const size = data?.event.max_lanes || 15;
+    const num = (v: string, d: number) => (v === '' ? d : Number(v));
+    const heats = num(ref.heats, isHeatEvent(data?.event.code) ? Math.max(1, Math.ceil(counts.present / size)) : 1);
+    const perHeat = num(ref.perHeat, 2);
+    const fastest = num(ref.fastest, Math.max(0, size - heats * perHeat));
+    return { heats, perHeat, fastest };
+  }, [ref, data, counts.present]);
 
   const run = useCallback(
     // Call room needs the network at all times: nothing is saved on the tablet to send later
@@ -127,14 +139,23 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
     // 5000m and up, road and walk races are one race whatever the number (as the server draws them)
     const oneRace = !field && !isHeatEvent(data?.event.code);
     const heats = field || oneRace ? 1 : Math.max(1, Math.ceil(counts.present / lanes));
+    if (split) {
+      if (referee.heats < 1 || referee.heats > 20 || referee.heats > counts.present) return notify('Check the heats', 'Enter 1 to 20 heats, not more than the athletes present.');
+      if (referee.heats > 1 && referee.perHeat + referee.fastest === 0) return notify('Check the qualifiers', 'Say how many qualify for the final.');
+    }
+    const how = split
+      ? referee.heats === 1
+        ? ' → one race (straight final)'
+        : ` → ${referee.heats} heats. Final: first ${referee.perHeat} of each heat + ${referee.fastest} fastest of the rest`
+      : field ? '' : oneRace ? ' → one race (straight final)' : ` → about ${heats} heat${heats === 1 ? '' : 's'}`;
     const msg = [
-      `${counts.present} present${field ? '' : oneRace ? ' → one race (straight final)' : ` → about ${heats} heat${heats === 1 ? '' : 's'}`}.`,
+      `${counts.present} present${how}.`,
       counts.missing ? `${counts.missing} not reported will be DNS (did not start).` : 'Everyone on the list has reported.',
       'The heats go straight to the referee and cannot be redrawn here.',
     ].join(' ');
     if (!(await confirm('Prepare the heats?', msg, 'Prepare heats'))) return;
     setBusy(true);
-    const r = await run({ path: '/callroom/rollcalls/prepare', body: { eventId, stage }, label: 'Heats prepared' }, false);
+    const r = await run({ path: '/callroom/rollcalls/prepare', body: { eventId, stage, ...(split ? { referee } : {}) }, label: 'Heats prepared' }, false);
     setBusy(false);
     if (r.status === 'ok') {
       const res = r.data?.result || {};
@@ -235,6 +256,21 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
           </Muted>
         </>
       )}
+      {isOpen && split && (
+        <Card style={{ gap: 10 }}>
+          <Text style={s.name}>Referee&rsquo;s decision</Text>
+          <View style={s.counts}>
+            <NumberBox label="Heats" value={ref.heats} suggested={referee.heats} onChange={(v) => setRef((r) => ({ ...r, heats: v }))} />
+            {referee.heats > 1 && (
+              <>
+                <NumberBox label="First of each heat" value={ref.perHeat} suggested={referee.perHeat} onChange={(v) => setRef((r) => ({ ...r, perHeat: v }))} />
+                <NumberBox label="Fastest of the rest" value={ref.fastest} suggested={referee.fastest} onChange={(v) => setRef((r) => ({ ...r, fastest: v }))} />
+              </>
+            )}
+          </View>
+          <Muted style={{ fontSize: 13 }}>Confirm these with the referee. They cannot be changed here after the heats are prepared.</Muted>
+        </Card>
+      )}
       {isOpen && (
         <View style={s.buttons}>
           <Button title={`Prepare heats (${counts.present} present)`} variant="primary" onPress={prepareHeats} loading={busy} disabled={counts.present === 0} style={{ flexGrow: 1 }} />
@@ -287,6 +323,23 @@ function entrySub(e: Entry): string {
   return [e.relay_teams?.squads?.colleges?.name, runners.join(', ')].filter(Boolean).join(' · ');
 }
 
+function NumberBox({ label, value, suggested, onChange }: { label: string; value: string; suggested: number; onChange: (v: string) => void }) {
+  return (
+    <View style={s.count}>
+      <TextInput
+        value={value}
+        onChangeText={(t) => onChange(t.replace(/[^0-9]/g, '').slice(0, 3))}
+        placeholder={String(suggested)}
+        placeholderTextColor={colors.muted}
+        keyboardType="number-pad"
+        style={[s.countN, s.numberInput]}
+        accessibilityLabel={label}
+      />
+      <Text style={[s.countL, { textAlign: 'center' }]}>{label}</Text>
+    </View>
+  );
+}
+
 function Chip({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.chip, pressed && { opacity: 0.7 }]}>
@@ -313,6 +366,7 @@ const s = StyleSheet.create({
   count: { flex: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 10, alignItems: 'center', ...shadow },
   countN: { fontSize: 22, fontWeight: '900' },
   countL: { fontSize: 11, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  numberInput: { alignSelf: 'stretch', textAlign: 'center', color: colors.navy, paddingVertical: 4, backgroundColor: '#fffbea' },
   entry: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 16, fontWeight: '800', color: colors.text },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },

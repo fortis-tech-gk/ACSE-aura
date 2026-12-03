@@ -5,7 +5,7 @@ import { useHeat } from '@/lib/officials/useHeat';
 import { useOfficialsLayout } from '@/lib/officials/layout';
 import { athleteIdFromQr } from '@/lib/officials/scan-logic';
 import { confirm, notify } from '@/lib/officials/confirm';
-import { one } from '@/lib/officials/heats';
+import { one, isRefereeSplitEvent } from '@/lib/officials/heats';
 import type { AthleteRef, OpPayload } from '@/lib/officials/types';
 import { ScanPanel } from './ScanPanel';
 import { HeatHeader } from './HeatHeader';
@@ -115,7 +115,7 @@ export function CallRoomHeat({ heatId }: { heatId: string }) {
       if (r.status === 'ok') {
         reload();
         const d = r.data;
-        const where = d.lane ? `${data && isField(data) ? 'Order' : 'Lane'} ${d.lane}` : '';
+        const where = d.lane ? `${data ? laneLabel(data) : 'Lane'} ${d.lane}` : '';
         return {
           tone: d.alreadyReported ? 'amber' : 'green',
           title: d.alreadyReported ? 'Already reported' : 'Reported',
@@ -312,7 +312,7 @@ function findEntry(entries: Entry[], ref: { qrToken?: string; bib?: string }, by
 }
 
 const isField = (d: HeatData | null) => !!d && d.heat.events.category.startsWith('field');
-const laneLabel = (d: HeatData) => (isField(d) ? 'Order' : 'Lane');
+const laneLabel = (d: HeatData) => (isField(d) || isRefereeSplitEvent(d.heat.events.code) ? 'Order' : 'Lane');
 
 function entryName(e: Entry): string {
   if (e.profiles) return e.profiles.sslc_name;
