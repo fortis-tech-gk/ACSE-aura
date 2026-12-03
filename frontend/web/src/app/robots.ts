@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         // Private portals: college roster, admin, registration desk and server endpoints
-        disallow: ['/squad/', '/admin/', '/registration-desk', '/api/'],
+        disallow: ['/squad/', '/admin/', '/registration-desk', '/result-sheets', '/api/'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
