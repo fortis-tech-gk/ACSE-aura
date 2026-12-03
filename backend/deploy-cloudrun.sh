@@ -5,7 +5,7 @@
 #   ./deploy-cloudrun.sh <gcp-project-id> [--meet]
 #
 #   (none)   normal sizing: CPU always on, production keeps 1 warm instance (staging scales to zero).
-#   --meet   meet sizing (6–10 Dec, ~4000 athletes): 6 warm instances, up to 60, 1 GiB each.
+#   --meet   meet sizing (6–10 Dec, ~4000 athletes): 10 warm instances, up to 60, 2 vCPU / 2 GiB each.
 #
 # Resize the running service without rebuilding (about a minute; use on the morning of 6 Dec
 # and again after the meet):
@@ -62,18 +62,20 @@ fi
 # ped-alerts-tick keeps one instance up anyway (~₹150/day), which is within budget.
 # Meet sizing for ~4000 athletes: the apps poll standings ~30 s / results ~60 s, so ~250 req/s
 # at peak (bursts higher after results). One 1-vCPU Node instance at concurrency 80 serves well
-# over 100 req/s of these mostly-I/O requests; 6 warm instances absorb bursts with no cold start,
-# and up to 60 can start if needed.
+# over 100 req/s of these mostly-I/O requests; 10 warm instances absorb bursts with no cold start,
+# and up to 60 can start if needed. Meet instances get 2 vCPU / 2 GiB for headroom.
 MIN_INSTANCES=0
 [[ "${AURA_ENV:-production}" != "staging" ]] && MIN_INSTANCES=1
 MAX_INSTANCES=20
 MEMORY=512Mi
+CPU=1
 if [[ "$MODE" == "--meet" || "$MODE" == "--resize-meet" ]]; then
-  MIN_INSTANCES=6
+  MIN_INSTANCES=10
   MAX_INSTANCES=60
-  MEMORY=1Gi
+  MEMORY=2Gi
+  CPU=2
 fi
-SIZING=(--cpu 1 --memory "$MEMORY" --concurrency 80 --min-instances "$MIN_INSTANCES" --max-instances "$MAX_INSTANCES" --no-cpu-throttling --cpu-boost --timeout 60s)
+SIZING=(--cpu "$CPU" --memory "$MEMORY" --concurrency 80 --min-instances "$MIN_INSTANCES" --max-instances "$MAX_INSTANCES" --no-cpu-throttling --cpu-boost --timeout 60s)
 
 if [[ "$MODE" == "--resize-meet" || "$MODE" == "--resize-normal" ]]; then
   gcloud run services update "$SERVICE" --region "$REGION" "${SIZING[@]}"

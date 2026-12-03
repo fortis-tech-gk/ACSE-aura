@@ -125,7 +125,7 @@ send-and-forget pushes always finish. Normal: production keeps 1 warm instance (
 staging scales to zero. ~₹150/day for production.
 
 **Meet days — morning of 6 Dec (PED swaps start) through 10 Dec**, sized for ~4000 athletes:
-6 warm instances, up to 60, 1 GiB each. Resize the running service (about a minute, no rebuild):
+10 warm instances, up to 60, 2 vCPU / 2 GiB each. Resize the running service (about a minute, no rebuild):
 
 ```bash
 cd backend && ./deploy-cloudrun.sh aura-2026-514120 --resize-meet
@@ -360,6 +360,7 @@ The App Store listing text and the reviewer notes are in `docs/store-listings/ap
 | 0059 athletes' meal-scan reply exactly as before 0057 | ✅ 2026-11-27 | ✅ 2026-11-27 (+ history row) |
 | 0067 team staff details from the public form `/team-staff` (`team_staff_entries`) | ✅ 2026-12-02 | ✅ 2026-12-02 (+ history row) |
 | 0068 high jump and pole vault always one straight final, no heats (`generate_heat_draw`) | ✅ 2026-12-02 | ✅ 2026-12-02 (+ history row) |
+| 0070 referee decides heats / qualifiers for 1500m and longer | ✅ 2026-12-03 | ✅ 2026-12-03 (+ history row) |
 
 **Never re-run an old migration file.** Re-running 0001–0018 on production on 26 Nov silently put back the
 oldest versions of 10 functions (points, standings, field ranking, call room, check-in, payment trigger);
