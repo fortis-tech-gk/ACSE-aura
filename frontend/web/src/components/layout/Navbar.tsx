@@ -43,6 +43,9 @@ export const Navbar: React.FC = () => {
             <Link href="/results" className={`univ-nav-link ${pathname === '/results' ? 'active' : ''}`}>
               <span>Live Results</span>
             </Link>
+            <Link href="/result-sheets" className={`univ-nav-link ${pathname === '/result-sheets' ? 'active' : ''}`}>
+              <span>Result Sheets</span>
+            </Link>
             <a href="/#venue" className="univ-nav-link">
               <span>Stadium &amp; Transit</span>
             </a>
@@ -81,6 +84,7 @@ export const Navbar: React.FC = () => {
             <a href="/#rules" className="univ-mobile-link" onClick={() => setIsMobileMenuOpen(false)}>Regulations &amp; Quotas</a>
             <a href="/#schedule" className="univ-mobile-link" onClick={() => setIsMobileMenuOpen(false)}>Discipline Schedule</a>
             <Link href="/results" className="univ-mobile-link" onClick={() => setIsMobileMenuOpen(false)}>Live Results</Link>
+            <Link href="/result-sheets" className="univ-mobile-link" onClick={() => setIsMobileMenuOpen(false)}>Result Sheets</Link>
             <a href="/#venue" className="univ-mobile-link" onClick={() => setIsMobileMenuOpen(false)}>Stadium &amp; Transit</a>
             <a href="/#gallery" className="univ-mobile-link" onClick={() => setIsMobileMenuOpen(false)}>Championship Gallery</a>
             <div style={{ borderTop: '1px solid #1e3a8a', margin: '0.5rem 0' }} />

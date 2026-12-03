@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase';
+import { Navbar } from '@/components/layout/Navbar';
 import AutoRefresh from '../results/AutoRefresh';
 import PrintButton from './PrintButton';
 import type { EventRecord } from '@/lib/records';
@@ -86,6 +87,8 @@ async function SheetList() {
   }
 
   return (
+    <>
+    <Navbar />
     <main className="rs-list">
       <AutoRefresh seconds={15} />
       <header className="rs-list-head">
@@ -133,6 +136,7 @@ async function SheetList() {
         </section>
       ))}
     </main>
+    </>
   );
 }
 
