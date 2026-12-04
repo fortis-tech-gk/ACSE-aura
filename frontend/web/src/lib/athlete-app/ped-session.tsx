@@ -78,7 +78,7 @@ export function PedSessionProvider({ children }: { children: React.ReactNode }) 
 
   const login = useCallback(
     async (collegeCode: string, passphrase: string) => {
-      const res = await api<PedInfo & { token: string }>('/auth/ped/login', { method: 'POST', body: { collegeCode, passphrase } });
+      const res = await api<PedInfo & { token: string }>('/auth/ped/login', { method: 'POST', body: { collegeCode, passphrase }, retries: 1, timeoutMs: 25000 });
       const next: PedInfo = { college: res.college, squads: res.squads };
       store.set(TOKEN_KEY, res.token);
       store.set(INFO_KEY, JSON.stringify(next));

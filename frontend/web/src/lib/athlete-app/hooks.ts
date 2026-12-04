@@ -23,6 +23,30 @@ export function useNow(everyMs = 30000): number {
   return now;
 }
 
+/** Cache keys of the read-only screens (also filled in the background, see prefetchScreens) */
+export const CACHE_KEYS = { performance: '@aura/performance', leaderboard: '@aura/leaderboard', certificate: '@aura/certificate' } as const;
+
+/**
+ * Save Results and Standings in the background whenever the pass refreshes (and they are over
+ * 10 minutes old), so those tabs also open with no signal at the venue — even if never opened.
+ */
+export async function prefetchScreens(token: string): Promise<void> {
+  const jobs: [string, string, string | null][] = [
+    [CACHE_KEYS.performance, '/athlete/performance', token],
+    [CACHE_KEYS.leaderboard, '/live/leaderboard', null],
+  ];
+  for (const [key, path, auth] of jobs) {
+    try {
+      const at = JSON.parse(store.get(key) || 'null')?.at || 0;
+      if (Date.now() - at < 10 * 60 * 1000) continue;
+      const data = await api(path, { token: auth, retries: 0 });
+      store.set(key, JSON.stringify({ data, at: Date.now() }));
+    } catch {
+      return; // weak network: the screens load themselves when opened
+    }
+  }
+}
+
 export function useCachedFetch<T>(cacheKey: string, path: string, opts: { token?: string | null; pollMs?: number; enabled?: boolean } = {}) {
   const { token, pollMs, enabled = true } = opts;
   const [data, setData] = useState<T | null>(null);

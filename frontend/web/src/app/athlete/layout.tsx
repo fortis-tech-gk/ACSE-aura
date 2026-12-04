@@ -29,11 +29,6 @@ export const viewport: Viewport = {
 
 export default function AthleteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      {/* Cinzel: the ID card's display face, used for titles (only the athlete app needs it) */}
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" precedence="default" />
-      <Providers>{children}</Providers>
-    </>
+    <Providers>{children}</Providers>
   );
 }

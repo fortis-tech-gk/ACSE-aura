@@ -84,7 +84,8 @@ export async function sendAthleteWebReminders(units: PedUnit[], nowMs = Date.now
           {
             title: `${u.eventName} — call room in ${mins} min`,
             body: `${detail ? `${detail}. ` : ''}Report to the Call Room by ${fmtTimeIst(u.callRoomAt!)}${u.callRoomEstimated ? ' (approx.)' : ''}. Carry your ID card.`,
-            data: { kind: 'call-room-reminder', key: u.key, offset: latest },
+            // eventId + offset = the notification tag; the open web page shows the same reminder as a backup
+            data: { kind: 'call-room-reminder', key: u.key, eventId: u.eventId, offset: latest },
           },
           { webOnly: true }
         );

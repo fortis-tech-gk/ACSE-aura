@@ -31,6 +31,15 @@
       "port": 3002
     },
     {
+      "name": "athlete-web-staging-prod",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd frontend/web && set -a && . ./.env.stag && set +a && export AURA_API_URL=https://aura-api-staging-wgebilkjsa-el.a.run.app && npx next build && exec npx next start -p 3003"
+      ],
+      "port": 3003
+    },
+    {
       "name": "officials-web-staging",
       "runtimeExecutable": "bash",
       "runtimeArgs": [

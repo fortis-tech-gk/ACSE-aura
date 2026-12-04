@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useAthleteSession } from '@/lib/athlete-app/session';
-import { useCachedFetch } from '@/lib/athlete-app/hooks';
+import { CACHE_KEYS, useCachedFetch } from '@/lib/athlete-app/hooks';
 import { notify } from '@/lib/athlete-app/misc';
 import { certificateHtml, type CertificateData } from '@/lib/certificate-template';
 import { AppHeader, Button, Card, Icon, Muted, OfflineBanner, Screen, colors, useRequireAthlete } from '../_components/ui';
@@ -15,7 +15,7 @@ export default function CertificateScreen() {
   const { status, token } = useAthleteSession();
   useRequireAthlete(status);
   // Cached: once the certificate has been fetched it can be created again offline
-  const { data, loading, offline, savedAt, error, reload } = useCachedFetch<CertResponse>('@aura/certificate', '/athlete/certificate', { token, enabled: !!token });
+  const { data, loading, offline, savedAt, error, reload } = useCachedFetch<CertResponse>(CACHE_KEYS.certificate, '/athlete/certificate', { token, enabled: !!token });
 
   /** Opens the certificate as a page and the print dialog, where it can be saved as a PDF (iPhone: Share → Save to Files) */
   function download() {

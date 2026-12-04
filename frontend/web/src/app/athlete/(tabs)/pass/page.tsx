@@ -6,12 +6,15 @@ import QRCode from 'react-qr-code';
 import { useAthleteSession } from '@/lib/athlete-app/session';
 import { fmtDay, fmtTime, minutesUntil, stageLabel } from '@/lib/athlete-app/format';
 import { isRemindable } from '@/lib/athlete-app/misc';
+import { usePhotoSrc } from '@/lib/athlete-app/offline';
 import { AppHeader, Card, Icon, Muted, OfflineBanner, Pill, Screen, SectionLabel, colors, useNow } from '../../_components/ui';
 import { NotifyCard } from '../../_components/NotifyCard';
 
 export default function PassScreen() {
   const { me, refreshing, refresh, offline, lastSyncedAt, loginExpired, token } = useAthleteSession();
   const now = useNow();
+  // Saved copy on the device when there is one, so the photo shows with no network
+  const photo = usePhotoSrc(me?.athlete.photoUrl);
   if (!me) {
     return (
       <Screen header={<AppHeader eyebrow="AURA Athletes" title="My Pass" />}>
@@ -60,8 +63,8 @@ export default function PassScreen() {
             </div>
 
             <div className="aa-identity">
-              {a.photoUrl ? (
-                <img src={a.photoUrl} className="aa-photo" alt={`Photo of ${a.name}`} />
+              {photo ? (
+                <img src={photo} className="aa-photo" alt={`Photo of ${a.name}`} />
               ) : (
                 <div className="aa-photo">
                   <Icon name="person" size={44} color={colors.muted} />

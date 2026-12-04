@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useAthleteSession } from '@/lib/athlete-app/session';
-import { useCachedFetch } from '@/lib/athlete-app/hooks';
+import { CACHE_KEYS, useCachedFetch } from '@/lib/athlete-app/hooks';
 import { fmtDay, fmtMark, medal, ordinal, stageLabel } from '@/lib/athlete-app/format';
 import type { AthletePerformance, PerformanceResult } from '@/lib/athlete-app/types';
 import { AppHeader, Card, Muted, OfflineBanner, Pill, Screen, SectionLabel, Stat, colors } from '../../_components/ui';
@@ -87,7 +87,7 @@ function MedalCount({ label, color, n }: { label: string; color: string; n: numb
 
 export default function PerformanceScreen() {
   const { token } = useAthleteSession();
-  const { data, loading, offline, savedAt, error, reload } = useCachedFetch<AthletePerformance>('@aura/performance', '/athlete/performance', {
+  const { data, loading, offline, savedAt, error, reload } = useCachedFetch<AthletePerformance>(CACHE_KEYS.performance, '/athlete/performance', {
     token,
     enabled: !!token,
     pollMs: 60_000,

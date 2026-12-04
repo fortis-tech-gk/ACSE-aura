@@ -7,7 +7,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from './api';
 import { clearRulesAccepted } from './misc';
-import { onPush, registerPushToken, unregisterPushToken } from './push';
+import { CACHE_KEYS, prefetchScreens } from './hooks';
+import { clearSavedPhoto, useLocalReminders } from './offline';
+import { onPush, pushRegisteredHere, registerPushToken, unregisterPushToken } from './push';
 import { store } from './storage';
 import type { AthleteMe } from './types';
 
@@ -61,6 +63,8 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
     setLoginExpired(false);
     store.remove(TOKEN_KEY);
     store.remove(CACHE_KEY);
+    clearSavedPhoto();
+    Object.values(CACHE_KEYS).forEach((k) => store.remove(k));
     // The next athlete to log in on this device reads and accepts the rules too
     clearRulesAccepted();
     setStatus('signedOut');
@@ -93,6 +97,7 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
     try {
       await fetchProfile(t);
       registerPushToken(t);
+      prefetchScreens(t);
     } catch (e) {
       if (e instanceof ApiError && e.offline) setOffline(true);
       // Expired or rejected login: keep the saved pass on screen (the venue may have no network
@@ -141,7 +146,10 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
       if (!at || Date.now() - at >= FOREGROUND_REFRESH_AFTER_MS) refresh();
     };
     document.addEventListener('visibilitychange', onVisible);
+    // Signal back: refresh at once. Signal lost: say so at once (the saved pass stays on screen)
     window.addEventListener('online', refresh);
+    const onOffline = () => setOffline(true);
+    window.addEventListener('offline', onOffline);
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') refresh();
     }, REFRESH_EVERY_MS);
@@ -152,6 +160,7 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', refresh);
+      window.removeEventListener('offline', onOffline);
       clearInterval(timer);
       off();
     };
@@ -159,7 +168,7 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
 
   const login = useCallback(
     async (input: LoginInput) => {
-      const res = await api<{ token: string }>('/athlete/login', { method: 'POST', body: input });
+      const res = await api<{ token: string }>('/athlete/login', { method: 'POST', body: input, retries: 1, timeoutMs: 25000 });
       store.set(TOKEN_KEY, res.token);
       tokenRef.current = res.token;
       setToken(res.token);
@@ -175,6 +184,9 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
     if (t) await unregisterPushToken(t);
     clearLocal();
   }, [clearLocal]);
+
+  // Backup to the server's reminder push: the open page shows reminders itself too (same tag, so never twice)
+  useLocalReminders(me?.schedule, status === 'signedIn' && typeof window !== 'undefined' && pushRegisteredHere());
 
   const value = useMemo(
     () => ({ status, me, lastSyncedAt, refreshing, offline, loginExpired, token, login, refresh, logout }),

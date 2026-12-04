@@ -388,7 +388,9 @@ export function OfflineBanner({ offline, lastSyncedAt, note = '' }: { offline: b
     <div className="aa-banner" role="alert">
       <Icon name="offline" size={18} color={colors.amber} />
       <span style={{ flex: 1 }}>
-        Offline — showing saved info{mins !== null ? ` from ${mins < 1 ? 'just now' : `${mins} min ago`}` : ''}.{note ? ` ${note}` : ''}
+        {mins === null
+          ? 'Offline — nothing saved here yet. It loads as soon as you are back online.'
+          : `Offline — showing saved info from ${mins < 1 ? 'just now' : `${mins} min ago`}.${note ? ` ${note}` : ''}`}
       </span>
     </div>
   );

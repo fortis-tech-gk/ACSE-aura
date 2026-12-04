@@ -1,7 +1,7 @@
 'use client';
 import React, { useMemo, useState } from 'react';
 import { useAthleteSession } from '@/lib/athlete-app/session';
-import { useCachedFetch } from '@/lib/athlete-app/hooks';
+import { CACHE_KEYS, useCachedFetch } from '@/lib/athlete-app/hooks';
 import type { BestAthleteRow, LiveLeaderboard, StandingRow } from '@/lib/athlete-app/types';
 import { fmtMark } from '@/lib/athlete-app/format';
 import { AppHeader, Card, Muted, OfflineBanner, Screen, Segmented, colors } from '../../_components/ui';
@@ -22,7 +22,7 @@ const pts = (v: number | string) => {
 export default function LeaderboardScreen() {
   const { me } = useAthleteSession();
   const [view, setView] = useState<View_>('overall');
-  const { data, loading, offline, savedAt, error, reload } = useCachedFetch<LiveLeaderboard>('@aura/leaderboard', '/live/leaderboard', { pollMs: 30_000 });
+  const { data, loading, offline, savedAt, error, reload } = useCachedFetch<LiveLeaderboard>(CACHE_KEYS.leaderboard, '/live/leaderboard', { pollMs: 30_000 });
   const myCollegeId = me?.athlete.college?.id;
   const st = useMemo(() => data?.standings || {}, [data]);
 

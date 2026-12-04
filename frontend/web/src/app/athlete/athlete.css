@@ -4,6 +4,21 @@
  * highlights; Cinzel for titles, the system font for everything else.
  * Everything is scoped under .aa so it never touches the rest of the website.
  */
+/* Cinzel (SIL Open Font License), served from this site so titles never wait on an outside font server */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/aura-athletes/fonts/Cinzel_700Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/aura-athletes/fonts/Cinzel_900Black.ttf') format('truetype');
+}
 .aa {
   --navy: #0f1e3d;
   --navy2: #1b2f5c;

@@ -49,6 +49,24 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   }
 }
 
+/**
+ * Ask the service worker to save every screen for offline use (once per deploy), a few seconds
+ * after the app has loaded so it never competes with what the athlete is opening. Skipped when the
+ * phone asks to save data.
+ */
+export function warmOfflineCopy(): void {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  if ((navigator as any).connection?.saveData) return;
+  setTimeout(async () => {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration(SW_SCOPE);
+      (reg?.active || reg?.waiting || reg?.installing)?.postMessage({ type: 'warm', build: process.env.NEXT_PUBLIC_BUILD_ID || '' });
+    } catch {
+      // next app start
+    }
+  }, 6000);
+}
+
 async function registration(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) return null;
   return (await navigator.serviceWorker.getRegistration(SW_SCOPE)) || (await registerServiceWorker());
@@ -98,7 +116,7 @@ export async function enablePush(authToken: string, path = '/athlete/push-token'
   if (perm !== 'granted') return perm === 'denied' ? 'denied' : 'undetermined';
   const sub = await currentSubscription(true);
   if (!sub) throw new Error('This browser could not turn on notifications.');
-  await api(path, { method: 'POST', token: authToken, body: { token: sub.toJSON(), platform: 'web' } });
+  await api(path, { method: 'POST', token: authToken, body: { token: sub.toJSON(), platform: 'web' }, retries: 1 });
   store.set(SUB_KEY(path), JSON.stringify(sub.toJSON()));
   return 'granted';
 }
@@ -109,13 +127,18 @@ export async function registerPushToken(authToken: string, path = '/athlete/push
     if (pushSupport() !== 'supported' || getNotificationPermission() !== 'granted') return false;
     const sub = await currentSubscription(true);
     if (!sub) return false;
-    await api(path, { method: 'POST', token: authToken, body: { token: sub.toJSON(), platform: 'web' } });
+    await api(path, { method: 'POST', token: authToken, body: { token: sub.toJSON(), platform: 'web' }, retries: 1 });
     store.set(SUB_KEY(path), JSON.stringify(sub.toJSON()));
     return true;
   } catch {
     // Offline or not configured: retried on next refresh
     return false;
   }
+}
+
+/** This browser was registered for this login's notifications (no network needed to tell) */
+export function pushRegisteredHere(path = '/athlete/push-token'): boolean {
+  return !!store.get(SUB_KEY(path)) && getNotificationPermission() === 'granted';
 }
 
 /** Is this browser registered for this login's notifications? */
