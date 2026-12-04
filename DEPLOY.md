@@ -361,6 +361,7 @@ The App Store listing text and the reviewer notes are in `docs/store-listings/ap
 | 0067 team staff details from the public form `/team-staff` (`team_staff_entries`) | ✅ 2026-12-02 | ✅ 2026-12-02 (+ history row) |
 | 0068 high jump and pole vault always one straight final, no heats (`generate_heat_draw`) | ✅ 2026-12-02 | ✅ 2026-12-02 (+ history row) |
 | 0070 referee decides heats / qualifiers for 1500m and longer | ✅ 2026-12-03 | ✅ 2026-12-03 (+ history row) |
+| 0071 800m to 10000m: max 25 per heat, set in call room; 20km walk and half marathon one race | ✅ 2026-12-04 | ✅ 2026-12-04 (+ history row) |
 | 0060–0066, 0069 (eight divisions, fee snapshots, event records, best athlete sum, field heats then final, staff division / hostel lock, records seed, athlete disqualified) | ✅ | ✅ (+ history rows; not logged here at the time, confirmed 2026-12-04 by schema comparison: 0 differences) |
 | 0071 800m–10000m mass races, at most 25 per heat; 20km walk / half marathon one race | ✅ 2026-12-04 | ✅ 2026-12-04 (+ history row; schema comparison 0 differences) |
 
@@ -400,3 +401,6 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-11-27 | API | production | request logs | revision `aura-api-00030-kxn`, normal sizing; lines reach BigQuery in ~10 s |
 | 2026-11-27 | Logging | project | sink + alert | sink `aura-api-logs` → BigQuery `aura_logs`; alert "AURA API (production): server errors" (>10 5xx / 5 min) |
 | 2026-12-02 | Database | staging + production | 0067 | `team_staff_entries` for the public team-staff form; new table only, nothing existing changed |
+| 2026-12-04 | API | staging | 0071 | revision `aura-api-staging-00035-24m` |
+| 2026-12-04 | API | production | 04eb569 + 0071 only | revision `aura-api-00038-5xh`; the athletes web app API changes (658fcbf..61e3a2e) are NOT in it |
+| 2026-12-04 | Officials app | staging + production | OTA | max 25 per heat |
