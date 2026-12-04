@@ -404,3 +404,5 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-12-04 | API | production | 04eb569 + 0071 only | revision `aura-api-00038-5xh`; replaced 2 min later by `aura-api-00039-vs2` |
 | 2026-12-04 | API | production | `50eb05c` backend (0071 + athletes web app API) | revision `aura-api-00039-vs2`, live; VAPID secrets mounted; source checked against the repo |
 | 2026-12-04 | Officials app | staging + production | OTA | max 25 per heat |
+| 2026-12-04 | Athletes app | staging + production | OTA (`50eb05c`) | rules / technical help / injury & Call 108 screens; update groups `8c072aa4` (staging), `814b4b47` (production) |
+| 2026-12-04 | Website | staging + production | `bb760d4` | AURA Athletes web app at `/athlete` (iPhones without the app), web push; staging site uses the staging API |
