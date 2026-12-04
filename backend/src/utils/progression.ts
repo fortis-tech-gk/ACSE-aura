@@ -277,8 +277,11 @@ async function buildFieldFinal(heat: HeatRow, roundHeats: HeatRow[]) {
   return { nextStage: 'FINAL', heats: [{ heatId: h.id, heatNumber: 1, entries: rows.length }], qualified: rows.length };
 }
 
-/** 1500m and longer: the referee decides the heats and the qualifiers (same rule as is_referee_split_event, 0070) */
-export const isRefereeSplitEvent = (code: string | null | undefined) => /^(1500M|3000|5000M|10000M|20KM|HM)/i.test(String(code || ''));
+/** 800m to 10000m: the referee decides the heats and the qualifiers (same rule as is_referee_split_event, 0071) */
+export const isRefereeSplitEvent = (code: string | null | undefined) => /^(800M|1500M|3000|5000M|10000M)/i.test(String(code || ''));
+
+/** Most athletes released together in one heat of those races. The 20km walk and half marathon have no limit. */
+export const MAX_PER_MASS_HEAT = 25;
 
 /** The referee's qualification rule entered at the roll call, when the first round was split into heats */
 async function refereeRule(eventId: string, code: string) {

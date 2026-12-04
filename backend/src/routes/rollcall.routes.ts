@@ -3,7 +3,7 @@ import { supabase } from '../config/supabase';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { invalidateCache } from '../middleware/cache';
 import { resolveAthlete } from '../utils/athlete-resolve';
-import { assertEventScope, isRefereeSplitEvent, ProgressionError } from '../utils/progression';
+import { assertEventScope, isRefereeSplitEvent, MAX_PER_MASS_HEAT, ProgressionError } from '../utils/progression';
 import { signPhotoFieldsDeep, signPhotoUrl } from '../utils/photo-links';
 import { sendPushToProfiles } from '../utils/push';
 import { fetchAll } from '../utils/fetch-all';
@@ -282,7 +282,7 @@ const intIn = (v: unknown, min: number, max: number) => {
 
 /**
  * POST /api/callroom/rollcalls/prepare  { eventId, stage, referee?: { heats, perHeat, fastest } }
- * referee (1500m and longer only): the referee's number of heats and who goes to the final.
+ * referee (800m to 10000m only): the referee's number of heats and who goes to the final.
  * Draws the heats from the athletes who reported and sends them to the referee. Each athlete gets
  * a push with their heat and lane.
  */
@@ -298,7 +298,7 @@ rollCallRouter.post('/prepare', async (req: AuthenticatedRequest, res: Response)
     const split = isRefereeSplitEvent(event.code);
     let plan: { referee_heats: number | null; q_per_heat: number | null; q_fastest: number | null } = { referee_heats: null, q_per_heat: null, q_fastest: null };
     if (req.body?.referee) {
-      if (!split) return res.status(400).json({ error: 'The referee split applies to 1500m and longer races only.' });
+      if (!split) return res.status(400).json({ error: 'The referee split applies to 800m to 10000m races only.' });
       const heats = intIn(req.body.referee.heats, 1, 20);
       const perHeat = intIn(req.body.referee.perHeat ?? 0, 0, 100);
       const fastest = intIn(req.body.referee.fastest ?? 0, 0, 100);
@@ -307,9 +307,20 @@ rollCallRouter.post('/prepare', async (req: AuthenticatedRequest, res: Response)
       plan = { referee_heats: heats, q_per_heat: heats > 1 ? perHeat : null, q_fastest: heats > 1 ? fastest : null };
     }
     if (split) {
+      const { data: rc, error: rcErr } = await supabase.from('roll_calls').select('roll_call_entries(status)').eq('event_id', eventId).eq('stage', stage).maybeSingle();
+      if (rcErr) return sendDbError(res, rcErr);
+      const present = ((rc as any)?.roll_call_entries || []).filter((e: any) => e.status === 'REPORTED').length;
+      const needed = Math.max(1, Math.ceil(present / MAX_PER_MASS_HEAT));
+      if (plan.referee_heats != null && plan.referee_heats < needed) {
+        return res.status(400).json({ error: `${present} are present: at least ${needed} heats are needed (at most ${MAX_PER_MASS_HEAT} in a heat).` });
+      }
+      // No split sent (an older app) but too many for one race: fill a final of 25, first 2 of each heat + fastest
+      if (plan.referee_heats == null && needed > 1) {
+        plan = { referee_heats: needed, q_per_heat: 2, q_fastest: Math.max(0, MAX_PER_MASS_HEAT - needed * 2) };
+      }
       // Saved (or cleared) before the draw, which reads it from the roll call
       const { error: planErr } = await supabase.from('roll_calls').update(plan).eq('event_id', eventId).eq('stage', stage).eq('status', 'OPEN');
-      if (planErr && req.body?.referee) return sendDbError(res, planErr);
+      if (planErr && plan.referee_heats != null) return sendDbError(res, planErr);
     }
 
     const { data, error } = await supabase.rpc('prepare_heats_from_roll_call', {

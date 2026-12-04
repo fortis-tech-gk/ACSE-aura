@@ -81,8 +81,11 @@ export function parseWind(input: string): number | null | undefined {
 /** Same rule as is_heat_event() in the database (0058): only these events are split into heats */
 export const isHeatEvent = (code: string | null | undefined) => /^(100M|200M|400M|800M|1500M|110H|100H|400H|4X)/i.test(String(code || ''));
 
-/** 1500m and longer: mass start; the referee decides the heats and qualifiers (is_referee_split_event, 0070) */
-export const isRefereeSplitEvent = (code: string | null | undefined) => /^(1500M|3000|5000M|10000M|20KM|HM)/i.test(String(code || ''));
+/** 800m to 10000m: mass start; the referee decides the heats and qualifiers (is_referee_split_event, 0071) */
+export const isRefereeSplitEvent = (code: string | null | undefined) => /^(800M|1500M|3000|5000M|10000M)/i.test(String(code || ''));
+
+/** Most athletes released together in one heat of those races. The 20km walk and half marathon have no limit. */
+export const MAX_PER_MASS_HEAT = 25;
 
 /** Long jump and triple jump: the wind of every trial is recorded (wind-legal marks, records) */
 export const needsWind = (code: string | null | undefined) => /^(LJ|TJ)-/i.test(String(code || ''));

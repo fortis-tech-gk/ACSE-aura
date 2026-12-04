@@ -6,7 +6,7 @@ import { useHeat } from '@/lib/officials/useHeat';
 import { useOfficialsLayout } from '@/lib/officials/layout';
 import { athleteIdFromQr } from '@/lib/officials/scan-logic';
 import { confirm, notify } from '@/lib/officials/confirm';
-import { isHeatEvent, isRefereeSplitEvent } from '@/lib/officials/heats';
+import { MAX_PER_MASS_HEAT, isHeatEvent, isRefereeSplitEvent } from '@/lib/officials/heats';
 import type { AthleteRef, OpPayload } from '@/lib/officials/types';
 import { ScanPanel } from './ScanPanel';
 import { Button, Card, Muted, OfflineBanner, Pill, colors, shadow } from '@/components/ui';
@@ -51,8 +51,8 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
   const { data, offline, savedAt, error, reload, pending } = useHeat<Data>(tag, path, 10000);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // 1500m and longer: what the referee decided. Empty = the suggested number
-  const [ref, setRef] = useState({ heats: '', perHeat: '', fastest: '' });
+  // 800m to 10000m: what the referee decided. Empty = the suggested number
+  const [ref, setRef] = useState({ size: '', heats: '', perHeat: '', fastest: '' });
 
   const entries = useMemo(() => data?.entries || [], [data]);
   const rc = data?.rollCall || null;
@@ -88,13 +88,15 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
   }, [entries, statusOf]);
 
   const referee = useMemo(() => {
-    const size = data?.event.max_lanes || 15;
     const num = (v: string, d: number) => (v === '' ? d : Number(v));
-    const heats = num(ref.heats, isHeatEvent(data?.event.code) ? Math.max(1, Math.ceil(counts.present / size)) : 1);
+    const size = Math.min(MAX_PER_MASS_HEAT, Math.max(1, num(ref.size, MAX_PER_MASS_HEAT)));
+    const suggestedHeats = Math.max(1, Math.ceil(counts.present / size));
+    const heats = num(ref.heats, suggestedHeats);
     const perHeat = num(ref.perHeat, 2);
-    const fastest = num(ref.fastest, Math.max(0, size - heats * perHeat));
-    return { heats, perHeat, fastest };
-  }, [ref, data, counts.present]);
+    // The final is one race too, so it is filled up to the same limit
+    const fastest = num(ref.fastest, Math.max(0, MAX_PER_MASS_HEAT - heats * perHeat));
+    return { size, suggestedHeats, heats, perHeat, fastest };
+  }, [ref, counts.present]);
 
   const run = useCallback(
     // Call room needs the network at all times: nothing is saved on the tablet to send later
@@ -141,6 +143,8 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
     const heats = field || oneRace ? 1 : Math.max(1, Math.ceil(counts.present / lanes));
     if (split) {
       if (referee.heats < 1 || referee.heats > 20 || referee.heats > counts.present) return notify('Check the heats', 'Enter 1 to 20 heats, not more than the athletes present.');
+      const largest = Math.ceil(counts.present / referee.heats);
+      if (largest > MAX_PER_MASS_HEAT) return notify('Too many in a heat', `${counts.present} present need at least ${Math.ceil(counts.present / MAX_PER_MASS_HEAT)} heats (at most ${MAX_PER_MASS_HEAT} in a heat).`);
       if (referee.heats > 1 && referee.perHeat + referee.fastest === 0) return notify('Check the qualifiers', 'Say how many qualify for the final.');
     }
     const how = split
@@ -260,7 +264,8 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
         <Card style={{ gap: 10 }}>
           <Text style={s.name}>Referee&rsquo;s decision</Text>
           <View style={s.counts}>
-            <NumberBox label="Heats" value={ref.heats} suggested={referee.heats} onChange={(v) => setRef((r) => ({ ...r, heats: v }))} />
+            <NumberBox label={`Per heat (max ${MAX_PER_MASS_HEAT})`} value={ref.size} suggested={MAX_PER_MASS_HEAT} onChange={(v) => setRef((r) => ({ ...r, size: v && String(Math.min(MAX_PER_MASS_HEAT, Number(v))), heats: '' }))} />
+            <NumberBox label="Heats" value={ref.heats} suggested={referee.suggestedHeats} onChange={(v) => setRef((r) => ({ ...r, heats: v }))} />
             {referee.heats > 1 && (
               <>
                 <NumberBox label="First of each heat" value={ref.perHeat} suggested={referee.perHeat} onChange={(v) => setRef((r) => ({ ...r, perHeat: v }))} />

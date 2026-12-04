@@ -361,6 +361,8 @@ The App Store listing text and the reviewer notes are in `docs/store-listings/ap
 | 0067 team staff details from the public form `/team-staff` (`team_staff_entries`) | ✅ 2026-12-02 | ✅ 2026-12-02 (+ history row) |
 | 0068 high jump and pole vault always one straight final, no heats (`generate_heat_draw`) | ✅ 2026-12-02 | ✅ 2026-12-02 (+ history row) |
 | 0070 referee decides heats / qualifiers for 1500m and longer | ✅ 2026-12-03 | ✅ 2026-12-03 (+ history row) |
+| 0060–0066, 0069 (eight divisions, fee snapshots, event records, best athlete sum, field heats then final, staff division / hostel lock, records seed, athlete disqualified) | ✅ | ✅ (+ history rows; not logged here at the time, confirmed 2026-12-04 by schema comparison: 0 differences) |
+| 0071 800m–10000m mass races, at most 25 per heat; 20km walk / half marathon one race | ✅ 2026-12-04 | ✅ 2026-12-04 (+ history row; schema comparison 0 differences) |
 
 **Never re-run an old migration file.** Re-running 0001–0018 on production on 26 Nov silently put back the
 oldest versions of 10 functions (points, standings, field ranking, call room, check-in, payment trigger);
