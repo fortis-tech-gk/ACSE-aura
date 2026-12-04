@@ -13,6 +13,9 @@
  *   CLOSED           — call room closed / heats prepared from the roll call: athletes marked DNS
  *   RESULT           — a heat is finalized: the college's marks and places
  *
+ * The same tick also sends the call room reminders of athletes who use the website (/athlete):
+ * see athlete-web-reminders.ts.
+ *
  * Every alert is sent at most once per unit and college: it is "claimed" by inserting a row in
  * ped_alerts_sent first, so two API instances (or a cron call + the in-process timer) never
  * send the same alert twice. Sending is best-effort and never fails the request that caused it.
@@ -21,6 +24,7 @@ import { supabase } from '../config/supabase';
 import { fetchAll } from './fetch-all';
 import { sendPushToColleges } from './push';
 import { bestOf } from './result-marks';
+import { sendAthleteWebReminders } from './athlete-web-reminders';
 
 const IST_OFFSET = '+05:30';
 const DEFAULT_CALL_ROOM_LEAD_MIN = 30;
@@ -347,7 +351,7 @@ export function unitIsOpen(u: PedUnit): boolean {
 // Sending
 // --------------------------------------------------------------------------------------------
 
-const ALERT_STATES = new Set(['NOT_REPORTED', 'NOT_ACCREDITED', 'PAYMENT_PENDING', 'NOT_ON_ROLL_CALL']);
+export const ALERT_STATES = new Set(['NOT_REPORTED', 'NOT_ACCREDITED', 'PAYMENT_PENDING', 'NOT_ON_ROLL_CALL']);
 const STATE_NOTE: Record<string, string> = {
   NOT_ACCREDITED: 'not accredited',
   PAYMENT_PENDING: 'payment not verified',
@@ -371,7 +375,7 @@ function unitLabel(u: { eventName: string; stage: string; heatNumber: number | n
 }
 
 /** Take the alert for (key, college, kind). false when it was already sent. */
-async function claim(alertKey: string, collegeId: string, kind: string): Promise<boolean> {
+export async function claimAlert(alertKey: string, collegeId: string, kind: string): Promise<boolean> {
   const { error } = await supabase.from('ped_alerts_sent').insert({ alert_key: alertKey, college_id: collegeId, kind });
   if (!error) return true;
   if ((error as any).code !== '23505') console.warn('ped_alerts_sent claim failed:', error.message);
@@ -418,7 +422,7 @@ export async function runPedReminderTick(nowMs = Date.now()): Promise<{ units: n
       // Claim every alert already due; send only if the latest one was not sent before
       let sendNow = false;
       for (const o of crossed) {
-        const ok = await claim(u.key, collegeId, `T${o}`);
+        const ok = await claimAlert(u.key, collegeId, `T${o}`);
         if (o === latest) sendNow = ok;
       }
       if (!sendNow) continue;
@@ -430,12 +434,18 @@ export async function runPedReminderTick(nowMs = Date.now()): Promise<{ units: n
       });
     }
   }
+  // Athletes on the website get their call room reminders from here (the apps schedule their own)
+  try {
+    sent += await sendAthleteWebReminders(units, nowMs);
+  } catch (err: any) {
+    console.warn('Athlete web reminders failed:', err?.message);
+  }
   return { units: checked, sent };
 }
 
 async function sendClosed(alertKey: string, label: string, dns: PedEntry[]) {
   for (const [collegeId, list] of byCollege(dns)) {
-    if (!(await claim(alertKey, collegeId, 'CLOSED'))) continue;
+    if (!(await claimAlert(alertKey, collegeId, 'CLOSED'))) continue;
     await sendPushToColleges([collegeId], {
       title: `🚨 Not reported — ${label}`,
       body: `Call room closed. Marked DNS: ${listNames(list)}.`,
@@ -532,7 +542,7 @@ export function notifyPedsResults(heatId: string): void {
     const marks = placeEntries(results || [], category);
     const label = unitLabel({ eventName: ev?.name || 'Event', stage: loaded.heat.stage, heatNumber: loaded.heat.heat_number });
     for (const [collegeId, list] of byCollege(loaded.entries)) {
-      if (!(await claim(`heat:${heatId}`, collegeId, 'RESULT'))) continue;
+      if (!(await claimAlert(`heat:${heatId}`, collegeId, 'RESULT'))) continue;
       const lines = list.map((e) => {
         const r = marks.get(e.heatAthleteId);
         if (e.state !== 'REPORTED' && e.state !== 'NOT_REPORTED') return `${e.name}: ${e.state}`;

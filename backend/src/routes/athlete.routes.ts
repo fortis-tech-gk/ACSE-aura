@@ -8,6 +8,7 @@ import { authenticate, requireRole, generateToken, AuthenticatedRequest } from '
 import { makeAthleteQrToken, verifyAthleteQrToken } from '../utils/athlete-qr';
 import { isLoginThrottled, recordLoginFailure, clearLoginFailures, THROTTLE_MESSAGE } from '../utils/login-throttle';
 import { bestOf, type Attempt } from '../utils/result-marks';
+import { normalizeWebSubscription, webPushPublicKey } from '../utils/push';
 
 /**
  * AURA Athletes app API.
@@ -17,6 +18,7 @@ import { bestOf, type Attempt } from '../utils/result-marks';
  *   GET    /api/athlete/me           profile, photo, events, schedule (heat/lane/call room), hostel, meals
  *   POST   /api/athlete/push-token   { token, platform }  register this device for push notifications
  *   DELETE /api/athlete/push-token   { token }            unregister on logout
+ *   GET    /api/athlete/web-push-key                      VAPID public key for the website (/athlete)
  *
  * All meet times are India Standard Time; the API returns absolute ISO timestamps
  * (with +05:30) so phones in any timezone schedule reminders correctly.
@@ -354,12 +356,24 @@ athleteRouter.get('/me', authenticate, requireRole(['athlete']), async (req: Aut
 });
 
 /**
+ * GET /api/athlete/web-push-key — the public VAPID key the website (/athlete) subscribes with.
+ * { publicKey: null } when web push is not configured on this server.
+ */
+athleteRouter.get('/web-push-key', (_req: Request, res: Response) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  return res.json({ publicKey: webPushPublicKey() });
+});
+
+/**
  * POST /api/athlete/push-token  { token: "ExponentPushToken[...]", platform: "android"|"ios" }
+ *                               { token: <browser PushSubscription>, platform: "web" }  (website)
  */
 athleteRouter.post('/push-token', authenticate, requireRole(['athlete']), async (req: AuthenticatedRequest, res: Response) => {
-  const token = String(req.body?.token || '').trim();
-  const platform = req.body?.platform === 'ios' ? 'ios' : 'android';
-  if (!/^Expo(nent)?PushToken\[[^\]]{10,}\]$/.test(token)) {
+  // Website (/athlete): a browser PushSubscription, stored as JSON with platform NULL
+  const web = req.body?.platform === 'web';
+  const token = web ? normalizeWebSubscription(req.body?.token) || '' : String(req.body?.token || '').trim();
+  const platform = web ? null : req.body?.platform === 'ios' ? 'ios' : 'android';
+  if (web ? !token : !/^Expo(nent)?PushToken\[[^\]]{10,}\]$/.test(token)) {
     return res.status(400).json({ error: 'Invalid push token.' });
   }
   const { error } = await supabase.from('device_push_tokens').upsert(
@@ -382,7 +396,9 @@ athleteRouter.post('/push-token', authenticate, requireRole(['athlete']), async 
  * DELETE /api/athlete/push-token  { token }
  */
 athleteRouter.delete('/push-token', authenticate, requireRole(['athlete']), async (req: AuthenticatedRequest, res: Response) => {
-  const token = String(req.body?.token || '').trim();
+  const raw = req.body?.token;
+  const isWeb = (!!raw && typeof raw === 'object') || String(raw || '').trim().startsWith('{');
+  const token = isWeb ? normalizeWebSubscription(raw) || '' : String(raw || '').trim();
   if (token) {
     await supabase.from('device_push_tokens').delete().eq('expo_push_token', token).eq('profile_id', req.user!.entityId);
   }

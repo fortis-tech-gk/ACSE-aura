@@ -139,3 +139,11 @@ npm --prefix frontend/web run build
 # Linting
 npm --prefix frontend/web run lint
 ```
+
+---
+
+## AURA Athletes on the website (`/athlete`, added 4-12-2026)
+A web copy of the AURA Athletes app (frontend/mobile) for iPhones without the app: same screens and logic (pass + QR, events, results, standings, stay & meals, certificate, rules, help, emergency, PED login with call room / reserves / relays / results).
+- Pages: `src/app/athlete/` (`(tabs)/` = bottom-tab screens, `_components/` = ported UI kit, `athlete.css` scoped under `.aa`); libs: `src/lib/athlete-app/` (`format.ts`, `types.ts`, `meet-info.ts` are copies of the app's files — keep in sync).
+- API: the browser calls `/aura-api/*`, rewritten in `next.config.ts` to `AURA_API_URL` (default: prod Cloud Run). Staging dev server: `athlete-web-staging` in `.claude/launch.json`.
+- Notifications: Web Push (VAPID) via `public/athlete-sw.js`. Subscriptions are stored in `device_push_tokens.expo_push_token` as JSON (starts with `{`, platform NULL). Call room reminders (30/10/5 min) for web users are sent by the server in the PED alert tick (`backend/src/utils/athlete-web-reminders.ts`). iPhone needs Add to Home Screen (iOS 16.4+). Backend needs `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT`.

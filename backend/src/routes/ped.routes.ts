@@ -4,7 +4,7 @@ import { sendDbError, isTransientDbError } from '../utils/db-error';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { invalidateCache } from '../middleware/cache';
 import { fetchAll } from '../utils/fetch-all';
-import { sendPushToProfiles } from '../utils/push';
+import { normalizeWebSubscription, sendPushToProfiles } from '../utils/push';
 import { passwordFingerprint } from '../utils/passphrase';
 import {
   buildUnits,
@@ -436,9 +436,11 @@ pedRouter.get('/results', async (req: AuthenticatedRequest, res: Response) => {
  * POST /api/ped/push-token  { token, platform }
  */
 pedRouter.post('/push-token', async (req: AuthenticatedRequest, res: Response) => {
-  const token = String(req.body?.token || '').trim();
-  const platform = req.body?.platform === 'ios' ? 'ios' : 'android';
-  if (!/^Expo(nent)?PushToken\[[^\]]{10,}\]$/.test(token)) {
+  // Website (/athlete): a browser PushSubscription, stored as JSON with platform NULL
+  const web = req.body?.platform === 'web';
+  const token = web ? normalizeWebSubscription(req.body?.token) || '' : String(req.body?.token || '').trim();
+  const platform = web ? null : req.body?.platform === 'ios' ? 'ios' : 'android';
+  if (web ? !token : !/^Expo(nent)?PushToken\[[^\]]{10,}\]$/.test(token)) {
     return res.status(400).json({ error: 'Invalid push token.' });
   }
   const { error } = await supabase.from('device_push_tokens').upsert(
@@ -461,7 +463,9 @@ pedRouter.post('/push-token', async (req: AuthenticatedRequest, res: Response) =
  * DELETE /api/ped/push-token  { token }
  */
 pedRouter.delete('/push-token', async (req: AuthenticatedRequest, res: Response) => {
-  const token = String(req.body?.token || '').trim();
+  const raw = req.body?.token;
+  const isWeb = (!!raw && typeof raw === 'object') || String(raw || '').trim().startsWith('{');
+  const token = isWeb ? normalizeWebSubscription(raw) || '' : String(raw || '').trim();
   if (token) {
     await supabase.from('device_push_tokens').delete().eq('expo_push_token', token).eq('college_id', req.user!.collegeId!);
   }
