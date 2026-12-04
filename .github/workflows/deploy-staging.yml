@@ -61,6 +61,9 @@ jobs:
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Build
+        # /athlete calls the API through the /aura-api rewrite (next.config.ts): staging API here
+        env:
+          AURA_API_URL: https://aura-api-staging-wgebilkjsa-el.a.run.app
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy
