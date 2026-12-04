@@ -186,7 +186,7 @@ export default function DelegationsClient({ squads }: Props) {
                     <th style={{ width: '112px' }}>University Seat No.</th>
                     <th style={{ width: '44px' }}>Sem</th>
                     <th>Events (code)</th>
-                    <th style={{ width: '70px' }}>Present</th>
+                    <th style={{ width: '160px' }}>Signature of Athlete</th>
                   </tr>
                 </thead>
                 <tfoot>
@@ -228,9 +228,8 @@ export default function DelegationsClient({ squads }: Props) {
                         <td className="mono">{ath.usn}</td>
                         <td className="c">{ath.semester || '—'}</td>
                         <td>{eventsText(ath.registrations)}</td>
-                        <td className="c">
-                          <span className="deleg-tick" />
-                        </td>
+                        {/* left blank: each athlete signs here on arrival */}
+                        <td />
                       </tr>
                     ))
                   )}
@@ -354,7 +353,7 @@ export default function DelegationsClient({ squads }: Props) {
           text-align: center;
         }
         .deleg-roster > tbody > tr {
-          height: 26px;
+          height: 34px;
         }
         .c {
           text-align: center;
@@ -372,12 +371,6 @@ export default function DelegationsClient({ squads }: Props) {
         .muted {
           color: #64748b;
           padding: 1rem;
-        }
-        .deleg-tick {
-          display: inline-block;
-          width: 16px;
-          height: 16px;
-          border: 1px solid #000;
         }
         .deleg-signatures {
           display: grid;
@@ -446,7 +439,7 @@ export default function DelegationsClient({ squads }: Props) {
           .deleg-roster tr {
             break-inside: avoid;
           }
-          /* Compact print sizes: a typical squad fits on ONE A4 landscape page */
+          /* Compact print sizes; rows stay tall enough to sign in. Long rosters run on to a second page */
           .deleg-logo,
           .deleg-logo-spacer {
             width: 46px;
@@ -484,11 +477,7 @@ export default function DelegationsClient({ squads }: Props) {
             font-size: 0.68rem;
           }
           .deleg-roster > tbody > tr {
-            height: 20px;
-          }
-          .deleg-tick {
-            width: 12px;
-            height: 12px;
+            height: 30px;
           }
           .deleg-signatures {
             margin-top: 0.6rem;
