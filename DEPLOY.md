@@ -406,3 +406,6 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-12-04 | Officials app | staging + production | OTA | max 25 per heat |
 | 2026-12-04 | Athletes app | staging + production | OTA (`50eb05c`) | rules / technical help / injury & Call 108 screens; update groups `8c072aa4` (staging), `814b4b47` (production) |
 | 2026-12-04 | Website | staging + production | `bb760d4` | AURA Athletes web app at `/athlete` (iPhones without the app), web push; staging site uses the staging API |
+| 2026-12-04 | API | staging | `e63ea78` | revision `aura-api-staging-00037-hrh` (photo finish manual mode fixes) |
+| 2026-12-04 | API | production | `e63ea78` | revision `aura-api-00040-x97`, normal sizing |
+| 2026-12-04 | Officials app | staging + production | OTA `e63ea78` | manual mode: attendance-only call room, referee message |
