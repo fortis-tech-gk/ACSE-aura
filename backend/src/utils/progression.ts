@@ -280,6 +280,15 @@ async function buildFieldFinal(heat: HeatRow, roundHeats: HeatRow[]) {
 /** 800m to 10000m: the referee decides the heats and the qualifiers (same rule as is_referee_split_event, 0071) */
 export const isRefereeSplitEvent = (code: string | null | undefined) => /^(800M|1500M|3000|5000M|10000M)/i.test(String(code || ''));
 
+/** Same rule as is_heat_event() in the database: the events whose heats the photo finish vendor makes in MANUAL mode */
+export const isPhotoFinishEvent = (code: string | null | undefined) => /^(100M|200M|400M|800M|1500M|110H|100H|400H|4X)/i.test(String(code || ''));
+
+export async function photoFinishManual(code: string | null | undefined) {
+  if (!isPhotoFinishEvent(code)) return false;
+  const { data } = await supabase.from('meet_settings').select('photo_finish_mode').limit(1).maybeSingle();
+  return data?.photo_finish_mode === 'MANUAL';
+}
+
 /** Most athletes released together in one heat of those races. The 20km walk and half marathon have no limit. */
 export const MAX_PER_MASS_HEAT = 25;
 
@@ -352,8 +361,8 @@ async function buildNextRound(heat: HeatRow, roundHeats: HeatRow[]) {
 
   // Photo finish MANUAL mode: the vendor makes the next round too. Only the Q / q marks are set here;
   // the admin types lane + bib of the next round in Admin > Photo Finish.
-  const { data: modeRow } = await supabase.from('meet_settings').select('photo_finish_mode').limit(1).maybeSingle();
-  if (modeRow?.photo_finish_mode === 'MANUAL') {
+  // Only the vendor's events: 5000m / 10000m heats still get their final from the app.
+  if (await photoFinishManual(ev.code)) {
     return { nextStage, manual: true, qualified: qualified.length, note: 'Manual photo finish mode: enter the next round (lane and bib) in Admin > Photo Finish.' };
   }
 
@@ -523,6 +532,7 @@ export async function finalizeHeat(
     waitingFor: waiting.sort((a, b) => a - b),
     nextRound,
     pointsAwarded,
+    photoFinishManual: h.stage !== 'FINAL' && (await photoFinishManual(h.events?.code)),
     published: true,
   };
 }

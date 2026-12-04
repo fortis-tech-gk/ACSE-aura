@@ -27,6 +27,8 @@ type Entry = {
 type Data = {
   event: { id: string; name: string; code: string; category: string; max_lanes: number | null };
   stage: string;
+  /** Photo finish MANUAL mode for this event: attendance only, the vendor makes the heats */
+  manualHeats?: boolean;
   rollCall: { id: string; status: 'OPEN' | 'DRAWN'; num_heats: number | null } | null;
   entries: Entry[];
   reserves: Record<string, { id: string; name: string; bib: number | null }[]>;
@@ -60,7 +62,8 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
   const drawn = rc?.status === 'DRAWN';
   const field = !!data?.event.category.startsWith('field');
   const relay = data?.event.category === 'relay';
-  const split = isRefereeSplitEvent(data?.event.code);
+  const manual = !!data?.manualHeats;
+  const split = !manual && isRefereeSplitEvent(data?.event.code);
 
   /** Server status, then what is saved on the device but not sent yet */
   const statusOf = useMemo(() => {
@@ -278,7 +281,13 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
       )}
       {isOpen && (
         <View style={s.buttons}>
-          <Button title={`Prepare heats (${counts.present} present)`} variant="primary" onPress={prepareHeats} loading={busy} disabled={counts.present === 0} style={{ flexGrow: 1 }} />
+          {manual ? (
+            <Muted style={{ fontSize: 13, flexBasis: '100%' }}>
+              Photo finish MANUAL mode: only mark attendance here ({counts.present} present). The photo finish team makes the heats and the admin types them in.
+            </Muted>
+          ) : (
+            <Button title={`Prepare heats (${counts.present} present)`} variant="primary" onPress={prepareHeats} loading={busy} disabled={counts.present === 0} style={{ flexGrow: 1 }} />
+          )}
           <Button title="Refresh list" variant="secondary" onPress={openRollCall} loading={busy} />
         </View>
       )}

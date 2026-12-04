@@ -7,7 +7,9 @@ type FinalizeResult = {
   stage?: string;
   roundComplete?: boolean;
   waitingFor?: number[];
-  nextRound?: { nextStage: string; heats?: { heatNumber: number; entries: number }[]; qualified?: number; skipped?: string } | null;
+  /** Photo finish MANUAL mode for this event: the app builds no next round */
+  photoFinishManual?: boolean;
+  nextRound?: { manual?: boolean; note?: string; nextStage: string; heats?: { heatNumber: number; entries: number }[]; qualified?: number; skipped?: string } | null;
   pointsAwarded?: { placers_awarded?: number } | null;
   recordsBroken?: RecordBroken[];
 };
@@ -46,7 +48,11 @@ const STAGE_NAME: Record<string, string> = { SEMI_FINAL: 'the semi-final', FINAL
 export function afterFinalize(d: FinalizeResult | undefined, heatId: string) {
   const lines = ['Results are published to the live results, the leaderboard and the athletes’ app.'];
   if (d?.pointsAwarded) lines.push('Championship points are awarded.');
-  if (d?.nextRound?.heats?.length) {
+  if (d?.nextRound?.manual) {
+    lines.push(`Round complete: ${d.nextRound.qualified} qualified. ${d.nextRound.note}`);
+  } else if (d?.photoFinishManual && d.roundComplete === false && d.waitingFor?.length) {
+    lines.push(`Heat ${d.waitingFor.join(', ')} still to finish. Photo finish MANUAL mode: the next round is typed in Admin > Photo Finish.`);
+  } else if (d?.nextRound?.heats?.length) {
     const n = d.nextRound.heats.length;
     lines.push(`Round complete: ${d.nextRound.qualified} qualified for ${STAGE_NAME[d.nextRound.nextStage] || d.nextRound.nextStage} (first 2 of each heat). ${n === 1 ? 'The heat is' : `${n} heats are`} drawn with lanes.`);
   } else if (d?.nextRound?.skipped) {

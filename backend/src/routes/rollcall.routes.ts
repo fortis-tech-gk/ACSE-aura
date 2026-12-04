@@ -3,7 +3,7 @@ import { supabase } from '../config/supabase';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
 import { invalidateCache } from '../middleware/cache';
 import { resolveAthlete } from '../utils/athlete-resolve';
-import { assertEventScope, isRefereeSplitEvent, MAX_PER_MASS_HEAT, ProgressionError } from '../utils/progression';
+import { assertEventScope, isRefereeSplitEvent, MAX_PER_MASS_HEAT, photoFinishManual, ProgressionError } from '../utils/progression';
 import { signPhotoFieldsDeep, signPhotoUrl } from '../utils/photo-links';
 import { sendPushToProfiles } from '../utils/push';
 import { fetchAll } from '../utils/fetch-all';
@@ -137,7 +137,8 @@ rollCallRouter.get('/:eventId', async (req: AuthenticatedRequest, res: Response)
     const { data: event } = await supabase.from('events').select('id, name, code, gender, category, max_lanes').eq('id', eventId).maybeSingle();
     if (!event) return res.status(404).json({ error: 'Event not found.' });
     const rc = await rollCallOf(eventId, stage);
-    if (!rc) return res.json({ event, stage, rollCall: null, entries: [], reserves: {} });
+    const manualHeats = await photoFinishManual(event.code);
+    if (!rc) return res.json({ event, stage, manualHeats, rollCall: null, entries: [], reserves: {} });
 
     const { data: entries, error } = await supabase.from('roll_call_entries').select(ENTRY_SELECT).eq('roll_call_id', rc.id);
     if (error) return sendDbError(res, error);
@@ -168,7 +169,7 @@ rollCallRouter.get('/:eventId', async (req: AuthenticatedRequest, res: Response)
     }
 
     await signPhotoFieldsDeep(rows);
-    return res.json({ event, stage, rollCall: rc, entries: rows, reserves });
+    return res.json({ event, stage, manualHeats, rollCall: rc, entries: rows, reserves });
   } catch (err: any) {
     return sendError(res, err);
   }

@@ -291,6 +291,8 @@ export async function saveHeatTimesAction(heatId: string, rows: TimeRow[]): Prom
   const entries = new Map<string, any>(((heat as any).heat_athletes || []).map((a: any) => [a.id, a]));
   let saved = 0;
   let skipped = 0;
+  // Check every row before saving any, so one typo never leaves a heat half saved
+  const ready: { row: TimeRow; secs: number | null }[] = [];
   for (const r of rows) {
     const entry = entries.get(r.heatAthleteId);
     if (!entry) return { success: false, error: 'A row does not belong to this heat. Reload the page.' };
@@ -299,17 +301,21 @@ export async function saveHeatTimesAction(heatId: string, rows: TimeRow[]): Prom
     if (r.status === 'FINISHED') {
       if (!r.timeText.trim()) { skipped++; continue; }
       secs = lifTimeToSeconds(r.timeText);
-      if (secs == null) return { success: false, error: `"${r.timeText}" is not a time. Write it like 10.42 or 1:52.34.` };
+      if (secs == null) return { success: false, error: `"${r.timeText}" is not a time. Write it like 10.42 or 1:52.34. Nothing was saved.` };
     }
-    if (!entry.call_room_reported) return { success: false, error: 'An athlete in this heat did not report to the call room, so no result can be entered for them.' };
+    if (!entry.call_room_reported) return { success: false, error: 'An athlete in this heat did not report to the call room, so no result can be entered for them. Nothing was saved.' };
+    ready.push({ row: r, secs });
+  }
+  for (const { row, secs } of ready) {
     const { error } = await supabaseAdmin.rpc('submit_track_result', {
-      p_heat_athlete_id: r.heatAthleteId,
+      p_heat_athlete_id: row.heatAthleteId,
       p_time_seconds: secs,
-      p_status: r.status,
-      p_dq_rule: r.status === 'DQ' ? 'Photo finish desk' : '',
+      p_status: row.status,
+      p_dq_rule: row.status === 'DQ' ? 'Photo finish desk' : '',
       p_official_id: admin.entityId || null,
     });
-    if (error) return { success: false, error: error.message };
+    // The database can still refuse one (an impossible time): say how far it got
+    if (error) return { success: false, error: saved ? `${error.message} (${saved} row(s) above it were saved.)` : error.message };
     saved++;
   }
   await logAudit('PHOTO_FINISH_TIMES_SAVED', { heatId, event: one<any>((heat as any).events)?.name, saved, skipped }, admin.displayName || 'Administrator');
