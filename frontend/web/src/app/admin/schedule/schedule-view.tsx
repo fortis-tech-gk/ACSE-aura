@@ -94,9 +94,9 @@ export function ScheduleManagerView({
     }
   }, [selectedEvent, selectedStage]);
 
-  const fetchHeats = async (eventId: string, stage: string) => {
+  const fetchHeats = async (eventId: string, stage: string, keepMessage = false) => {
     setLoadingHeats(true);
-    setStatusMessage('');
+    if (!keepMessage) setStatusMessage('');
     try {
       const res = await listEventHeatsAction(eventId, stage);
       if (res.error) setStatusMessage(res.error);
@@ -123,7 +123,7 @@ export function ScheduleManagerView({
           ? ` Left out: ${notAcc} not accredited, ${notPaid} from colleges whose payment is not verified.`
           : '';
         setStatusMessage(`✅ Draw complete: ${res.draw?.num_heats ?? '?'} heat(s) for ${res.draw?.total_athletes ?? '?'} athletes.${leftOut}`);
-        fetchHeats(selectedEvent.id, selectedStage);
+        fetchHeats(selectedEvent.id, selectedStage, true);
       }
     } catch (err: any) {
       setStatusMessage('Network error: ' + err.message);
@@ -162,7 +162,7 @@ export function ScheduleManagerView({
     <div>
       {/* Sessions Timetable Overview (Hidden on print) */}
       <div className="glass-panel no-print" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '1rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span>📅</span> Championship Sessions &amp; Order of Events
         </h2>
 
@@ -171,16 +171,16 @@ export function ScheduleManagerView({
             <div
               key={session.id}
               style={{
-                background: 'rgba(255, 255, 255, 0.03)',
+                background: '#fff',
                 border: '1px solid var(--border-color)',
                 borderRadius: '8px',
                 padding: '1rem',
               }}
             >
               <div style={{ fontSize: '0.8rem', color: 'var(--accent-gold)', fontWeight: 700 }}>
-                {session.session_date} • {session.start_time.slice(0, 5)} - {session.end_time?.slice(0, 5)}
+                {session.session_date} • {session.start_time.slice(0, 5)}{session.end_time ? ` - ${session.end_time.slice(0, 5)}` : ''}
               </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0.25rem 0 0.75rem 0', color: '#fff' }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0.25rem 0 0.75rem 0', color: 'var(--text-primary)' }}>
                 {session.session_name}
               </h3>
 
@@ -198,8 +198,8 @@ export function ScheduleManagerView({
                       style={{
                         padding: '6px 10px',
                         borderRadius: '6px',
-                        background: selectedEvent?.id === item.events.id ? 'rgba(56, 189, 248, 0.15)' : 'rgba(0,0,0,0.2)',
-                        border: selectedEvent?.id === item.events.id ? '1px solid var(--accent-cyan)' : '1px solid rgba(255,255,255,0.05)',
+                        background: selectedEvent?.id === item.events.id ? '#e0f2fe' : '#f8fafc',
+                        border: selectedEvent?.id === item.events.id ? '1px solid var(--accent-cyan)' : '1px solid var(--border-color)',
                         cursor: 'pointer',
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -207,7 +207,7 @@ export function ScheduleManagerView({
                       }}
                     >
                       <div>
-                        <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#fff' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)' }}>
                           {item.events.name}
                         </span>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -349,7 +349,7 @@ export function ScheduleManagerView({
       ) : heats.length === 0 ? (
         <div className="glass-panel text-center" style={{ padding: '3rem' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🏁</div>
-          <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff' }}>No Heats Drawn Yet</h3>
+          <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>No Heats Drawn Yet</h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '0.25rem', marginBottom: '1.5rem' }}>
             Click &quot;Run Serpentine Heat Draw&quot; above to automatically seat accredited athletes into heats and lanes.
           </p>
@@ -393,7 +393,7 @@ export function ScheduleManagerView({
                       <span style={{ fontSize: '0.8rem', color: 'var(--accent-cyan)', fontWeight: 800 }}>
                         {selectedEvent?.name} • {selectedStage}
                       </span>
-                      <h3 style={{ fontSize: '1.4rem', fontWeight: 900, color: '#fff' }}>
+                      <h3 style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--text-primary)' }}>
                         HEAT {heat.heat_number}
                       </h3>
                     </div>
@@ -418,7 +418,7 @@ export function ScheduleManagerView({
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                       <thead>
-                        <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', textAlign: 'left', color: 'var(--text-secondary)' }}>
+                        <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left', color: 'var(--text-secondary)' }}>
                           <th style={{ padding: '6px 8px', width: '50px' }}>Lane</th>
                           <th style={{ padding: '6px 8px', width: '65px' }}>Bid #</th>
                           <th style={{ padding: '6px 8px' }}>Athlete / College</th>
@@ -437,18 +437,18 @@ export function ScheduleManagerView({
                             <tr
                               key={ha.id}
                               style={{
-                                borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                borderBottom: '1px solid var(--border-color)',
                                 background: isPremiumLane ? 'rgba(56, 189, 248, 0.05)' : undefined,
                               }}
                             >
-                              <td style={{ padding: '8px', fontWeight: 900, color: isPremiumLane ? '#38bdf8' : '#fff', fontSize: '1rem' }}>
+                              <td style={{ padding: '8px', fontWeight: 900, color: isPremiumLane ? '#2563eb' : 'var(--text-primary)', fontSize: '1rem' }}>
                                 {ha.lane_number}
                               </td>
                               <td style={{ padding: '8px', fontWeight: 800, color: 'var(--accent-gold)' }}>
                                 #{athlete?.bid_number || '---'}
                               </td>
                               <td style={{ padding: '8px' }}>
-                                <div style={{ fontWeight: 700, color: '#fff' }}>
+                                <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
                                   {athlete?.sslc_name || (relay ? `${collegeCode} Relay Team` : 'Vacant')}
                                 </div>
                                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>

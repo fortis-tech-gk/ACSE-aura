@@ -64,7 +64,7 @@ export default async function AdminSchedulePage() {
               Amendments
             </Link>
             <span style={{ color: 'var(--text-secondary)' }}>•</span>
-            <span style={{ color: '#fff', fontWeight: 700, fontSize: '0.9rem' }}>Schedule &amp; Heats</span>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.9rem' }}>Schedule &amp; Heats</span>
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800 }}>
             Meet Schedule &amp; Heat Draw Engine
