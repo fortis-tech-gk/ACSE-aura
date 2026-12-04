@@ -25,7 +25,7 @@ export function istIso(date?: string | null, time?: string | null): string | nul
   const iso = `${date}T${t.length === 5 ? `${t}:00` : t}${IST_OFFSET}`;
   return isNaN(new Date(iso).getTime()) ? null : iso;
 }
-const DEFAULT_CALL_ROOM_LEAD_MIN = 30;
+const DEFAULT_CALL_ROOM_LEAD_MIN = 45;
 
 /** Event category → which referee screen the app shows */
 function heatKind(category: string): 'track' | 'relay' | 'field' | 'vertical' | 'combined' {

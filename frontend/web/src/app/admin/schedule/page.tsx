@@ -11,7 +11,7 @@ export default async function AdminSchedulePage() {
   await requireAdmin();
 
   // Fetch all sessions with schedule items and events
-  const [{ data: sessions }, { data: events }] = await Promise.all([supabaseAdmin
+  const [{ data: sessions }, { data: events }, { data: combinedSlots }] = await Promise.all([supabaseAdmin
     .from('schedule_sessions')
     .select(`
       id,
@@ -36,7 +36,18 @@ export default async function AdminSchedulePage() {
     .from('events')
     .select('id, name, code, gender, category, start_type')
     .order('name'),
+    // Decathlon / heptathlon discipline slots over two days (migration 0072)
+    supabaseAdmin
+      .from('combined_event_slots')
+      .select('id, seq, discipline, scheduled_time, call_room_time, events(name, code), schedule_sessions(session_name, session_date)')
+      .order('seq'),
   ]);
+
+  const one = <T,>(x: T | T[] | null | undefined): T | null => (Array.isArray(x) ? x[0] ?? null : x ?? null);
+  const slots = ((combinedSlots || []) as any[])
+    .map((r) => ({ ...r, ev: one<any>(r.events), sess: one<any>(r.schedule_sessions) }))
+    .sort((a, b) => `${a.ev?.code}|${String(a.seq).padStart(2, '0')}`.localeCompare(`${b.ev?.code}|${String(b.seq).padStart(2, '0')}`));
+  const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '—');
 
   const normalizedSessions = (sessions || []).map((s: any) => ({
     ...s,
@@ -79,6 +90,42 @@ export default async function AdminSchedulePage() {
         initialSessions={normalizedSessions}
         events={events || []}
       />
+
+      {slots.length > 0 && (
+        <section style={{ marginTop: '2rem' }}>
+          <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)' }}>Decathlon &amp; Heptathlon disciplines</h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0.3rem 0 0.8rem' }}>
+            Each combined event is one group (one heat) in the apps; its call room and heat use the first discipline&apos;s slot above.
+            Athletes see and get reminders for every discipline below.
+          </p>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '2px solid var(--border-color, #cbd5e1)' }}>
+                  <th style={{ padding: '0.45rem 0.6rem' }}>Event</th>
+                  <th style={{ padding: '0.45rem 0.6rem' }}>#</th>
+                  <th style={{ padding: '0.45rem 0.6rem' }}>Discipline</th>
+                  <th style={{ padding: '0.45rem 0.6rem' }}>Day</th>
+                  <th style={{ padding: '0.45rem 0.6rem' }}>Call room</th>
+                  <th style={{ padding: '0.45rem 0.6rem' }}>Start</th>
+                </tr>
+              </thead>
+              <tbody>
+                {slots.map((r) => (
+                  <tr key={r.id} style={{ borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
+                    <td style={{ padding: '0.4rem 0.6rem', fontWeight: 700 }}>{r.ev?.name}</td>
+                    <td style={{ padding: '0.4rem 0.6rem' }}>{r.seq}</td>
+                    <td style={{ padding: '0.4rem 0.6rem' }}>{r.discipline}</td>
+                    <td style={{ padding: '0.4rem 0.6rem' }}>{r.sess?.session_name} ({r.sess?.session_date})</td>
+                    <td style={{ padding: '0.4rem 0.6rem' }}>{hhmm(r.call_room_time)}</td>
+                    <td style={{ padding: '0.4rem 0.6rem', fontWeight: 700 }}>{hhmm(r.scheduled_time)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

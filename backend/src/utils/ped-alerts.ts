@@ -27,7 +27,7 @@ import { bestOf } from './result-marks';
 import { sendAthleteWebReminders } from './athlete-web-reminders';
 
 const IST_OFFSET = '+05:30';
-const DEFAULT_CALL_ROOM_LEAD_MIN = 30;
+const DEFAULT_CALL_ROOM_LEAD_MIN = 45;
 export const PED_ALERT_OFFSETS_MIN = [30, 20, 10] as const;
 const OPEN_STATUSES = ['SCHEDULED', 'DELAYED', 'CALL_ROOM'];
 const STAGE_RANK: Record<string, number> = { QUALIFYING: 1, HEATS: 1, SEMI_FINAL: 2, FINAL: 3 };

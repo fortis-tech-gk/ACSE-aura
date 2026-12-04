@@ -25,7 +25,7 @@ rollCallRouter.use(authenticate);
 rollCallRouter.use(requireRole(['meet_admin', 'call_room_official']));
 
 const STAGE_RANK: Record<string, number> = { QUALIFYING: 1, HEATS: 1, SEMI_FINAL: 2, FINAL: 3 };
-const DEFAULT_CALL_ROOM_LEAD_MIN = 30;
+const DEFAULT_CALL_ROOM_LEAD_MIN = 45;
 
 function sendError(res: Response, err: any) {
   return res.status(err instanceof ProgressionError ? err.status : 500).json({ error: err.message });

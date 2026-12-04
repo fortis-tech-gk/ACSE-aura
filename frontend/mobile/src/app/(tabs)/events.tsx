@@ -71,8 +71,9 @@ export default function EventsScreen() {
                 </View>
                 {!!tag && <Pill label={tag} tone="gold" />}
                 <Muted>
-                  {detail || stageLabel(e.stage) || 'Event'}
-                  {!e.heatNumber && !e.lane ? ' · Heat & lane to be announced' : ''}
+                  {e.category === 'combined'
+                    ? 'Decathlon / heptathlon discipline — one group, no heats'
+                    : `${detail || stageLabel(e.stage) || 'Event'}${!e.heatNumber && !e.lane ? ' · Heat & lane to be announced' : ''}`}
                 </Muted>
                 <View style={s.times}>
                   <View style={[s.timeBox, s.timeBoxNavy]}>
@@ -87,7 +88,7 @@ export default function EventsScreen() {
                     <Text style={s.timeValue}>{fmtTime(e.startAt)}</Text>
                   </View>
                 </View>
-                {e.callRoomEstimated && <Muted style={{ fontSize: 12 }}>* Approximate — report 30 minutes before the start.</Muted>}
+                {e.callRoomEstimated && <Muted style={{ fontSize: 12 }}>* Approximate — report 45 minutes before the start.</Muted>}
                 {isRemindable(e) ? (
                   <View style={s.reminderRow}>
                     <Icon name="bell" size={15} color={colors.green} />

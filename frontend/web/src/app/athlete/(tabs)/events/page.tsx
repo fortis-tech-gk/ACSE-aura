@@ -77,8 +77,9 @@ export default function EventsScreen() {
                 </div>
                 {!!tag && <Pill label={tag} tone="gold" />}
                 <Muted>
-                  {detail || stageLabel(e.stage) || 'Event'}
-                  {!e.heatNumber && !e.lane ? ' · Heat & lane to be announced' : ''}
+                  {e.category === 'combined'
+                    ? 'Decathlon / heptathlon discipline — one group, no heats'
+                    : `${detail || stageLabel(e.stage) || 'Event'}${!e.heatNumber && !e.lane ? ' · Heat & lane to be announced' : ''}`}
                 </Muted>
                 <div style={{ display: 'flex', gap: 10 }}>
                   <div className="aa-time-box navy">
@@ -95,7 +96,7 @@ export default function EventsScreen() {
                     <div className="aa-time-value">{fmtTime(e.startAt)}</div>
                   </div>
                 </div>
-                {e.callRoomEstimated && <Muted style={{ fontSize: 12 }}>* Approximate — report 30 minutes before the start.</Muted>}
+                {e.callRoomEstimated && <Muted style={{ fontSize: 12 }}>* Approximate — report 45 minutes before the start.</Muted>}
                 {isRemindable(e) ? (
                   pushOn ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

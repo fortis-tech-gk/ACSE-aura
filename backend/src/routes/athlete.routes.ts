@@ -27,7 +27,7 @@ export const athleteRouter = Router();
 
 const IST_OFFSET = '+05:30';
 /** Fallback when an event has no explicit call room time: report this long before the start */
-const DEFAULT_CALL_ROOM_LEAD_MIN = 30;
+const DEFAULT_CALL_ROOM_LEAD_MIN = 45;
 
 // Per-IP cap: all ~4,000 athletes may log in from ONE venue IP (shared Wi-Fi / carrier NAT),
 // several times each (reinstall, new phone). The real brute-force guard is per bib
@@ -290,6 +290,43 @@ athleteRouter.get('/me', authenticate, requireRole(['athlete']), async (req: Aut
           status: first?.i.status || 'SCHEDULED',
           reported: false,
         });
+      }
+    }
+
+    // Decathlon / heptathlon: one entry per discipline from combined_event_slots (migration 0072),
+    // so the athlete sees (and the app reminds) every slot over both days. The event itself is still
+    // one heat; the call room check-in of that heat counts for the first discipline only.
+    const combinedEntries = schedule.filter((e) => e.category === 'combined');
+    if (combinedEntries.length > 0) {
+      const { data: slots } = await supabase
+        .from('combined_event_slots')
+        .select('event_id, seq, discipline, scheduled_time, call_room_time, schedule_sessions ( session_date, session_name )')
+        .in('event_id', combinedEntries.map((e) => e.eventId))
+        .order('seq');
+      for (const base of combinedEntries) {
+        const own = (slots || []).filter((s: any) => s.event_id === base.eventId);
+        if (own.length === 0) continue;
+        schedule.splice(schedule.indexOf(base), 1);
+        const done = base.status === 'COMPLETED' || base.status === 'OFFICIAL';
+        for (const s of own as any[]) {
+          const sess = Array.isArray(s.schedule_sessions) ? s.schedule_sessions[0] : s.schedule_sessions;
+          const startAt = istIso(sess?.session_date, s.scheduled_time);
+          let callRoomAt = istIso(sess?.session_date, s.call_room_time);
+          const callRoomEstimated = !callRoomAt && !!startAt;
+          if (!callRoomAt && startAt) callRoomAt = new Date(new Date(startAt).getTime() - DEFAULT_CALL_ROOM_LEAD_MIN * 60000).toISOString();
+          schedule.push({
+            ...base,
+            key: `${base.key}-d${s.seq}`,
+            eventName: `${base.eventName} · ${s.seq}. ${s.discipline}`,
+            stage: null,
+            sessionName: sess?.session_name || base.sessionName,
+            startAt,
+            callRoomAt,
+            callRoomEstimated,
+            status: done ? base.status : s.seq === 1 ? base.status : 'SCHEDULED',
+            reported: s.seq === 1 ? base.reported : false,
+          });
+        }
       }
     }
 
