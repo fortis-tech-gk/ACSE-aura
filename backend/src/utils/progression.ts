@@ -240,7 +240,8 @@ async function buildFieldFinal(heat: HeatRow, roundHeats: HeatRow[]) {
   const alreadyIn = new Set<string>();
   for (const h of (existing || []) as any[]) for (const a of h.heat_athletes || []) alreadyIn.add(String(a.profile_id));
   const count = (v: any) => (Array.isArray(v) ? v.length : v ? 1 : 0);
-  const started = (existing || []).some((h: any) => h.status !== 'SCHEDULED' || (h.heat_athletes || []).some((a: any) => count(a.field_attempts) + count(a.vertical_jump_attempts) > 0));
+  // The final opens ON_TRACK (below), so "started" means a final trial has been recorded, or the final is finished
+  const started = (existing || []).some((h: any) => ['COMPLETED', 'OFFICIAL'].includes(h.status) || (h.heat_athletes || []).some((a: any) => count(a.field_attempts) + count(a.vertical_jump_attempts) > 0));
   if (started) return { nextStage: 'FINAL', skipped: 'The final has already started — not rebuilt.' };
 
   // Q marks on the heat's start list
@@ -254,18 +255,27 @@ async function buildFieldFinal(heat: HeatRow, roundHeats: HeatRow[]) {
     if (error) throw new ProgressionError(`Could not clear the old FINAL draft: ${error.message}`);
   }
 
+  // The final runs in the same slot, straight after the flight: the finalists are already at the pit and
+  // reported for the flight, so there is no second call room. Opened ON_TRACK, everyone reported (as the
+  // roll call's prepare does for a first round), so the referee can start at once.
+  const now = new Date().toISOString();
   const { data: h, error } = await supabase
     .from('heats')
-    .insert({ event_id: ev.id, stage: 'FINAL', heat_number: 1, status: 'SCHEDULED', schedule_item_id: scheduleItemId })
+    .insert({ event_id: ev.id, stage: 'FINAL', heat_number: 1, status: 'ON_TRACK', schedule_item_id: scheduleItemId, call_room_opened_at: now, call_room_closed_at: now })
     .select('id')
     .single();
   if (error || !h) throw new ProgressionError(`Could not create the FINAL: ${error?.message}`);
 
   // Worst finalist first, best last (ties by lot)
   const order = shuffle(ranked).sort((a, b) => Number(b.rank) - Number(a.rank));
-  const rows = order.map((r, i) => ({ heat_id: h.id, profile_id: r.profile_id, lane_number: i + 1, seed_mark: String(r.best_mark ?? '') }));
-  const { error: insErr } = await supabase.from('heat_athletes').insert(rows);
+  const rows = order.map((r, i) => ({ heat_id: h.id, profile_id: r.profile_id, lane_number: i + 1, seed_mark: String(r.best_mark ?? ''), call_room_reported: true, call_room_reported_at: now }));
+  const { data: placed, error: insErr } = await supabase.from('heat_athletes').insert(rows).select('id');
   if (insErr) throw new ProgressionError(`Could not place the finalists: ${insErr.message}`);
+  const { error: inspErr } = await supabase.from('call_room_inspections').upsert(
+    (placed || []).map((p: any) => ({ heat_athlete_id: p.id, reported_status: 'REPORTED', notes: 'Reported for the qualifying flight (same slot)', inspected_at: now })),
+    { onConflict: 'heat_athlete_id' }
+  );
+  if (inspErr) throw new ProgressionError(`Could not mark the finalists reported: ${inspErr.message}`);
 
   const fresh = order.filter((r) => !alreadyIn.has(String(r.profile_id))).map((r) => r.profile_id as string);
   sendPushToProfiles(fresh, {
