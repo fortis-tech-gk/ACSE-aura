@@ -35,6 +35,7 @@ function kindOf(category: string) {
   if (category === 'relay') return 'relay';
   if (category === 'field_vertical_jump') return 'vertical';
   if (category.startsWith('field')) return 'field';
+  if (category === 'combined') return 'combined';
   return 'track';
 }
 
@@ -45,7 +46,7 @@ async function rollCallOf(eventId: string, stage: string) {
 
 /**
  * GET /api/callroom/rollcalls
- * The first round of every event (not combined events), with its time and roll call state:
+ * The first round of every event (combined events too, since 0073: one group), with its time and roll call state:
  * NOT_OPEN, OPEN, DRAWN (heats prepared here) or UNDER_WAY (heats drawn by the meet office and started).
  */
 rollCallRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
@@ -67,7 +68,7 @@ rollCallRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
     const first = new Map<string, any>();
     for (const i of items) {
       const ev = i.events;
-      if (!ev || ev.category === 'combined' || !(i.stage in STAGE_RANK)) continue;
+      if (!ev || !(i.stage in STAGE_RANK)) continue;
       if (scope.length && !scope.includes(i.event_id)) continue;
       const prev = first.get(i.event_id);
       if (!prev || STAGE_RANK[i.stage] < STAGE_RANK[prev.stage]) first.set(i.event_id, i);
@@ -339,7 +340,7 @@ rollCallRouter.post('/prepare', async (req: AuthenticatedRequest, res: Response)
 
     // Tell each athlete their heat and lane (best effort)
     const heatIds: string[] = (data as any)?.heats_created || [];
-    const field = event.category.startsWith('field');
+    const field = event.category.startsWith('field') || event.category === 'combined';   // one group: an order, not a lane
     supabase
       .from('heat_athletes')
       .select('lane_number, profile_id, heats(heat_number), relay_teams(relay_members(profile_id))')
