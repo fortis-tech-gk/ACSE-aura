@@ -19,6 +19,9 @@
 # secrets named JWT_SECRET_STAGING etc., pointing at the staging Supabase project.
 #   AURA_ENV=staging ./deploy-cloudrun.sh <gcp-project-id> --init-secrets
 #   AURA_ENV=staging ./deploy-cloudrun.sh <gcp-project-id>
+#
+# Web push for AURA Athletes on the website (/athlete): one VAPID key pair shared by staging and
+# production, in secrets VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT (no _STAGING copy).
 # =============================================================================
 set -euo pipefail
 
@@ -92,7 +95,7 @@ gcloud run deploy "$SERVICE" \
   --port 8080 \
   "${SIZING[@]}" \
   --set-env-vars "NODE_ENV=production,TRUST_PROXY=1" \
-  --set-secrets "JWT_SECRET=JWT_SECRET$SUFFIX:latest,ATHLETE_QR_SECRET=ATHLETE_QR_SECRET$SUFFIX:latest,SUPABASE_URL=SUPABASE_URL$SUFFIX:latest,SUPABASE_SERVICE_ROLE_KEY=SUPABASE_SERVICE_ROLE_KEY$SUFFIX:latest,PED_CRON_SECRET=PED_CRON_SECRET$SUFFIX:latest"
+  --set-secrets "JWT_SECRET=JWT_SECRET$SUFFIX:latest,ATHLETE_QR_SECRET=ATHLETE_QR_SECRET$SUFFIX:latest,SUPABASE_URL=SUPABASE_URL$SUFFIX:latest,SUPABASE_SERVICE_ROLE_KEY=SUPABASE_SERVICE_ROLE_KEY$SUFFIX:latest,PED_CRON_SECRET=PED_CRON_SECRET$SUFFIX:latest,VAPID_PUBLIC_KEY=VAPID_PUBLIC_KEY:latest,VAPID_PRIVATE_KEY=VAPID_PRIVATE_KEY:latest,VAPID_SUBJECT=VAPID_SUBJECT:latest"
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
 echo
