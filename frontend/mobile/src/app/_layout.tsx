@@ -8,6 +8,7 @@ import { Cinzel_700Bold, Cinzel_900Black } from '@expo-google-fonts/cinzel';
 import { AthleteSessionProvider, useAthleteSession } from '@/lib/athlete-session';
 import { PedSessionProvider } from '@/lib/ped-session';
 import { APP_VARIANT } from '@/lib/config';
+import { useAutoUpdate } from '@/lib/auto-update';
 
 // Show reminders and pushes even while the app is open
 Notifications.setNotificationHandler({
@@ -30,6 +31,12 @@ function PushRefresh() {
     });
     return () => sub.remove();
   }, [status, refresh]);
+  return null;
+}
+
+/** Athletes app: download and apply OTA updates right away (see lib/auto-update.ts) */
+function AutoUpdate() {
+  useAutoUpdate(APP_VARIANT === 'athletes');
   return null;
 }
 
@@ -58,6 +65,7 @@ export default function RootLayout() {
         <PedSessionProvider>
         <PushRefresh />
         <VariantGuard />
+        <AutoUpdate />
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#f6f3ec' } }}>
           <Stack.Screen name="index" />
