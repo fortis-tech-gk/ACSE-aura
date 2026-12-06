@@ -413,3 +413,5 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-12-04 | Database | staging + production | 0072 | decathlon / heptathlon slots (Tue 8 + Wed 9 Dec), call room 45 min for all 77 rounds |
 | 2026-12-04 | API | staging + production | `2e24a75` | staging `aura-api-staging-00040-t5h` (then min 1 for the test); production `aura-api-00042-xrf` with `--meet` (10 warm / 60 / 2 vCPU) |
 | 2026-12-04 | Website | staging + production | `2e24a75` | public schedule call rooms 45 min; admin schedule lists the combined-event slots |
+| 2026-12-06 | Athletes app | staging + production | OTA `20a2057` | March Past Order screen (More + PED home); update groups `97ecb4b9` (staging), `77235a6e` (production) |
+| 2026-12-06 | Website | staging + production | `e66579b` | `/athlete/march-past` (More + PED page); API and database unchanged (API `aura-api-00045-s85` / `aura-api-staging-00045-pqj` already have `f357d10`, 0075 on both) |
