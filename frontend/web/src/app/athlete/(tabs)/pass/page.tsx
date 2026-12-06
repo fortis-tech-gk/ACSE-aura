@@ -136,7 +136,7 @@ export default function PassScreen() {
             <div className="aa-qr-wrap">
               <QRCode value={a.qrToken} size={200} level="M" fgColor={colors.navy} />
             </div>
-            <Muted style={{ textAlign: 'center' }}>Show this at meals, the hostel and the call room. Your printed ID card has the same code.</Muted>
+            <Muted style={{ textAlign: 'center' }}>Show this at meals and the call room. Your printed ID card has the same code.</Muted>
           </Card>
         </div>
       </div>

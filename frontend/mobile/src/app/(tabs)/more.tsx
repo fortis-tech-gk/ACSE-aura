@@ -34,7 +34,7 @@ export default function MoreScreen() {
       </Card>
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <ListRow icon="bed" title="Stay & Meals" subtitle={`${me?.hostel?.name || 'Accommodation details'} · ${meals}/4 meals today`} onPress={() => router.push('/stay')} />
+        <ListRow icon="food" title="Meals" subtitle={`${meals}/4 meals today`} onPress={() => router.push('/stay')} />
         <View style={s.divider} />
         <ListRow icon="medal" title="Certificate" subtitle="Certificate of Participation — available after the meet" onPress={() => router.push('/certificate')} />
         <View style={s.divider} />

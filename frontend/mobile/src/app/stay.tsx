@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useAthleteSession } from '@/lib/athlete-session';
 import { fmtTime } from '@/lib/format';
-import { AppHeader, Card, Icon, Muted, OfflineBanner, Pill, Screen, SectionLabel, colors } from '@/components/ui';
+import { AppHeader, Card, Icon, Muted, OfflineBanner, Screen, SectionLabel, colors } from '@/components/ui';
 
 const MEALS: { key: string; label: string }[] = [
   { key: 'BREAKFAST', label: 'Breakfast' },
@@ -14,32 +14,13 @@ const MEALS: { key: string; label: string }[] = [
 
 export default function StayScreen() {
   const { status, me, refreshing, refresh, offline, lastSyncedAt } = useAthleteSession();
-  const hostel = me?.hostel;
   const claimed = new Map((me?.meals.claimed || []).map((m) => [m.mealType, m.at]));
 
   if (status === 'signedOut') return <Redirect href="/login" />;
 
   return (
-    <Screen refreshing={refreshing} onRefresh={refresh} edges={['bottom']} header={<AppHeader back="More" eyebrow="AURA Athletes" title="Stay & Meals" />}>
+    <Screen refreshing={refreshing} onRefresh={refresh} edges={['bottom']} header={<AppHeader back="More" eyebrow="AURA Athletes" title="Meals" />}>
       <OfflineBanner offline={offline} lastSyncedAt={lastSyncedAt} />
-
-      <Card style={{ gap: 8 }}>
-        <SectionLabel>Accommodation</SectionLabel>
-        {hostel ? (
-          <>
-            <Text style={s.big}>{hostel.name || 'Hostel allotted'}</Text>
-            <Muted>{hostel.room || hostel.roomRange || 'Room details at the hostel desk'}</Muted>
-            {!!hostel.notes && <Muted>{hostel.notes}</Muted>}
-            <Pill
-              icon={hostel.checkedIn ? 'check' : 'info'}
-              label={hostel.checkedIn ? `Checked in${hostel.checkedInAt ? ` at ${fmtTime(hostel.checkedInAt)}` : ''}` : 'Not checked in yet — show your pass to the warden'}
-              tone={hostel.checkedIn ? 'green' : 'amber'}
-            />
-          </>
-        ) : (
-          <Muted>Accommodation has not been allotted to your college yet. Your team manager will be informed.</Muted>
-        )}
-      </Card>
 
       <Card style={{ gap: 10 }}>
         <SectionLabel>Today’s meals</SectionLabel>
@@ -64,7 +45,6 @@ export default function StayScreen() {
 }
 
 const s = StyleSheet.create({
-  big: { fontSize: 21, fontWeight: '900', color: colors.navy },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   meal: { width: '47%', flexGrow: 1, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 12, backgroundColor: '#fbf8f1', gap: 4 },
   mealDone: { backgroundColor: colors.greenSoft, borderColor: '#a8e2c5' },

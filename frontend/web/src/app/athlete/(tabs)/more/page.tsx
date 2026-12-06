@@ -29,7 +29,7 @@ export default function MoreScreen() {
       </Card>
 
       <Card className="flush">
-        <ListRow icon="bed" title="Stay & Meals" subtitle={`${me?.hostel?.name || 'Accommodation details'} · ${meals}/4 meals today`} href="/athlete/stay" />
+        <ListRow icon="food" title="Meals" subtitle={`${meals}/4 meals today`} href="/athlete/stay" />
         <div className="aa-divider" style={{ marginLeft: 70 }} />
         <ListRow icon="medal" title="Certificate" subtitle="Certificate of Participation — available after the meet" href="/athlete/certificate" />
         <div className="aa-divider" style={{ marginLeft: 70 }} />

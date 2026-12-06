@@ -10,7 +10,7 @@ import { AppHeader, Button, Card, Icon, Muted, Screen, SectionLabel, colors } fr
 const PROBLEMS = [
   'Cannot log in, or the app logs you out',
   'Wrong name, photo, college or events on your pass',
-  'QR not scanning at the food counter, hostel or call room',
+  'QR not scanning at the food counter or call room',
   'Schedule, call room time or results look wrong',
   'Reminders or notifications not arriving',
 ];
