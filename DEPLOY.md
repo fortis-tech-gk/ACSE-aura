@@ -363,6 +363,7 @@ The App Store listing text and the reviewer notes are in `docs/store-listings/ap
 | 0070 referee decides heats / qualifiers for 1500m and longer | ✅ 2026-12-03 | ✅ 2026-12-03 (+ history row) |
 | 0060–0066, 0069 (eight divisions, fee snapshots, event records, best athlete sum, field heats then final, staff division / hostel lock, records seed, athlete disqualified) | ✅ | ✅ (+ history rows; not logged here at the time, confirmed 2026-12-04 by schema comparison: 0 differences) |
 | 0071 800m–10000m mass races, at most 25 per heat; 20km walk / half marathon one race | ✅ 2026-12-04 | ✅ 2026-12-04 (+ history row; schema comparison 0 differences) |
+| 0072 decathlon / heptathlon discipline slots over two days (`combined_event_slots`); call room 45 min before every event | ✅ 2026-12-04 | ✅ 2026-12-04 (+ history row; schema comparison 0 differences) |
 
 **Never re-run an old migration file.** Re-running 0001–0018 on production on 26 Nov silently put back the
 oldest versions of 10 functions (points, standings, field ranking, call room, check-in, payment trigger);
@@ -409,3 +410,6 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-12-04 | API | staging | `e63ea78` | revision `aura-api-staging-00037-hrh` (photo finish manual mode fixes) |
 | 2026-12-04 | API | production | `e63ea78` | revision `aura-api-00040-x97`, normal sizing |
 | 2026-12-04 | Officials app | staging + production | OTA `e63ea78` | manual mode: attendance-only call room, referee message |
+| 2026-12-04 | Database | staging + production | 0072 | decathlon / heptathlon slots (Tue 8 + Wed 9 Dec), call room 45 min for all 77 rounds |
+| 2026-12-04 | API | staging + production | `2e24a75` | staging `aura-api-staging-00040-t5h` (then min 1 for the test); production `aura-api-00042-xrf` with `--meet` (10 warm / 60 / 2 vCPU) |
+| 2026-12-04 | Website | staging + production | `2e24a75` | public schedule call rooms 45 min; admin schedule lists the combined-event slots |
