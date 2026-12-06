@@ -72,6 +72,8 @@ export default function RootLayout() {
           <Stack.Screen name="rules" options={{ gestureEnabled: false }} />
           <Stack.Screen name="help" />
           <Stack.Screen name="emergency" />
+          {/* Order of Events + MQS / records: from More (athletes) and the PED home */}
+          <Stack.Screen name="order-of-events" />
           <Stack.Screen name="officials" />
           {/* College PED login (one login for the Men's and Women's squads) */}
           <Stack.Screen name="ped" />

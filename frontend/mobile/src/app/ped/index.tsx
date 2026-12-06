@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { usePedSession, type Gender } from '@/lib/ped-session';
 import { confirm } from '@/lib/confirm';
-import { AppHeader, Icon, Screen, Segmented, colors } from '@/components/ui';
+import { AppHeader, Card, Icon, ListRow, Screen, Segmented, colors } from '@/components/ui';
 import { usePedData } from '@/components/ped/usePedData';
 import { PedAttendance } from '@/components/ped/PedAttendance';
 import { PedReserves } from '@/components/ped/PedReserves';
@@ -74,6 +74,10 @@ export default function PedHome() {
         </AppHeader>
       }
     >
+      <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" onPress={() => router.push('/order-of-events')} />
+      </Card>
+
       <Segmented value={section} options={SECTIONS} onChange={setSection} />
 
       {data.error ? (

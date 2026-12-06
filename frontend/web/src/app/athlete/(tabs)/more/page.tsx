@@ -23,6 +23,10 @@ export default function MoreScreen() {
       </Link>
 
       <Card className="flush">
+        <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" href="/athlete/order-of-events" />
+      </Card>
+
+      <Card className="flush">
         <ListRow icon="rules" title="Rules & Code of Conduct" subtitle="Meet rules, dress code, hostel and discipline" href="/athlete/rules" />
         <div className="aa-divider" style={{ marginLeft: 70 }} />
         <ListRow icon="support" title="Technical Help" subtitle="Report any problem with this app" href="/athlete/help" />

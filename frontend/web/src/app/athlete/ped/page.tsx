@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { usePedSession, PED_PUSH_PATH, type Gender } from '@/lib/athlete-app/ped-session';
 import { usePedData } from '@/lib/athlete-app/hooks';
 import { confirmDialog } from '@/lib/athlete-app/misc';
-import { AppHeader, ErrorBox, Icon, Loading, Screen, Segmented, colors } from '../_components/ui';
+import { AppHeader, Card, ErrorBox, Icon, ListRow, Loading, Screen, Segmented, colors } from '../_components/ui';
 import { NotifyCard } from '../_components/NotifyCard';
 import { PedAttendance } from '../_components/ped/PedAttendance';
 import { PedReserves } from '../_components/ped/PedReserves';
@@ -80,6 +80,10 @@ export default function PedHome() {
       }
     >
       <NotifyCard token={token} path={PED_PUSH_PATH} />
+
+      <Card className="flush">
+        <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" href="/athlete/order-of-events" />
+      </Card>
 
       <Segmented value={section} options={SECTIONS} onChange={setSection} />
 

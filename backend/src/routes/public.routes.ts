@@ -3,6 +3,7 @@ import { supabase } from '../config/supabase';
 import { getChampionshipStandings } from '../utils/standings-cache';
 import { cacheResponse } from '../middleware/cache';
 import { sendDbError } from '../utils/db-error';
+import { formatRecordMark } from '../utils/records';
 
 export const publicRouter = Router();
 
@@ -18,6 +19,35 @@ publicRouter.get('/events', cacheResponse(30), async (_req: Request, res: Respon
 
     if (error) return sendDbError(res, error);
     return res.json({ events: events || [] });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * GET /api/records
+ * Public: the VTU and national record of every event (table event_records), marks already
+ * formatted. Shown with the AIU MQS on the athletes app's Order of Events screen.
+ *   { records: { [eventCode]: { vtu?: Rec, national?: Rec } } }   Rec = { mark, holder, college, year }
+ */
+publicRouter.get('/records', cacheResponse(60), async (_req: Request, res: Response) => {
+  try {
+    const [{ data: recs, error }, { data: events, error: evErr }] = await Promise.all([
+      supabase.from('event_records').select('event_code, kind, mark, holder, college, year'),
+      supabase.from('events').select('code, category'),
+    ]);
+    if (error) return sendDbError(res, error);
+    if (evErr) return sendDbError(res, evErr);
+    const category = new Map(((events || []) as any[]).map((e) => [String(e.code).toUpperCase(), String(e.category || '')]));
+    const out: Record<string, { vtu?: any; national?: any }> = {};
+    for (const r of (recs || []) as any[]) {
+      const code = String(r.event_code).toUpperCase();
+      const rec = { mark: formatRecordMark(category.get(code) || '', Number(r.mark)), holder: r.holder ?? null, college: r.college ?? null, year: r.year ?? null };
+      out[code] = out[code] || {};
+      if (r.kind === 'VTU') out[code].vtu = rec;
+      else if (r.kind === 'NATIONAL') out[code].national = rec;
+    }
+    return res.json({ records: out });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }

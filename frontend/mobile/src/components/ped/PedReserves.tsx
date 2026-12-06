@@ -12,44 +12,57 @@ export function deadlineText(deadline: string | null, open: boolean): string {
   return `Change until ${fmtTime(deadline)}, ${fmtDay(deadline)}`;
 }
 
+// The 'Athlete going out' choice meaning nobody goes out: the reserve is added (college has < 2)
+const ADD = '__add__';
+
 const who = (a: { name: string; bib: number | null }) => (a.bib != null ? `${a.name} (#${a.bib})` : a.name);
 
 function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () => void; onDone: () => void }) {
   const { call } = usePedSession();
-  const [outId, setOutId] = useState<string | null>(event.entries.length === 1 ? event.entries[0].id : null);
-  const [inId, setInId] = useState<string | null>(event.reserves.length === 1 ? event.reserves[0].id : null);
-  const [giveUp, setGiveUp] = useState<string | null>(null);
+  // VTU allows 2 per college per event: below 2 the reserve is added, nobody has to go out
+  const canAdd = event.entries.length < 2;
+  // A reserve always gives up one of their own events; with only one still open it is preselected
+  const defaultGiveUp = (id: string | null) => {
+    const open = event.reserves.find((a) => a.id === id)?.regulars.filter((r) => r.open) || [];
+    return open.length === 1 ? open[0].id : null;
+  };
+  const firstIn = event.reserves.length === 1 ? event.reserves[0].id : null;
+  const [outId, setOutId] = useState<string | null>(canAdd ? ADD : null);
+  const [inId, setInId] = useState<string | null>(firstIn);
+  const [giveUp, setGiveUp] = useState<string | null>(defaultGiveUp(firstIn));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isAdd = canAdd && outId === ADD;
   const out = event.entries.find((a) => a.id === outId) || null;
   const res = event.reserves.find((a) => a.id === inId) || null;
-  const needsGiveUp = !!res && res.regulars.length >= 2;
+  const needsGiveUp = !!res && res.regulars.length >= 1;
   const giveUpEvent = res?.regulars.find((r) => r.id === giveUp) || null;
-  const ready = !!out && !!res && (!needsGiveUp || !!giveUpEvent);
+  const ready = (isAdd || !!out) && !!res && (!needsGiveUp || !!giveUpEvent);
+  const stays = event.entries.map((a) => a.name).join(', ');
 
   async function save() {
-    if (!out || !res) return;
+    if ((!isAdd && !out) || !res) return;
     const lines = [
-      `${res.name} runs ${event.name} in place of ${out.name}.`,
-      `${out.name} is removed from ${event.name}.`,
+      isAdd ? `${res.name} is added to ${event.name}.` : `${res.name} runs ${event.name} in place of ${out!.name}.`,
+      isAdd ? (stays ? `${stays} stays in ${event.name}.` : '') : `${out!.name} is removed from ${event.name}.`,
       !res.accredited ? `${res.name} is not accredited yet — they must be accredited before the event.` : '',
       needsGiveUp && giveUpEvent ? `${res.name} gives up ${giveUpEvent.name}.` : '',
       'This cannot be undone from the app.',
     ].filter(Boolean);
-    if (!(await confirm('Swap the reserve in?', lines.join('\n'), 'Swap'))) return;
+    if (!(await confirm(isAdd ? 'Add the reserve?' : 'Swap the reserve in?', lines.join('\n'), isAdd ? 'Add' : 'Swap'))) return;
     setSaving(true);
     setError(null);
     try {
       const r = await call<{ result: { lane: number | null; droppedReserve: string | null } }>('/ped/reserve-swap', {
         method: 'POST',
-        body: { eventId: event.id, outProfileId: out.id, reserveProfileId: res.id, giveUpEventId: needsGiveUp ? giveUp : null },
+        body: { eventId: event.id, outProfileId: isAdd ? null : out!.id, reserveProfileId: res.id, giveUpEventId: needsGiveUp ? giveUp : null },
       });
       const extra = [
         r.result.lane ? `${res.name} takes lane / order ${r.result.lane}.` : '',
-        r.result.droppedReserve ? `${out.name} has no individual event left, so their reserve entry for ${r.result.droppedReserve} was removed (Rule 36).` : '',
+        r.result.droppedReserve && out ? `${out.name} has no individual event left, so their reserve entry for ${r.result.droppedReserve} was removed (Rule 36).` : '',
       ].filter(Boolean);
-      notify('Reserve swapped in', [`${res.name} is now entered in ${event.name}.`, ...extra].join('\n'));
+      notify(isAdd ? 'Reserve added' : 'Reserve swapped in', [`${res.name} is now entered in ${event.name}.`, ...extra].join('\n'));
       onDone();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not save. Try again.');
@@ -67,7 +80,10 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
             <Select
               label="Athlete going out"
               value={outId}
-              options={event.entries.map((a) => ({ value: a.id, label: who(a) }))}
+              options={[
+                ...(canAdd ? [{ value: ADD, label: event.entries.length ? 'Nobody — add as 2nd entry' : 'Nobody — add as an entry', sub: stays ? `${stays} stays in` : undefined }] : []),
+                ...event.entries.map((a) => ({ value: a.id, label: who(a) })),
+              ]}
               onChange={setOutId}
             />
             <Select
@@ -80,7 +96,7 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
               }))}
               onChange={(v) => {
                 setInId(v);
-                setGiveUp(null);
+                setGiveUp(defaultGiveUp(v));
               }}
             />
             {res && !res.accredited ? (
@@ -90,19 +106,19 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
             ) : null}
             {needsGiveUp && res ? (
               <View style={{ gap: 6 }}>
-                <Muted>{res.name} already has 2 individual events. An athlete can run at most 2, so pick one to give up.</Muted>
+                <Muted>{res.name} must give up one of their own events to enter {event.name}.</Muted>
                 <Select
                   label="Event to give up"
                   value={giveUp}
                   options={res.regulars.filter((r) => r.open).map((r) => ({ value: r.id, label: r.name }))}
                   onChange={setGiveUp}
                 />
-                {res.regulars.every((r) => !r.open) ? <Muted style={{ color: colors.red }}>Both of their events are already closed for changes.</Muted> : null}
+                {res.regulars.every((r) => !r.open) ? <Muted style={{ color: colors.red }}>Their events are already closed for changes.</Muted> : null}
               </View>
             ) : null}
             {error ? <Text style={s.error}>{error}</Text> : null}
-            {needsGiveUp && res && !giveUpEvent ? <Muted style={{ color: colors.amber }}>Choose the event to give up, then tap Swap in.</Muted> : null}
-            <Button title="Swap in" variant="gold" onPress={save} loading={saving} disabled={!ready} />
+            {needsGiveUp && res && !giveUpEvent ? <Muted style={{ color: colors.amber }}>Choose the event to give up, then tap {isAdd ? 'Add reserve' : 'Swap in'}.</Muted> : null}
+            <Button title={isAdd ? 'Add reserve' : 'Swap in'} variant="gold" onPress={save} loading={saving} disabled={!ready} />
             <Button title="Cancel" variant="ghost" onPress={onClose} />
           </ScrollView>
         </Pressable>
@@ -122,7 +138,7 @@ export function PedReserves({ data, gender, onChanged }: { data: PedEntries | nu
       <Card style={{ gap: 6 }}>
         <Text style={s.title}>Bring a reserve into an event</Text>
         <Muted>
-          Until 10 PM the day before the event. The reserve takes the athlete&apos;s place (and lane, if heats are drawn). An athlete can be in at most 2 individual events — a reserve who already has 2 must give one up.
+          Until 10 PM the day before the event. Your college can have 2 athletes in an event: if it has fewer, the reserve is added and nobody goes out; if it has 2, the reserve takes one athlete&apos;s place (and lane, if heats are drawn). The reserve always gives up one of their own events.
         </Muted>
       </Card>
 
@@ -147,7 +163,7 @@ export function PedReserves({ data, gender, onChanged }: { data: PedEntries | nu
               </Text>
             </Text>
           ))}
-          {e.open && e.entries.length > 0 ? <Button title="Swap reserve in" icon="refresh" variant="secondary" onPress={() => setSwapping(e)} /> : null}
+          {e.open ? <Button title={e.entries.length < 2 ? 'Bring reserve in' : 'Swap reserve in'} icon="refresh" variant="secondary" onPress={() => setSwapping(e)} /> : null}
         </Card>
       ))}
 

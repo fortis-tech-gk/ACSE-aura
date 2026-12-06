@@ -28,6 +28,10 @@ export default function MoreScreen() {
       </Pressable>
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" onPress={() => router.push('/order-of-events')} />
+      </Card>
+
+      <Card style={{ padding: 0, overflow: 'hidden' }}>
         <ListRow icon="rules" title="Rules & Code of Conduct" subtitle="Meet rules, dress code, hostel and discipline" onPress={() => router.push('/rules')} />
         <View style={s.divider} />
         <ListRow icon="support" title="Technical Help" subtitle="Report any problem with this app" onPress={() => router.push('/help')} />

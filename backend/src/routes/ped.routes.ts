@@ -22,7 +22,8 @@ import {
  *
  *   GET  /api/ped/me                      college + its squads
  *   GET  /api/ped/entries?gender=         athletes, individual events (entries + reserves), relay teams, deadlines
- *   POST /api/ped/reserve-swap            { eventId, outProfileId, reserveProfileId, giveUpEventId? }
+ *   POST /api/ped/reserve-swap            { eventId, outProfileId?, reserveProfileId, giveUpEventId? }
+ *                                         (no outProfileId: the reserve is ADDED while the college has < 2 in the event)
  *   POST /api/ped/relay-runners           { relayTeamId, runnerIds: [leg1, leg2, leg3, leg4] }
  *   GET  /api/ped/attendance?gender=      every heat with the squad's athletes: call room state per athlete
  *   GET  /api/ped/results?gender=         finished heats: the squad's marks and places
@@ -94,6 +95,7 @@ async function startedEvents(eventIds: string[]): Promise<Set<string>> {
 function dbError(res: Response, error: any) {
   const msg = String(error?.message || 'Could not save the change.');
   if (error?.hint === 'GIVE_UP_REQUIRED') return res.status(409).json({ error: msg, code: 'GIVE_UP_REQUIRED' });
+  if (error?.hint === 'OUT_REQUIRED') return res.status(409).json({ error: msg, code: 'OUT_REQUIRED' });
   // Connection / timeout problems are "try again" (503), not a refused change
   if (isTransientDbError(error)) return sendDbError(res, error);
   return res.status(400).json({ error: msg });
@@ -231,18 +233,20 @@ pedRouter.get('/entries', async (req: AuthenticatedRequest, res: Response) => {
 });
 
 /**
- * POST /api/ped/reserve-swap  { eventId, outProfileId, reserveProfileId, giveUpEventId? }
+ * POST /api/ped/reserve-swap  { eventId, outProfileId?, reserveProfileId, giveUpEventId? }
+ * No outProfileId: the reserve is added as an extra entry (allowed while the college has fewer
+ * than 2 athletes in the event). The reserve always gives up one of their own events (0074).
  */
 pedRouter.post('/reserve-swap', async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { eventId, outProfileId, reserveProfileId, giveUpEventId } = req.body || {};
-    if (!eventId || !outProfileId || !reserveProfileId) {
-      return res.status(400).json({ error: 'Choose the event, the athlete going out and the reserve coming in.' });
+    if (!eventId || !reserveProfileId) {
+      return res.status(400).json({ error: 'Choose the event and the reserve coming in.' });
     }
     const { data, error } = await supabase.rpc('ped_swap_reserve', {
       p_college_id: req.user!.collegeId,
       p_event_id: eventId,
-      p_out_profile_id: outProfileId,
+      p_out_profile_id: outProfileId || null,
       p_reserve_profile_id: reserveProfileId,
       p_give_up_event_id: giveUpEventId || null,
     });
@@ -253,14 +257,16 @@ pedRouter.post('/reserve-swap', async (req: AuthenticatedRequest, res: Response)
     const r: any = data || {};
     sendPushToProfiles([reserveProfileId], {
       title: `✅ You are in: ${r.event}`,
-      body: `Your college PED entered you in ${r.event} in place of ${r.out}.${r.gaveUp ? ` You no longer run ${r.gaveUp}.` : ''} Check your events in the app.`,
+      body: `Your college PED entered you in ${r.event}${r.out ? ` in place of ${r.out}` : ''}.${r.gaveUp ? ` You no longer run ${r.gaveUp}.` : ''} Check your events in the app.`,
       data: { kind: 'schedule-changed' },
     }).catch(() => {});
-    sendPushToProfiles([outProfileId], {
-      title: `Removed from ${r.event}`,
-      body: `Your college PED replaced you in ${r.event} with ${r.in}.`,
-      data: { kind: 'schedule-changed' },
-    }).catch(() => {});
+    if (outProfileId) {
+      sendPushToProfiles([outProfileId], {
+        title: `Removed from ${r.event}`,
+        body: `Your college PED replaced you in ${r.event} with ${r.in}.`,
+        data: { kind: 'schedule-changed' },
+      }).catch(() => {});
+    }
     return res.json({ success: true, result: data });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
