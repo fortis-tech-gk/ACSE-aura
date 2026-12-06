@@ -83,7 +83,7 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
 
   return (
     <Sheet onClose={onClose} cream>
-      <div style={s.sheetTitle}>Swap reserve · {event.name}</div>
+      <div style={s.sheetTitle}>{isAdd ? 'Add reserve' : 'Swap reserve'} · {event.name}</div>
       <Select
         label="Athlete going out"
         value={outId}

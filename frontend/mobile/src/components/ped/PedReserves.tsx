@@ -76,7 +76,7 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
       <Pressable style={s.backdrop} onPress={onClose} accessibilityLabel="Close">
         <Pressable style={s.sheet} onPress={() => {}}>
           <ScrollView contentContainerStyle={{ gap: 14 }} keyboardShouldPersistTaps="handled">
-            <Text style={s.sheetTitle}>Swap reserve · {event.name}</Text>
+            <Text style={s.sheetTitle}>{isAdd ? 'Add reserve' : 'Swap reserve'} · {event.name}</Text>
             <Select
               label="Athlete going out"
               value={outId}
