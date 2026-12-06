@@ -1,0 +1,11 @@
+{
+  "_note": "Day 1 (7 Dec) fixes to the vendor's start list, see docs/Day-1/Day1_StartList_Corrections_for_Marudhu.xlsx",
+  "team_colleges": {"100009": "PESITM", "100064": "PESITM", "100106": "CITKR", "100148": "RVCE"},
+  "add": [
+    {"event": "800M-W", "group": 8, "order": 1, "bib": 2569, "note": "reserve in, 6 Dec"},
+    {"event": "4X100M-M", "group": 9, "order": 1, "college": "RVCE"}
+  ],
+  "events": [
+    {"event": "JT-W", "entries": [2162, 2168, 2009, 2021, 2049, 2059, 2128, 2159, 2160, 2193, 2195, 2210, 2145, 2149, 2261, 2238, 2248, 2234, 2235, 2315, 2344, 2345, 2369, 2377, 2378, 2401, 2354, 2363, 2416, 2522, 2533, 2564, 2622, 2624, 2632, 2612]}
+  ]
+}

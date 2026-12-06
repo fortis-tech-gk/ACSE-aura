@@ -24,11 +24,18 @@ const NOT_OPEN = ['SCHEDULED', 'DELAYED'];
 const CLOSED = ['ON_TRACK', 'IN_PROGRESS'];
 const FINISHED = ['COMPLETED', 'OFFICIAL'];
 
-type HeatState = { id: string; event_id: string; status: string; call_room_closed_at: string | null };
+type HeatState = { id: string; event_id: string; status: string; call_room_closed_at: string | null; stage?: string; premade?: boolean };
 
 async function heatState(heatId: string): Promise<HeatState | null> {
-  const { data } = await supabase.from('heats').select('id, event_id, status, call_room_closed_at').eq('id', heatId).maybeSingle();
+  const { data } = await supabase.from('heats').select('id, event_id, status, call_room_closed_at, stage, premade').eq('id', heatId).maybeSingle();
   return (data as HeatState) || null;
+}
+
+/** Start-list heat closed early: copy the event roll call (present, reserves, scratches) into it first */
+async function syncPremade(heat: HeatState, officialId: string | null) {
+  if (!heat.premade || !heat.stage) return null;
+  const { error } = await supabase.rpc('sync_premade_heats', { p_event_id: heat.event_id, p_stage: heat.stage, p_official_id: officialId });
+  return error;
 }
 
 async function heatStateOfEntry(heatAthleteId: string): Promise<HeatState | null> {
@@ -94,6 +101,8 @@ callRoomRouter.post('/override-close', requireRole(['meet_admin', 'referee']), a
     }
     await clearLoginFailures('pin', key);
 
+    const syncErr = await syncPremade(heat, official.id);
+    if (syncErr) return sendDbError(res, syncErr);
     const { data, error } = await supabase.rpc('advance_heat_to_track', { p_heat_id: heatId, p_official_id: official.id });
     if (error) return sendDbError(res, error);
     await supabase
@@ -413,12 +422,14 @@ callRoomRouter.post('/advance/:heatId', async (req: AuthenticatedRequest, res: R
     const { heatId } = req.params;
     const heat = await heatState(heatId);
     if (!heat) return res.status(404).json({ error: 'Heat not found.' });
-    if (req.user!.role !== 'meet_admin' && heat.status !== 'CALL_ROOM') {
+    if (req.user!.role !== 'meet_admin' && heat.status !== 'CALL_ROOM' && !(heat.premade && NOT_OPEN.includes(heat.status))) {
       return res.status(409).json({
         error: NOT_OPEN.includes(heat.status) ? 'Open the call room first.' : 'The call room for this heat is already closed.',
       });
     }
 
+    const syncErr = await syncPremade(heat, req.user!.entityId);
+    if (syncErr) return sendDbError(res, syncErr);
     const { data, error } = await supabase.rpc('advance_heat_to_track', {
       p_heat_id: heatId,
       p_official_id: req.user!.entityId,

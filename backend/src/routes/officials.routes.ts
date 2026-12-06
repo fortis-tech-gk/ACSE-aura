@@ -51,7 +51,7 @@ officialsRouter.get(
           supabase
             .from('heats')
             .select(
-              'id, event_id, stage, heat_number, status, wind_reading, schedule_item_id, events(id, name, code, gender, category, measurement_unit), heat_athletes(id, call_room_reported)'
+              'id, event_id, stage, heat_number, status, wind_reading, schedule_item_id, premade, events(id, name, code, gender, category, measurement_unit), heat_athletes(id, call_room_reported)'
             )
             .order('id')
             .range(from, to) as any
@@ -97,6 +97,7 @@ officialsRouter.get(
             stage: h.stage,
             heatNumber: h.heat_number,
             status: h.status,
+            premade: !!h.premade,
             wind: h.wind_reading,
             startAt,
             callRoomAt,

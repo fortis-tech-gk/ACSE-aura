@@ -6,7 +6,7 @@ import { RollCall } from '@/components/officials/RollCall';
 import { SyncPill } from '@/components/officials/ScanPanel';
 import { AppHeader, Screen, colors } from '@/components/ui';
 
-/** Event roll call (first round): everyone reports, then the call room prepares the heats */
+/** Event roll call (first round): everyone reports; the start-list heats close at the start time */
 export default function RollCallScreen() {
   const { eventId, stage, title } = useLocalSearchParams<{ eventId: string; stage?: string; title?: string }>();
   const { status, staff, pendingCount, sessionExpired, syncing } = useOfficialSession();

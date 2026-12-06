@@ -27,6 +27,7 @@ import { cateringRouter } from './routes/catering.routes';
 import { officialsRouter } from './routes/officials.routes';
 import { pedRouter } from './routes/ped.routes';
 import { runPedReminderTick } from './utils/ped-alerts';
+import { runStartListTick } from './utils/start-list';
 
 dotenv.config();
 
@@ -192,7 +193,8 @@ app.post('/api/internal/ped-alerts/tick', async (req: Request, res: Response) =>
     return res.status(403).json({ error: 'Forbidden' });
   }
   try {
-    return res.json({ success: true, ...(await runPedReminderTick()) });
+    const startList = await runStartListTick().catch((err) => ({ error: err?.message }));
+    return res.json({ success: true, ...(await runPedReminderTick()), startList });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
@@ -218,6 +220,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 // time). Off elsewhere, so a laptop pointed at a real database never sends real pushes.
 if (process.env.NODE_ENV === 'production' || process.env.PED_ALERT_TIMER === '1') {
   const pedTimer = setInterval(() => {
+    runStartListTick().catch((err) => console.warn('Start-list tick failed:', err?.message));
     runPedReminderTick().catch((err) => console.warn('PED alert tick failed:', err?.message));
   }, 60_000);
   pedTimer.unref();

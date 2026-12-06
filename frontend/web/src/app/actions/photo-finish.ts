@@ -69,7 +69,7 @@ export async function saveManualHeatAction(
 
   const { data: existing } = await supabaseAdmin
     .from('heats')
-    .select('id, status, schedule_item_id, heat_athletes(id, track_results(id))')
+    .select('id, status, premade, schedule_item_id, heat_athletes(id, track_results(id))')
     .eq('event_id', eventId)
     .eq('stage', stage)
     .eq('heat_number', hn)
@@ -96,9 +96,14 @@ export async function saveManualHeatAction(
   if (prevStage && prevHeats.some((h: any) => !DONE.includes(h.status))) {
     return { success: false, error: `Finish every heat of the previous round first (the referee presses Finish heat), so the qualifiers are known.` };
   }
-  const qualifiedKeys = new Set<string>(
-    prevHeats.flatMap((h: any) => (h.heat_athletes || []).filter((a: any) => a.qualified_as).map((a: any) => String(a.profile_id || a.relay_team_id)))
+  // The vendor decides who goes through (6-12-2026): anyone who ran in the previous round may be
+  // placed, not only our Q / q marks
+  const ranKeys = new Set<string>(
+    prevHeats.flatMap((h: any) => (h.heat_athletes || []).map((a: any) => String(a.profile_id || a.relay_team_id)))
   );
+  // A start-list heat (premade, migration 0077) still waiting for its roll call: lanes change, it stays
+  // waiting, and the roll call decides who is present at the start time
+  const keepPremade = !!existing && (existing as any).premade && (existing as any).status === 'SCHEDULED';
 
   // First round: if the call room took a roll call, only those marked present may run
   const { data: rollCall } = await supabaseAdmin
@@ -112,8 +117,8 @@ export async function saveManualHeatAction(
     : null;
   /** Problem with this entrant for this round, or null */
   const roundCheck = (key: string, label: string): string | null => {
-    if (prevStage && !qualifiedKeys.has(key)) return `${label} did not qualify (Q or q) from the ${prevStage.toLowerCase().replace('_', '-')}.`;
-    if (!prevStage && presentKeys && !presentKeys.has(key)) return `${label} is not marked present on the call room roll call.`;
+    if (prevStage && !ranKeys.has(key)) return `${label} did not run in the ${prevStage.toLowerCase().replace('_', '-')}.`;
+    if (!prevStage && presentKeys && !keepPremade && !presentKeys.has(key)) return `${label} is not marked present on the call room roll call.`;
     return null;
   };
 
@@ -244,7 +249,14 @@ export async function saveManualHeatAction(
     heatId = (h as any).id;
   }
   const { error: insErr } = await supabaseAdmin.from('heat_athletes').insert(
-    rows.map((r) => ({ heat_id: heatId, profile_id: r.profile_id, relay_team_id: r.relay_team_id, lane_number: r.lane, call_room_reported: true, call_room_reported_at: now }))
+    rows.map((r) => ({
+      heat_id: heatId,
+      profile_id: r.profile_id,
+      relay_team_id: r.relay_team_id,
+      lane_number: r.lane,
+      call_room_reported: !keepPremade,
+      call_room_reported_at: keepPremade ? null : now,
+    }))
   );
   if (insErr) {
     // Put the old lanes back so a failed save never leaves an empty heat
@@ -252,15 +264,17 @@ export async function saveManualHeatAction(
     else if (!existing) await supabaseAdmin.from('heats').delete().eq('id', heatId);
     return { success: false, error: `Nothing was changed: ${insErr.message}` };
   }
-  const { error: hErr } = await supabaseAdmin
-    .from('heats')
-    .update({
-      status: 'ON_TRACK',
-      call_room_opened_at: now,
-      call_room_closed_at: now,
-      call_room_close_note: `Manual photo finish mode: lanes typed by ${admin.displayName || 'the admin'} from the vendor's heat sheet.`,
-    })
-    .eq('id', heatId);
+  const { error: hErr } = keepPremade
+    ? { error: null }
+    : await supabaseAdmin
+        .from('heats')
+        .update({
+          status: 'ON_TRACK',
+          call_room_opened_at: now,
+          call_room_closed_at: now,
+          call_room_close_note: `Manual photo finish mode: lanes typed by ${admin.displayName || 'the admin'} from the vendor's heat sheet.`,
+        })
+        .eq('id', heatId);
   if (hErr) return { success: false, error: hErr.message };
 
   await logAudit('PHOTO_FINISH_HEAT_SAVED', { eventId, event: (ev as any).name, stage, heatNumber: hn, entries: rows.length }, admin.displayName || 'Administrator');

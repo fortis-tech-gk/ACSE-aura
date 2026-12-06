@@ -71,6 +71,8 @@ export type Hostel = { id: string; name: string; gender: 'men' | 'women'; total_
 export type HeatKind = 'track' | 'relay' | 'field' | 'vertical' | 'combined';
 
 export type HeatSummary = {
+  /** Loaded from the photo finish start list (closed from the roll call at the start time) */
+  premade?: boolean;
   id: string;
   eventId: string;
   eventName: string;

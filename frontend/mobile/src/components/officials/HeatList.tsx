@@ -47,7 +47,11 @@ export function HeatList({ mode }: { mode: 'callroom' | 'referee' }) {
   const [showDone, setShowDone] = useState(false);
 
   const list = heats.filter(
-    (h) => dayKey(h.startAt) === activeDay && (showDone || (!['COMPLETED', 'OFFICIAL'].includes(h.status) && h.id !== finished))
+    (h) =>
+      dayKey(h.startAt) === activeDay &&
+      (showDone || (!['COMPLETED', 'OFFICIAL'].includes(h.status) && h.id !== finished)) &&
+      // Start-list heats are checked in on the event roll call above until it closes at the start time
+      !(mode === 'callroom' && h.premade && h.status === 'SCHEDULED')
   );
   const doneCount = heats.filter((h) => dayKey(h.startAt) === activeDay && ['COMPLETED', 'OFFICIAL'].includes(h.status)).length;
 
@@ -98,7 +102,7 @@ export function HeatList({ mode }: { mode: 'callroom' | 'referee' }) {
               ? 'Every heat on this day has its results.'
               : mode === 'callroom'
                 ? 'First rounds start with the roll call above. Semi-finals and finals appear here once they are built from the results.'
-                : 'Heats appear here once the call room has prepared them from the roll call.'}
+                : 'Heats appear here once the photo finish start list is loaded.'}
           </Muted>
         </Card>
       )}
@@ -159,13 +163,13 @@ type RollCallSummary = {
 const RC_STATE: Record<RollCallSummary['state'], { label: string; tone: 'grey' | 'blue' | 'amber' | 'green' }> = {
   NOT_OPEN: { label: 'Roll call not open', tone: 'grey' },
   OPEN: { label: 'Roll call open', tone: 'amber' },
-  DRAWN: { label: 'Heats prepared', tone: 'green' },
+  DRAWN: { label: 'Call room closed', tone: 'green' },
   UNDER_WAY: { label: 'Under way', tone: 'blue' },
 };
 
 /**
- * First rounds waiting for their roll call: everyone in the event reports, then the call room
- * prepares the heats from who is present. Shown above the per-heat call rooms (later rounds).
+ * First rounds waiting for their roll call: everyone in the event reports; at the start time the
+ * start-list heats close and whoever is not scanned in is DNS. Shown above the per-heat call rooms (later rounds).
  */
 function RollCallList({ day }: { day: string | null }) {
   const { token } = useOfficialSession();

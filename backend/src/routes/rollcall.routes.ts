@@ -16,8 +16,10 @@ import { sendDbError } from '../utils/db-error';
  *   1. The call room opens the roll call: every eligible entrant of the event is on it.
  *   2. Athletes scan in (a relay team reports when any of its runners scans). A reserve of the same
  *      college can come in for an absent athlete.
- *   3. "Prepare heats" draws the heats from the athletes who reported only and sends them straight
- *      to the referee (their call room is closed). Everyone else is DNS.
+ *   3. The heats come from the photo finish start list, loaded ahead (heats.premade, migration
+ *      0077). At the start time the API closes them (utils/start-list.ts): present on the roll call
+ *      = in their lane, everyone else DNS, and they go to the referee. The call room no longer
+ *      prepares heats (6-12-2026); /prepare is kept for combined events only.
  * Later rounds keep the per-heat call room (/api/callroom/heats/...).
  */
 export const rollCallRouter = Router();
@@ -60,7 +62,7 @@ rollCallRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
           .range(from, to) as any
       ),
       fetchAll<any>((from, to) => supabase.from('roll_calls').select('id, event_id, stage, status, num_heats, roll_call_entries(status)').order('id').range(from, to) as any),
-      fetchAll<any>((from, to) => supabase.from('heats').select('event_id, stage, status').order('id').range(from, to) as any),
+      fetchAll<any>((from, to) => supabase.from('heats').select('event_id, stage, status, premade').order('id').range(from, to) as any),
     ]);
     const scope = req.user!.role === 'meet_admin' ? [] : req.user!.scopeEventIds || [];
 
@@ -96,6 +98,7 @@ rollCallRouter.get('/', async (req: AuthenticatedRequest, res: Response) => {
         entries: entries.length,
         reported: entries.filter((e) => e.status === 'REPORTED').length,
         numHeats: rc?.num_heats ?? null,
+        premade: heats.some((h) => h.event_id === i.event_id && h.stage === i.stage && h.premade),
       };
     });
     list.sort((a, b) => (a.startAt && b.startAt ? a.startAt.localeCompare(b.startAt) : a.startAt ? -1 : b.startAt ? 1 : a.eventName.localeCompare(b.eventName)));
@@ -120,6 +123,27 @@ rollCallRouter.post('/open', async (req: AuthenticatedRequest, res: Response) =>
   }
 });
 
+/** The start-list (premade) heats of a round: heat + lane of everyone, and the round's start time */
+async function premadeRound(eventId: string, stage: string) {
+  const [{ data: heats }, { data: items }] = await Promise.all([
+    supabase.from('heats').select('heat_number, premade, heat_athletes(profile_id, relay_team_id, lane_number)').eq('event_id', eventId).eq('stage', stage),
+    supabase.from('schedule_items').select('scheduled_time, schedule_sessions(session_date)').eq('event_id', eventId).eq('stage', stage),
+  ]);
+  const placeOf = new Map<string, { heat: number; lane: number }>();
+  let premade = false;
+  for (const h of (heats || []) as any[]) {
+    if (!h.premade) continue;
+    premade = true;
+    for (const a of h.heat_athletes || []) placeOf.set(String(a.relay_team_id || a.profile_id), { heat: h.heat_number, lane: a.lane_number });
+  }
+  let startAt: string | null = null;
+  for (const i of (items || []) as any[]) {
+    const s = istIso((Array.isArray(i.schedule_sessions) ? i.schedule_sessions[0] : i.schedule_sessions)?.session_date, i.scheduled_time);
+    if (s && (!startAt || s < startAt)) startAt = s;
+  }
+  return { premade, startAt, placeOf };
+}
+
 const ENTRY_SELECT = `
   id, status, reported_at, notes, substituted_for,
   profiles!roll_call_entries_profile_id_fkey(id, sslc_name, bid_number, photo_url, squad_id, squads(colleges(name, code))),
@@ -139,7 +163,8 @@ rollCallRouter.get('/:eventId', async (req: AuthenticatedRequest, res: Response)
     if (!event) return res.status(404).json({ error: 'Event not found.' });
     const rc = await rollCallOf(eventId, stage);
     const manualHeats = await photoFinishManual(event.code);
-    if (!rc) return res.json({ event, stage, manualHeats, rollCall: null, entries: [], reserves: {} });
+    const start = await premadeRound(eventId, stage);
+    if (!rc) return res.json({ event, stage, manualHeats, ...start, rollCall: null, entries: [], reserves: {} });
 
     const { data: entries, error } = await supabase.from('roll_call_entries').select(ENTRY_SELECT).eq('roll_call_id', rc.id);
     if (error) return sendDbError(res, error);
@@ -169,8 +194,17 @@ rollCallRouter.get('/:eventId', async (req: AuthenticatedRequest, res: Response)
       }
     }
 
+    // Start-list heat and lane of each entry (a reserve who came in: the absent athlete's)
+    const places: Record<string, { heat: number; lane: number }> = {};
+    for (const r of rows) {
+      const key = r.relay_teams?.id || r.substituted_for || r.profiles?.id;
+      const own = r.profiles?.id ? start.placeOf.get(r.profiles.id) : null;
+      const p = own || (key ? start.placeOf.get(key) : null);
+      if (p) places[r.id] = p;
+    }
+
     await signPhotoFieldsDeep(rows);
-    return res.json({ event, stage, manualHeats, rollCall: rc, entries: rows, reserves });
+    return res.json({ event, stage, manualHeats, premade: start.premade, startAt: start.startAt, rollCall: rc, entries: rows, reserves, places });
   } catch (err: any) {
     return sendError(res, err);
   }
@@ -188,7 +222,7 @@ rollCallRouter.post('/scan', async (req: AuthenticatedRequest, res: Response) =>
     assertEventScope(req.user!, eventId);
     const rc = await rollCallOf(eventId, stage);
     if (!rc) return res.status(409).json({ error: 'Open the roll call first.' });
-    if (rc.status !== 'OPEN') return res.status(409).json({ error: 'The heats are already prepared. Athletes who did not report are DNS.' });
+    if (rc.status !== 'OPEN') return res.status(409).json({ error: 'The call room for this event has closed. Athletes who did not report are DNS.' });
 
     const who = await resolveAthlete(req.body);
     if (!who.ok) return res.status(who.status).json({ error: who.error });
@@ -204,6 +238,14 @@ rollCallRouter.post('/scan', async (req: AuthenticatedRequest, res: Response) =>
 
     let { data: entry } = await supabase.from('roll_call_entries').select('id, status').eq('roll_call_id', rc.id).eq('profile_id', who.athleteId).maybeSingle();
     let relayRole: string | null = null;
+    if (!entry) {
+      // Accredited after the roll call opened: add them (same as "Refresh list") and look again
+      const { data: reg } = await supabase.from('registrations').select('id').eq('profile_id', who.athleteId).eq('event_id', eventId).in('kind', ['regular', 'half_marathon']).maybeSingle();
+      if (reg) {
+        await supabase.rpc('open_roll_call', { p_event_id: eventId, p_stage: stage, p_official_id: req.user!.entityId });
+        ({ data: entry } = await supabase.from('roll_call_entries').select('id, status').eq('roll_call_id', rc.id).eq('profile_id', who.athleteId).maybeSingle());
+      }
+    }
     if (!entry) {
       const { data: member } = await supabase
         .from('relay_members')
@@ -296,6 +338,12 @@ rollCallRouter.post('/prepare', async (req: AuthenticatedRequest, res: Response)
     assertEventScope(req.user!, eventId);
     const { data: event } = await supabase.from('events').select('name, code, category, max_lanes').eq('id', eventId).maybeSingle();
     if (!event) return res.status(404).json({ error: 'Event not found.' });
+    // 6-12-2026: the heats come from the photo finish start list, not from the call room
+    if (event.category !== 'combined') {
+      return res.status(409).json({
+        error: 'The call room no longer prepares heats. The heats come from the photo finish start list; at the start time everyone not scanned in is DNS automatically.',
+      });
+    }
 
     const split = isRefereeSplitEvent(event.code);
     let plan: { referee_heats: number | null; q_per_heat: number | null; q_fastest: number | null } = { referee_heats: null, q_per_heat: null, q_fastest: null };

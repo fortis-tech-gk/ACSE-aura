@@ -1,12 +1,11 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useOfficialSession, type Outcome } from '@/lib/officials/session';
 import { useHeat } from '@/lib/officials/useHeat';
 import { useOfficialsLayout } from '@/lib/officials/layout';
 import { athleteIdFromQr } from '@/lib/officials/scan-logic';
 import { confirm, notify } from '@/lib/officials/confirm';
-import { MAX_PER_MASS_HEAT, isHeatEvent, isRefereeSplitEvent } from '@/lib/officials/heats';
 import type { AthleteRef, OpPayload } from '@/lib/officials/types';
 import { ScanPanel } from './ScanPanel';
 import { Button, Card, Muted, OfflineBanner, Pill, colors, shadow } from '@/components/ui';
@@ -29,6 +28,11 @@ type Data = {
   stage: string;
   /** Photo finish MANUAL mode for this event: attendance only, the vendor makes the heats */
   manualHeats?: boolean;
+  /** Heats loaded from the photo finish start list (6-12-2026): closed automatically at startAt */
+  premade?: boolean;
+  startAt?: string | null;
+  /** Start-list heat and lane (field: order) of each entry */
+  places?: Record<string, { heat: number; lane: number }>;
   rollCall: { id: string; status: 'OPEN' | 'DRAWN'; num_heats: number | null } | null;
   entries: Entry[];
   reserves: Record<string, { id: string; name: string; bib: number | null }[]>;
@@ -42,8 +46,10 @@ const UI: Record<Status, { label: string; tone: 'green' | 'grey' | 'red' | 'ambe
 };
 
 /**
- * Event roll call: every entrant of the event's first round reports here, then the call room
- * prepares the heats from the athletes who are present and they go straight to the referee.
+ * Event roll call: every entrant of the event's first round reports here. The heats come from the
+ * photo finish start list (the call room no longer prepares them, 6-12-2026): at the event's start
+ * time the server closes the roll call, everyone not scanned in is DNS and the heats go to the
+ * referee. Combined events still have their group prepared here.
  */
 export function RollCall({ eventId, stage }: { eventId: string; stage: string }) {
   const { submitOp, rosterIndex } = useOfficialSession();
@@ -53,17 +59,15 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
   const { data, offline, savedAt, error, reload, pending } = useHeat<Data>(tag, path, 10000);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // 800m to 10000m: what the referee decided. Empty = the suggested number
-  const [ref, setRef] = useState({ size: '', heats: '', perHeat: '', fastest: '' });
 
   const entries = useMemo(() => data?.entries || [], [data]);
   const rc = data?.rollCall || null;
   const isOpen = rc?.status === 'OPEN';
   const drawn = rc?.status === 'DRAWN';
   const field = !!data?.event.category.startsWith('field');
-  const relay = data?.event.category === 'relay';
-  const manual = !!data?.manualHeats;
-  const split = !manual && isRefereeSplitEvent(data?.event.code);
+  const combined = data?.event.category === 'combined';
+  const premade = !!data?.premade;
+  const startTime = data?.startAt ? new Date(data.startAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }) : null;
 
   /** Server status, then what is saved on the device but not sent yet */
   const statusOf = useMemo(() => {
@@ -90,17 +94,6 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
     return { present, missing, out };
   }, [entries, statusOf]);
 
-  const referee = useMemo(() => {
-    const num = (v: string, d: number) => (v === '' ? d : Number(v));
-    const size = Math.min(MAX_PER_MASS_HEAT, Math.max(1, num(ref.size, MAX_PER_MASS_HEAT)));
-    const suggestedHeats = Math.max(1, Math.ceil(counts.present / size));
-    const heats = num(ref.heats, suggestedHeats);
-    const perHeat = num(ref.perHeat, 2);
-    // The final is one race too, so it is filled up to the same limit
-    const fastest = num(ref.fastest, Math.max(0, MAX_PER_MASS_HEAT - heats * perHeat));
-    return { size, suggestedHeats, heats, perHeat, fastest };
-  }, [ref, counts.present]);
-
   const run = useCallback(
     // Call room needs the network at all times: nothing is saved on the tablet to send later
     async (op: OpPayload, queueable = false) => {
@@ -116,7 +109,7 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
     async (ref: AthleteRef): Promise<Outcome> => {
       if (!isOpen) {
         return drawn
-          ? { tone: 'red', title: 'Heats already prepared', detail: 'Athletes who did not report are DNS.', athlete: null, offline: false }
+          ? { tone: 'red', title: 'Call room closed', detail: 'Athletes who did not report are DNS.', athlete: null, offline: false }
           : { tone: 'red', title: 'Open the roll call first', detail: 'Tap "Open roll call" above.', athlete: null, offline: false };
       }
       if ('qrToken' in ref && !athleteIdFromQr(ref.qrToken)) return { tone: 'red', title: 'Not an AURA ID card', athlete: null, offline: false };
@@ -139,34 +132,20 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
     setBusy(false);
   }
 
-  async function prepareHeats() {
-    const lanes = data?.event.max_lanes || 8;
-    // 5000m and up, road and walk races are one race whatever the number (as the server draws them)
-    const oneRace = !field && !isHeatEvent(data?.event.code);
-    const heats = field || oneRace ? 1 : Math.max(1, Math.ceil(counts.present / lanes));
-    if (split) {
-      if (referee.heats < 1 || referee.heats > 20 || referee.heats > counts.present) return notify('Check the heats', 'Enter 1 to 20 heats, not more than the athletes present.');
-      const largest = Math.ceil(counts.present / referee.heats);
-      if (largest > MAX_PER_MASS_HEAT) return notify('Too many in a heat', `${counts.present} present need at least ${Math.ceil(counts.present / MAX_PER_MASS_HEAT)} heats (at most ${MAX_PER_MASS_HEAT} in a heat).`);
-      if (referee.heats > 1 && referee.perHeat + referee.fastest === 0) return notify('Check the qualifiers', 'Say how many qualify for the final.');
-    }
-    const how = split
-      ? referee.heats === 1
-        ? ' → one race (straight final)'
-        : ` → ${referee.heats} heats. Final: first ${referee.perHeat} of each heat + ${referee.fastest} fastest of the rest`
-      : field ? '' : oneRace ? ' → one race (straight final)' : ` → about ${heats} heat${heats === 1 ? '' : 's'}`;
+  /** Combined events only: one group of everyone present */
+  async function prepareGroup() {
     const msg = [
-      `${counts.present} present${how}.`,
+      `${counts.present} present → one group.`,
       counts.missing ? `${counts.missing} not reported will be DNS (did not start).` : 'Everyone on the list has reported.',
-      'The heats go straight to the referee and cannot be redrawn here.',
+      'The group goes straight to the referee and cannot be redrawn here.',
     ].join(' ');
-    if (!(await confirm('Prepare the heats?', msg, 'Prepare heats'))) return;
+    if (!(await confirm('Send the group to the referee?', msg, 'Send to referee'))) return;
     setBusy(true);
-    const r = await run({ path: '/callroom/rollcalls/prepare', body: { eventId, stage, ...(split ? { referee } : {}) }, label: 'Heats prepared' }, false);
+    const r = await run({ path: '/callroom/rollcalls/prepare', body: { eventId, stage }, label: 'Group prepared' }, false);
     setBusy(false);
     if (r.status === 'ok') {
       const res = r.data?.result || {};
-      notify('Heats prepared', `${res.num_heats ?? '?'} heat${res.num_heats === 1 ? '' : 's'} · ${res.reported ?? counts.present} ${relay ? 'teams' : 'athletes'} · ${res.dns ?? 0} DNS. Sent to the referee.`);
+      notify('Sent to the referee', `${res.reported ?? counts.present} athletes · ${res.dns ?? 0} DNS.`);
     }
   }
 
@@ -213,7 +192,7 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
             >
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.name} numberOfLines={1}>{entryName(e)}</Text>
-                <Muted style={{ fontSize: 13 }}>{[entrySub(e), e.notes].filter(Boolean).join(' · ')}</Muted>
+                <Muted style={{ fontSize: 13 }}>{[placeLabel(data.places?.[e.id], field), entrySub(e), e.notes].filter(Boolean).join(' · ')}</Muted>
               </View>
               <Pill label={ui.label} tone={ui.tone} />
             </Pressable>
@@ -259,34 +238,21 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
         <>
           <Button title="Open roll call" icon="door" variant="gold" onPress={openRollCall} loading={busy} />
           <Muted style={{ fontSize: 13 }}>
-            Every athlete entered in this event comes to the call room and scans in. When the last call is done, tap &ldquo;Prepare heats&rdquo;: the heats are drawn from the athletes who are present and go straight to the referee.
+            Every athlete entered in this event comes to the call room and scans in. The heats come from the photo finish start list.
+            {startTime ? ` At ${startTime} (start time) everyone not scanned in becomes DNS automatically and the heats go to the referee.` : ''}
           </Muted>
         </>
       )}
-      {isOpen && split && (
-        <Card style={{ gap: 10 }}>
-          <Text style={s.name}>Referee&rsquo;s decision</Text>
-          <View style={s.counts}>
-            <NumberBox label={`Per heat (max ${MAX_PER_MASS_HEAT})`} value={ref.size} suggested={MAX_PER_MASS_HEAT} onChange={(v) => setRef((r) => ({ ...r, size: v && String(Math.min(MAX_PER_MASS_HEAT, Number(v))), heats: '' }))} />
-            <NumberBox label="Heats" value={ref.heats} suggested={referee.suggestedHeats} onChange={(v) => setRef((r) => ({ ...r, heats: v }))} />
-            {referee.heats > 1 && (
-              <>
-                <NumberBox label="First of each heat" value={ref.perHeat} suggested={referee.perHeat} onChange={(v) => setRef((r) => ({ ...r, perHeat: v }))} />
-                <NumberBox label="Fastest of the rest" value={ref.fastest} suggested={referee.fastest} onChange={(v) => setRef((r) => ({ ...r, fastest: v }))} />
-              </>
-            )}
-          </View>
-          <Muted style={{ fontSize: 13 }}>Confirm these with the referee. They cannot be changed here after the heats are prepared.</Muted>
-        </Card>
-      )}
       {isOpen && (
         <View style={s.buttons}>
-          {manual ? (
-            <Muted style={{ fontSize: 13, flexBasis: '100%' }}>
-              Photo finish MANUAL mode: only mark attendance here ({counts.present} present). The photo finish team makes the heats and the admin types them in.
-            </Muted>
+          {combined ? (
+            <Button title={`Send group to referee (${counts.present} present)`} variant="primary" onPress={prepareGroup} loading={busy} disabled={counts.present === 0} style={{ flexGrow: 1 }} />
           ) : (
-            <Button title={`Prepare heats (${counts.present} present)`} variant="primary" onPress={prepareHeats} loading={busy} disabled={counts.present === 0} style={{ flexGrow: 1 }} />
+            <Muted style={{ fontSize: 13, flexBasis: '100%' }}>
+              {premade
+                ? `Heats from the photo finish start list. Scan everyone in (${counts.present} present). ${startTime ? `At ${startTime}` : 'At the start time'} everyone not scanned in becomes DNS automatically and the heats go to the referee.`
+                : `The photo finish start list for this event is not loaded yet. Keep scanning (${counts.present} present) and tell the meet office.`}
+            </Muted>
           )}
           <Button title="Refresh list" variant="secondary" onPress={openRollCall} loading={busy} />
         </View>
@@ -294,7 +260,7 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
       {drawn && (
         <Card style={{ backgroundColor: colors.greenSoft, borderColor: colors.greenSoft, gap: 8 }}>
           <Text style={{ color: colors.green, fontWeight: '800' }}>
-            Heats prepared{rc?.num_heats ? ` (${rc.num_heats})` : ''} and sent to the referee. Athletes who did not report are DNS.
+            Call room closed{rc?.num_heats ? ` · ${rc.num_heats} heat${rc.num_heats === 1 ? '' : 's'}` : ''} with the referee. Athletes who did not report are DNS.
           </Text>
           <Button title="Back to the call room list" variant="secondary" onPress={() => router.back()} />
         </Card>
@@ -337,21 +303,9 @@ function entrySub(e: Entry): string {
   return [e.relay_teams?.squads?.colleges?.name, runners.join(', ')].filter(Boolean).join(' · ');
 }
 
-function NumberBox({ label, value, suggested, onChange }: { label: string; value: string; suggested: number; onChange: (v: string) => void }) {
-  return (
-    <View style={s.count}>
-      <TextInput
-        value={value}
-        onChangeText={(t) => onChange(t.replace(/[^0-9]/g, '').slice(0, 3))}
-        placeholder={String(suggested)}
-        placeholderTextColor={colors.muted}
-        keyboardType="number-pad"
-        style={[s.countN, s.numberInput]}
-        accessibilityLabel={label}
-      />
-      <Text style={[s.countL, { textAlign: 'center' }]}>{label}</Text>
-    </View>
-  );
+function placeLabel(p: { heat: number; lane: number } | undefined, field: boolean): string | null {
+  if (!p) return null;
+  return field ? `Order ${p.lane}` : `Heat ${p.heat} · Lane ${p.lane}`;
 }
 
 function Chip({ label, onPress }: { label: string; onPress: () => void }) {
@@ -380,7 +334,6 @@ const s = StyleSheet.create({
   count: { flex: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 10, alignItems: 'center', ...shadow },
   countN: { fontSize: 22, fontWeight: '900' },
   countL: { fontSize: 11, fontWeight: '800', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  numberInput: { alignSelf: 'stretch', textAlign: 'center', color: colors.navy, paddingVertical: 4, backgroundColor: '#fffbea' },
   entry: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 16, fontWeight: '800', color: colors.text },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
