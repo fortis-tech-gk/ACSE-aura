@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { STALE_PENDING_MS, useOfficialSession } from '@/lib/officials/session';
 import { MEALS, countMeals, currentMeal, istDate } from '@/lib/officials/scan-logic';
@@ -78,7 +78,11 @@ export default function OfficialsHome() {
       <StalePendingBanner />
 
       {staff.role === 'food_volunteer' && <FoodDesk token={token} />}
-      {staff.role === 'warden' && <WardenDesk token={token} />}
+      {staff.role === 'warden' && (
+        <Card>
+          <Muted>Hostel check-in is not used at this meet: accommodation is handled manually. Log out and choose another duty.</Muted>
+        </Card>
+      )}
       {staff.role === 'accreditation_volunteer' && <AccreditationDesk token={token} />}
       {staff.role === 'call_room_official' && <HeatList mode="callroom" />}
       {staff.role === 'referee' && <HeatList mode="referee" />}
@@ -88,9 +92,9 @@ export default function OfficialsHome() {
         </Card>
       )}
 
-      {['food_volunteer', 'warden', 'accreditation_volunteer'].includes(staff.role) && <RosterNote count={roster.length} at={rosterAt} />}
+      {['food_volunteer', 'accreditation_volunteer'].includes(staff.role) && <RosterNote count={roster.length} at={rosterAt} />}
       {/* Every duty that scans ID cards shows the athlete's photo, so it needs them offline */}
-      {['food_volunteer', 'warden', 'accreditation_volunteer', 'call_room_official'].includes(staff.role) && <PhotoSaver />}
+      {['food_volunteer', 'accreditation_volunteer', 'call_room_official'].includes(staff.role) && <PhotoSaver />}
     </Screen>
   );
 }
@@ -187,60 +191,6 @@ function FoodDesk({ token }: { token: string | null }) {
   );
 }
 
-function WardenDesk({ token }: { token: string | null }) {
-  const { submit, hostels } = useOfficialSession();
-  const [hostelId, setHostelId] = useState<string | null>(null); // null = the hostel allotted to the college
-  const [room, setRoom] = useState('');
-  const { data, reload } = useStats<{ checkedInAthletes: number; totalAthletes: number; menCheckedIn: number; womenCheckedIn: number }>(
-    '/accommodation/stats',
-    token
-  );
-
-  const onScan = useCallback(
-    async (ref: AthleteRef) => {
-      const out = await submit({ kind: 'checkin', ref, hostelId: hostelId || undefined, room });
-      if (out.tone !== 'red') setRoom('');
-      reload();
-      return out;
-    },
-    [submit, hostelId, room, reload]
-  );
-
-  const controls = (
-      <Card style={{ gap: 10 }}>
-        <SectionLabel>Hostel</SectionLabel>
-        <View style={s.chips}>
-          <HostelChip label="Allotted to college" active={hostelId === null} onPress={() => setHostelId(null)} />
-          {hostels.map((h) => (
-            <HostelChip key={h.id} label={`${h.name} (${h.available} free)`} active={hostelId === h.id} onPress={() => setHostelId(h.id)} />
-          ))}
-        </View>
-        <TextInput
-          value={room}
-          onChangeText={setRoom}
-          placeholder="Room no. (optional)"
-          placeholderTextColor="#94a3b8"
-          style={s.input}
-          maxLength={20}
-          accessibilityLabel="Room number"
-        />
-      </Card>
-  );
-
-  return (
-    <DeskLayout
-      controls={controls}
-      scanner={(l) => <ScanPanel onScan={onScan} hint="Scan ID card to check in" {...l} />}
-      stats={
-        <View style={s.stats}>
-          <Stat label="Checked in" value={data ? `${data.checkedInAthletes}/${data.totalAthletes}` : '—'} />
-          <Stat label="Men" value={data ? String(data.menCheckedIn) : '—'} />
-          <Stat label="Women" value={data ? String(data.womenCheckedIn) : '—'} />
-        </View>
-      }
-    />
-  );
-}
 
 function AccreditationDesk({ token }: { token: string | null }) {
   const { submit } = useOfficialSession();
@@ -301,13 +251,6 @@ function DeskLayout({
   );
 }
 
-function HostelChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: active }} style={[s.hChip, active && s.chipActive]}>
-      <Text style={[s.hChipText, active && s.chipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 const s = StyleSheet.create({
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -319,9 +262,6 @@ const s = StyleSheet.create({
   chipActive: { borderColor: colors.navy, backgroundColor: colors.navy },
   chipText: { fontSize: 14, fontWeight: '800', color: colors.muted },
   chipTextActive: { color: colors.goldBright },
-  hChip: { maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.border },
-  hChipText: { fontSize: 13, fontWeight: '700', color: colors.muted },
-  input: { minHeight: 50, borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, paddingHorizontal: 14, fontSize: 16, fontWeight: '700', color: colors.text, backgroundColor: '#fffdf8' },
   stats: { flexDirection: 'row', gap: 8 },
   wideRow: { flexDirection: 'row', gap: 18, alignItems: 'flex-start' },
 });
