@@ -415,3 +415,6 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-12-04 | Website | staging + production | `2e24a75` | public schedule call rooms 45 min; admin schedule lists the combined-event slots |
 | 2026-12-06 | Athletes app | staging + production | OTA `20a2057` | March Past Order screen (More + PED home); update groups `97ecb4b9` (staging), `77235a6e` (production) |
 | 2026-12-06 | Website | staging + production | `e66579b` | `/athlete/march-past` (More + PED page); API and database unchanged (API `aura-api-00045-s85` / `aura-api-staging-00045-pqj` already have `f357d10`, 0075 on both) |
+| 2026-12-06 | Database | staging + production | 0076 | relay runners open until 1 h before the relay's call room (reserves still 22:00 the day before); prod history row inserted |
+| 2026-12-06 | API | staging + production | `d3bc9ec` | production `aura-api-00046-ck6` with `--meet`; staging `aura-api-staging-00046-hd9` (min 1 restored → `00047-j2b`) |
+| 2026-12-06 | Website + Athletes app | staging + production | `d3bc9ec` | PED relay hint text; OTA groups `afd3dae9` (staging), `8bd38746` (production) |
