@@ -137,7 +137,7 @@ export function PedRelays({ data, onChanged }: { data: PedEntries | null; gender
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <Card gap={6}>
         <div style={s.title}>Choose the running 4</div>
-        <Muted>Until 10 PM the day before the relay. Pick the 4 runners and their legs; the rest stay as reserves.</Muted>
+        <Muted>Until 1 hour before the relay's call room time. Pick the 4 runners and their legs; the rest stay as reserves.</Muted>
       </Card>
 
       <SectionLabel>RELAY TEAMS</SectionLabel>

@@ -29,8 +29,9 @@ import {
  *   GET  /api/ped/results?gender=         finished heats: the squad's marks and places
  *   POST/DELETE /api/ped/push-token       register this phone for PED alerts
  *
- * Reserve swaps and relay runners close at 22:00 IST the day before the event (enforced in the
- * database: ped_swap_reserve / ped_set_relay_runners, migration 0053).
+ * Reserve swaps close at 22:00 IST the day before the event; relay runners stay open until 1 hour
+ * before the relay's call room time (enforced in the database: ped_change_deadline, migrations
+ * 0053 + 0076).
  */
 export const pedRouter = Router();
 pedRouter.use(authenticate);
@@ -64,20 +65,45 @@ async function squadOf(collegeId: string, gender: Gender): Promise<{ id: string;
   return (data as any) || null;
 }
 
-/** 22:00 IST the day before the event's first scheduled session (null: not on the schedule yet) */
+/** Same fallback as the call room reminders when a schedule item has no call room time */
+const DEFAULT_CALL_ROOM_LEAD_MIN = 45;
+
+/**
+ * When PED changes close (null: not on the schedule yet). Mirrors ped_change_deadline() (0076):
+ *  - individual events (reserve swaps): 22:00 IST the day before the event's first session
+ *  - relays (runners / legs): 1 hour before the call room time of the relay's first round
+ */
 async function deadlines(eventIds: string[]): Promise<Map<string, string | null>> {
   const out = new Map<string, string | null>(eventIds.map((id) => [id, null]));
   if (!eventIds.length) return out;
-  const { data } = await supabase.from('schedule_items').select('event_id, schedule_sessions ( session_date )').in('event_id', eventIds);
-  const first = new Map<string, string>();
+  const { data } = await supabase
+    .from('schedule_items')
+    .select('event_id, scheduled_time, call_room_time, events ( category ), schedule_sessions ( session_date )')
+    .in('event_id', eventIds);
+  const firstDate = new Map<string, string>();
+  const firstCallRoom = new Map<string, number>();
+  const relays = new Set<string>();
   for (const r of (data || []) as any[]) {
-    const d = one(r.schedule_sessions as any) as any;
-    const date: string | undefined = d?.session_date;
+    const date: string | undefined = (one(r.schedule_sessions as any) as any)?.session_date;
     if (!date) continue;
-    const cur = first.get(r.event_id);
-    if (!cur || date < cur) first.set(r.event_id, date);
+    if ((one(r.events as any) as any)?.category === 'relay') {
+      relays.add(r.event_id);
+      const t = (v: any) => (v ? String(v).slice(0, 8).padEnd(8, ':00') : null);
+      const cr = t(r.call_room_time);
+      const st = t(r.scheduled_time);
+      let ms = cr ? new Date(`${date}T${cr}+05:30`).getTime() : NaN;
+      if (isNaN(ms) && st) ms = new Date(`${date}T${st}+05:30`).getTime() - DEFAULT_CALL_ROOM_LEAD_MIN * 60000;
+      if (!isNaN(ms) && (!firstCallRoom.has(r.event_id) || ms < firstCallRoom.get(r.event_id)!)) firstCallRoom.set(r.event_id, ms);
+    }
+    const cur = firstDate.get(r.event_id);
+    if (!cur || date < cur) firstDate.set(r.event_id, date);
   }
-  for (const [eventId, date] of first) {
+  for (const [eventId, date] of firstDate) {
+    if (relays.has(eventId)) {
+      const ms = firstCallRoom.get(eventId);
+      out.set(eventId, ms != null ? new Date(ms - 60 * 60000).toISOString() : null);
+      continue;
+    }
     const prev = new Date(`${date}T00:00:00Z`);
     prev.setUTCDate(prev.getUTCDate() - 1);
     out.set(eventId, `${prev.toISOString().slice(0, 10)}T22:00:00+05:30`);
