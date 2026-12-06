@@ -141,8 +141,8 @@ export const OFFICIAL_CHAMPIONSHIP_RULES = [
   },
   {
     num: 10,
-    title: 'Strict Call Room Reporting (30 Mins)',
-    text: 'All athletes are strictly informed to report in the Call Room 30 minutes prior to their respective event without fail. Failure to report results in automatic scratching.',
+    title: 'Strict Call Room Reporting (30 / 90 Mins)',
+    text: 'All athletes are strictly informed to report in the Call Room 30 minutes before track events and 90 minutes before field events without fail. Failure to report results in automatic scratching.',
   },
   {
     num: 11,
@@ -151,8 +151,8 @@ export const OFFICIAL_CHAMPIONSHIP_RULES = [
   },
   {
     num: 12,
-    title: 'Half Marathon & Walk Race 3-Lap Overlap Rule',
-    text: 'In the 21km Half Marathon and 20km Walk Race, if any athlete lags more than 3 laps behind the leaders, they will be asked to stop and vacate the track to save time and prevent overlapping confusions.',
+    title: '5000m, 10,000m & Walk Race 1-Lap Overlap Rule',
+    text: 'In the 5000m, 10,000m and 20km Walk Race, if any athlete lags more than 1 lap behind the leaders, they will be asked to stop and vacate the track to save time and prevent overlapping confusions.',
   },
   {
     num: 13,

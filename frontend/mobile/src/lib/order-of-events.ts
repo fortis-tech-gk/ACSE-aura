@@ -52,13 +52,13 @@ export const ORDER_OF_EVENTS: OoeDay[] = [
     medal: MEDAL,
     rows: [
       ev(7, '6.30 am', '10,000 mtr', '', 'Final', 'Men'),
-      ev(7, '7.25 am', '10,000 mtr', '', 'Final', 'Women'),
-      ev(16, '7.30 am', 'High Jump', '', 'Trial & Final', 'Women'),
-      ev(13, '7.45 am', 'Javelin Throw', '600 gm', 'Trial & Final', 'Women'),
-      brk('9.00 am – 10.15 am · Opening Ceremony (Inauguration)'),
+      ev(7, '7.15 am', '10,000 mtr', '', 'Final', 'Women'),
+      ev(16, '7.15 am', 'High Jump', '', 'Trial & Final', 'Women'),
+      brk('10.00 am · Opening Ceremony (Inauguration)'),
       ev(4, '10.30 am', '800 mtrs', '', 'Heats', 'Men'),
       ev(4, '10.50 am', '800 mtr', '', 'Heats', 'Women'),
       ev(20, '11.15 am', '4 x 100 mtr relay', '', 'Heats', 'Men'),
+      ev(13, '11.15 am', 'Javelin Throw (Football Ground)', '600 gm', 'Trial & Final', 'Women'),
       ev(20, '11.45 am', '4 x 100 mtr relay', '', 'Heats', 'Women'),
       ev(10, '12.30 pm', '400 mtr Hurdles', '0.914 mtr', 'Heats', 'Men'),
       ev(10, '12.45 pm', '400 mtr Hurdles', '0.762 mtr', 'Heats', 'Women'),
@@ -81,12 +81,11 @@ export const ORDER_OF_EVENTS: OoeDay[] = [
     medal: MEDAL,
     rows: [
       ev(19, '6.00 am', '20,000 mtr Walk Race', '', 'Final', 'Men'),
-      ev(19, '6.15 am', '20,000 mtr Walk Race', '', 'Final', 'Women'),
+      ev(19, '6.00 am', '20,000 mtr Walk Race', '', 'Final', 'Women'),
       ev(3, '8.00 am', '400 mtr', '', 'Heats', 'Men'),
       ev(12, '8.00 am', 'Discus Throw', '2 KG', 'Trial & Final', 'Men'),
       ev(3, '8.30 am', '400 mtrs', '', 'Heats', 'Women'),
       ev(24, '8.50 am', '100 mtr', '', 'Decathlon – 1', 'Men'),
-      ev(17, '8.50 am', 'Triple Jump', '', 'Trials & Finals', 'Women'),
       ev(1, '9.00 am', '100 mtr', '', 'Heats', 'Women'),
       ev(1, '9.30 am', '100 mtr', '', 'Heats', 'Men'),
       ev(24, '9.45 am', 'Long jump', '', 'Decathlon – 2', 'Men'),
@@ -94,6 +93,7 @@ export const ORDER_OF_EVENTS: OoeDay[] = [
       ev(9, '10.10 am', '100 mtr Hurdles', '0.838 mtr', 'Heats', 'Women'),
       ev(24, '11.00 am', 'Shot Put', '7.260 KG', 'Decathlon – 3', 'Men'),
       ev(25, '11.00 am', 'High Jump', '', 'Heptathlon – 2', 'Women'),
+      ev(17, '11.15 am', 'Triple Jump', '', 'Trials & Finals', 'Women'),
       ev(1, '11.15 am', '100 mtr', '', 'Semi-Final', 'Men'),
       ev(1, '11.30 am', '100 mtr', '', 'Semi-Final', 'Women'),
       ev(9, '12.15 pm', '100 mtr Hurdles', '0.838 mtr', 'Semi-Final', 'Women'),
@@ -120,7 +120,7 @@ export const ORDER_OF_EVENTS: OoeDay[] = [
     medal: MEDAL,
     rows: [
       ev(23, '6.15 am', '21 km Half Marathon', '', 'Final', 'Men'),
-      ev(23, '6.25 am', '21 km Half Marathon', '', 'Final', 'Women'),
+      ev(23, '6.15 am', '21 km Half Marathon', '', 'Final', 'Women'),
       ev(24, '8.30 am', '110 mtr Hurdles', '', 'Decathlon – 6', 'Men'),
       ev(8, '8.45 am', '110 mtr Hurdles', '', 'Heats', 'Men'),
       ev(25, '9.00 am', 'Long Jump', '', 'Heptathlon – 5', 'Women'),
@@ -174,15 +174,15 @@ export const ORDER_OF_EVENTS: OoeDay[] = [
   },
 ];
 
-export const OOE_CALL_ROOM_NOTE = 'All the athletes are strictly informed to report in the call room 30 min prior to the respective event without fail.';
+export const OOE_CALL_ROOM_NOTE = 'All the athletes are strictly informed to report in the call room 30 min prior to the respective event (90 min for field events) without fail.';
 
 export const OOE_NOTES = [
   'Order of events and timings are subject to alteration.',
   'Heats may be reshuffled / recast.',
   'Athletes can take part in any two individual events and one relay event (4x100 / 4x400 mtrs relay). 4x400 mtrs mixed relay is a common event and any two men and women athletes of the team can take part (Leg 1 – W, Leg 2 – M, Leg 3 – W, Leg 4 – M).',
-  'Athletes should report to the Call room 30 min before the time mentioned in the Order of Events.',
+  'Athletes should report to the Call room 30 min before for the track events and 90 min before for the field events, from the time mentioned in the Order of Events.',
   'In the long distance race, the race will be stopped once the best 10 athletes complete the race; remaining runners will be asked to stop and vacate the track to save time.',
-  'In half marathon and walk race, if any athlete lags more than 3 laps, they will be asked to stop and vacate the track to save time and avoid overlapping confusions.',
+  'In 5000 mtr, 10000 mtr and walk race, if any athlete lags more than 1 lap, they will be asked to stop and vacate the track to save time and avoid overlapping confusions.',
   'Participation of all athletes and managers / coaches in the march past is compulsory and only those teams will be permitted to participate in the events.',
   'Mixed relay points will be considered for the overall championship only and not for the men / women championship.',
 ];
