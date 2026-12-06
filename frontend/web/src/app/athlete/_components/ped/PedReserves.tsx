@@ -31,10 +31,11 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
   const { call } = usePedSession();
   // VTU allows 2 per college per event: below 2 the reserve is added, nobody has to go out
   const canAdd = event.entries.length < 2;
-  // A reserve always gives up one of their own events; with only one still open it is preselected
+  // A reserve who already has 2 individual events gives one up; with only one of them still open it is preselected
   const defaultGiveUp = (id: string | null) => {
-    const open = event.reserves.find((a) => a.id === id)?.regulars.filter((r) => r.open) || [];
-    return open.length === 1 ? open[0].id : null;
+    const regs = event.reserves.find((a) => a.id === id)?.regulars || [];
+    const open = regs.filter((r) => r.open);
+    return regs.length >= 2 && open.length === 1 ? open[0].id : null;
   };
   const firstIn = event.reserves.length === 1 ? event.reserves[0].id : null;
   const [outId, setOutId] = useState<string | null>(canAdd ? ADD : null);
@@ -46,7 +47,7 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
   const isAdd = canAdd && outId === ADD;
   const out = event.entries.find((a) => a.id === outId) || null;
   const res = event.reserves.find((a) => a.id === inId) || null;
-  const needsGiveUp = !!res && res.regulars.length >= 1;
+  const needsGiveUp = !!res && res.regulars.length >= 2;
   const giveUpEvent = res?.regulars.find((r) => r.id === giveUp) || null;
   const ready = (isAdd || !!out) && !!res && (!needsGiveUp || !!giveUpEvent);
   const stays = event.entries.map((a) => a.name).join(', ');
@@ -113,9 +114,9 @@ function SwapSheet({ event, onClose, onDone }: { event: PedEvent; onClose: () =>
       ) : null}
       {needsGiveUp && res ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <Muted>{res.name} must give up one of their own events to enter {event.name}.</Muted>
+          <Muted>{res.name} already has 2 individual events. An athlete can run at most 2, so pick one to give up.</Muted>
           <Select label="Event to give up" value={giveUp} options={res.regulars.filter((r) => r.open).map((r) => ({ value: r.id, label: r.name }))} onChange={setGiveUp} />
-          {res.regulars.every((r) => !r.open) ? <Muted style={{ color: colors.red }}>Their events are already closed for changes.</Muted> : null}
+          {res.regulars.every((r) => !r.open) ? <Muted style={{ color: colors.red }}>Both of their events are already closed for changes.</Muted> : null}
         </div>
       ) : null}
       {error ? <div style={s.error}>{error}</div> : null}
@@ -137,7 +138,7 @@ export function PedReserves({ data, gender, onChanged }: { data: PedEntries | nu
       <Card gap={6}>
         <div style={s.title}>Bring a reserve into an event</div>
         <Muted>
-          Until 10 PM the day before the event. Your college can have 2 athletes in an event: if it has fewer, the reserve is added and nobody goes out; if it has 2, the reserve takes one athlete&apos;s place (and lane, if heats are drawn). The reserve always gives up one of their own events.
+          Until 10 PM the day before the event. Your college can have 2 athletes in an event: if it has fewer, the reserve is added and nobody goes out; if it has 2, the reserve takes one athlete&apos;s place (and lane, if heats are drawn). A reserve who already has 2 individual events must give one up.
         </Muted>
       </Card>
 
