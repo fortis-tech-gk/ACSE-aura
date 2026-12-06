@@ -29,6 +29,8 @@ export default function MoreScreen() {
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" onPress={() => router.push('/order-of-events')} />
+        <View style={s.divider} />
+        <ListRow icon="run" title="March Past Order" subtitle="Order of the 134 colleges at the opening ceremony" onPress={() => router.push('/march-past')} />
       </Card>
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>

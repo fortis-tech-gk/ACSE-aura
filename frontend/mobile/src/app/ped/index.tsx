@@ -76,6 +76,8 @@ export default function PedHome() {
     >
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" onPress={() => router.push('/order-of-events')} />
+        <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 70 }} />
+        <ListRow icon="run" title="March Past Order" subtitle="Order of the 134 colleges at the opening ceremony" onPress={() => router.push('/march-past')} />
       </Card>
 
       <Segmented value={section} options={SECTIONS} onChange={setSection} />

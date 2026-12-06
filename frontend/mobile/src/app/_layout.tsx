@@ -82,6 +82,7 @@ export default function RootLayout() {
           <Stack.Screen name="emergency" />
           {/* Order of Events + MQS / records: from More (athletes) and the PED home */}
           <Stack.Screen name="order-of-events" />
+          <Stack.Screen name="march-past" />
           <Stack.Screen name="officials" />
           {/* College PED login (one login for the Men's and Women's squads) */}
           <Stack.Screen name="ped" />

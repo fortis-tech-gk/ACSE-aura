@@ -83,6 +83,8 @@ export default function PedHome() {
 
       <Card className="flush">
         <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" href="/athlete/order-of-events" />
+        <div className="aa-divider" style={{ marginLeft: 70 }} />
+        <ListRow icon="run" title="March Past Order" subtitle="Order of the 134 colleges at the opening ceremony" href="/athlete/march-past" />
       </Card>
 
       <Segmented value={section} options={SECTIONS} onChange={setSection} />
