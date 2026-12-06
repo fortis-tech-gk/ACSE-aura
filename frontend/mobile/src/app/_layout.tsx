@@ -34,9 +34,9 @@ function PushRefresh() {
   return null;
 }
 
-/** Athletes app: download and apply OTA updates right away (see lib/auto-update.ts) */
+/** Download and apply OTA updates right away; officials only at safe moments (see lib/auto-update.ts) */
 function AutoUpdate() {
-  useAutoUpdate(APP_VARIANT === 'athletes');
+  useAutoUpdate(APP_VARIANT);
   return null;
 }
 
