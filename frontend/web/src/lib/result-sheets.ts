@@ -146,7 +146,7 @@ function header(ev: EventSheet, title: string, logos: { vtu: string; acs: string
   <table class="info"><tr>${info.map(([k, v]) => `<td><div class="k">${k}</div><div class="v">${k === 'EVENT No.' || k === 'EVENT' ? esc(v) : v}</div></td>`).join('')}</tr></table>`;
 }
 
-function fullSheet(ev: EventSheet): string {
+function fullSheet(ev: EventSheet, signature = false): string {
   const relay = ev.category === 'relay';
   const sections = ev.sections
     .map((s) => {
@@ -164,8 +164,8 @@ function fullSheet(ev: EventSheet): string {
             <td>${relay ? '' : r.bib ?? ''}</td>
             <td class="l">${who}</td>
             <td class="l">${relay ? esc(r.collegeCode) : `${esc(r.college)}`}</td>
-            <td class="mk">${esc(r.mark)}</td>
-            <td class="l sm">${esc(r.note)}</td>
+            <td class="mk">${esc(r.mark)}${signature && r.note ? `<div class="sub">${esc(r.note)}</div>` : ''}</td>
+            ${signature ? '<td class="sig"></td>' : `<td class="l sm">${esc(r.note)}</td>`}
             <td class="rk">${r.place ?? '—'}</td>
           </tr>`;
         })
@@ -178,7 +178,7 @@ function fullSheet(ev: EventSheet): string {
           <th>${relay ? 'TEAM / RUNNERS' : 'NAME OF THE ATHLETE / USN'}</th>
           <th style="width:${relay ? 10 : 26}%">${relay ? 'CODE' : 'COLLEGE'}</th>
           <th style="width:12%">PERFORMANCE</th>
-          <th style="width:10%">REMARKS</th>
+          ${signature ? '<th style="width:16%">SIGNATURE OF THE ATHLETE</th>' : '<th style="width:10%">REMARKS</th>'}
           <th style="width:8%">RANK</th>
         </tr></thead>
         <tbody>${body || '<tr><td colspan="7">No finalists.</td></tr>'}</tbody>
@@ -196,7 +196,7 @@ function top8Sheet(ev: EventSheet): string {
     .filter((r) => r.place != null && r.place <= 8)
     .sort((a, b) => a.place! - b.place! || a.name.localeCompare(b.name));
   if (!rows.length) return '<p class="none-msg">No athlete was placed in this final.</p>';
-  return fullSheet({ ...ev, sections: [{ label: 'Final', rows }] });
+  return fullSheet({ ...ev, sections: [{ label: 'Final', rows }] }, true);
 }
 
 function top3Sheet(ev: EventSheet): string {
