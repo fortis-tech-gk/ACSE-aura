@@ -421,6 +421,7 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-12-06 | Database | staging + production | 0077 | `heats.premade`, `sync_premade_heats`, `close_premade_heats` (start-list heats, DNS at the start time); prod history row inserted |
 | 2026-12-07 | Database | staging + production | 0078 | `open_roll_call` takes paid athletes not yet accredited (college not checked in) — Day 1 decision; prod history row inserted |
 | 2026-12-07 | Database | staging + production | 0079 | `close_premade_heats` refuses the automatic close (no official): roll calls end only with the call room's "Close roll call" button; prod history row inserted |
+| 2026-12-07 | Database | staging + production | 0080 | call room trigger accepts paid athletes not yet accredited (only WITHDRAWN refused) — Close roll call failed on 10000M-M; prod history row inserted |
 | 2026-12-07 | Officials app | production | `8258666` | "Close roll call" button; OTA group `26730c0e` (production). API `8258666` production `aura-api-00048-ksv` with `--meet` (6:10 IST) |
 | 2026-12-07 | API | staging + production | `298aeba` | production `aura-api-00047-mb2` with `--meet`; staging `aura-api-staging-00048-bzw`; start-list tick, Prepare heats refused (combined excepted) |
 | 2026-12-07 | Officials app + Website | staging + production | `298aeba` | Prepare heats removed, heat/lane on the roll call; OTA groups `37d271b8` (staging), `d740a961` (production); photo-finish desk: vendor decides next rounds |
