@@ -8,7 +8,7 @@ import { usePedData } from '@/components/ped/usePedData';
 import { PedAttendance } from '@/components/ped/PedAttendance';
 import { PedReserves } from '@/components/ped/PedReserves';
 import { PedRelays } from '@/components/ped/PedRelays';
-import { PedResults } from '@/components/ped/PedResults';
+import { PedResults, type ResultsView } from '@/components/ped/PedResults';
 
 type Section = 'callroom' | 'reserves' | 'relays' | 'results';
 const SECTIONS: { key: Section; label: string }[] = [
@@ -27,8 +27,11 @@ const PATHS: Record<Section, string> = {
 export default function PedHome() {
   const { status, info, gender, setGender, logout } = usePedSession();
   const [section, setSection] = useState<Section>('callroom');
-  // Attendance refreshes every 30 s while open; the others on pull / after a change
-  const data = usePedData<any>(`${PATHS[section]}?gender=${gender}`, section === 'callroom' ? 30_000 : 0);
+  const [resultsView, setResultsView] = useState<ResultsView>('mine');
+  // Attendance refreshes every 30 s while open (all results every 60 s); the others on pull / after a change
+  const allResults = section === 'results' && resultsView === 'all';
+  const path = allResults ? '/ped/results/all' : `${PATHS[section]}?gender=${gender}`;
+  const data = usePedData<any>(path, section === 'callroom' ? 30_000 : allResults ? 60_000 : 0);
 
   // A college with one squad only: never sit on the empty one (e.g. a remembered choice)
   const genders = (info?.squads || []).map((s) => s.gender);
@@ -92,7 +95,7 @@ export default function PedHome() {
       {section === 'callroom' && <PedAttendance data={data.data} />}
       {section === 'reserves' && <PedReserves data={data.data} gender={gender} onChanged={data.reload} />}
       {section === 'relays' && <PedRelays data={data.data} gender={gender} onChanged={data.reload} />}
-      {section === 'results' && <PedResults data={data.data} />}
+      {section === 'results' && <PedResults view={resultsView} onView={setResultsView} data={data.data} collegeId={info?.college.id} />}
     </Screen>
   );
 }

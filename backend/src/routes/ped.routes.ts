@@ -2,7 +2,7 @@ import { Router, Response } from 'express';
 import { supabase } from '../config/supabase';
 import { sendDbError, isTransientDbError } from '../utils/db-error';
 import { authenticate, requireRole, AuthenticatedRequest } from '../middleware/auth';
-import { invalidateCache } from '../middleware/cache';
+import { cacheResponse, invalidateCache } from '../middleware/cache';
 import { fetchAll } from '../utils/fetch-all';
 import { normalizeWebSubscription, sendPushToProfiles } from '../utils/push';
 import { passwordFingerprint } from '../utils/passphrase';
@@ -27,6 +27,7 @@ import {
  *   POST /api/ped/relay-runners           { relayTeamId, runnerIds: [leg1, leg2, leg3, leg4] }
  *   GET  /api/ped/attendance?gender=      every heat with the squad's athletes: call room state per athlete
  *   GET  /api/ped/results?gender=         finished heats: the squad's marks and places
+ *   GET  /api/ped/results/all             every finished heat of the meet, all colleges
  *   POST/DELETE /api/ped/push-token       register this phone for PED alerts
  *
  * Reserve swaps close at 22:00 IST the day before the event; relay runners stay open until 1 hour
@@ -467,6 +468,70 @@ pedRouter.get('/results', async (req: AuthenticatedRequest, res: Response) => {
       }
     }
     heats.reverse(); // latest first
+    return res.json({ heats, serverTime: new Date().toISOString() });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * GET /api/ped/results/all
+ * Every finished heat of the meet (all colleges): marks and places, latest first. The same for
+ * every PED, so it is cached for 15 s.
+ */
+pedRouter.get('/results/all', cacheResponse(15), async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const heatSelect = `id, stage, heat_number, status, events ( id, name, code, gender, category ),
+      schedule_items ( scheduled_time, call_room_time, schedule_sessions ( session_date, session_name ) )`;
+    const [heatRows, { data: colleges }] = await Promise.all([
+      fetchAll<any>((from, to) => supabase.from('heats').select(heatSelect).in('status', DONE).order('id').range(from, to)),
+      supabase.from('colleges').select('id, code'),
+    ]);
+    const code = new Map(((colleges || []) as any[]).map((c) => [c.id, c.code]));
+    const heatIds = heatRows.map((h) => h.id);
+
+    const entryRows: any[] = [];
+    const resultRows: any[] = [];
+    for (let i = 0; i < heatIds.length; i += 100) {
+      const ids = heatIds.slice(i, i + 100);
+      const [e, r] = await Promise.all([
+        fetchAll<any>((from, to) => supabase.from('heat_athletes').select(PED_ENTRY_SELECT).in('heat_id', ids).order('id').range(from, to)),
+        fetchAll<any>((from, to) => supabase.from('heat_athletes').select(RESULT_SELECT).in('heat_id', ids).order('id').range(from, to)),
+      ]);
+      entryRows.push(...e);
+      resultRows.push(...r);
+    }
+    const entriesByHeat = new Map<string, any[]>();
+    for (const r of entryRows) entriesByHeat.set(r.heat_id, [...(entriesByHeat.get(r.heat_id) || []), r]);
+    const resultsByHeat = new Map<string, any[]>();
+    for (const r of resultRows) resultsByHeat.set(r.heat_id, [...(resultsByHeat.get(r.heat_id) || []), r]);
+
+    const heats = heatRows.map((h) => {
+      const ev = one(h.events) as any;
+      const category: string = ev?.category || '';
+      const isMixed = String(ev?.code || '').toUpperCase() === '4X400M-MIX';
+      const marks = placeEntries(resultsByHeat.get(h.id) || [], category);
+      const entries = (entriesByHeat.get(h.id) || []).map((r) => {
+        const e = toPedEntry(r, ev?.name || 'Relay', isMixed);
+        const m = marks.get(e.heatAthleteId);
+        return { ...e, collegeCode: (e.collegeId && code.get(e.collegeId)) || null, mark: m?.mark ?? null, place: m?.place ?? null, resultStatus: m?.status ?? null };
+      });
+      entries.sort((a, b) => (a.place ?? 999) - (b.place ?? 999) || (a.lane ?? 99) - (b.lane ?? 99));
+      return {
+        heatId: h.id,
+        eventId: ev?.id,
+        eventName: ev?.name || 'Event',
+        eventGender: ev?.gender || null,
+        category,
+        stage: h.stage,
+        heatNumber: h.heat_number ?? null,
+        status: h.status,
+        ...heatTimes(h.schedule_items),
+        entries,
+      };
+    });
+    // Latest first
+    heats.sort((a, b) => String(b.startAt || '').localeCompare(String(a.startAt || '')) || (b.heatNumber ?? 0) - (a.heatNumber ?? 0));
     return res.json({ heats, serverTime: new Date().toISOString() });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });

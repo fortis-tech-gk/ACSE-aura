@@ -151,6 +151,9 @@ export type PedHeatEntry = {
   mark?: string | null;
   place?: number | null;
   resultStatus?: string | null;
+  /** All-results list only */
+  collegeId?: string | null;
+  collegeCode?: string | null;
 };
 /** Attendance card: a heat, or a first-round roll call (NOT_OPEN: before the roll call opens) */
 export type PedUnit = {
@@ -181,5 +184,7 @@ export type PedHeat = {
   callRoomAt: string | null;
   callRoomEstimated: boolean;
   sessionName: string | null;
+  /** All-results list only: 'men' | 'women' | 'mixed' */
+  eventGender?: string | null;
   entries: PedHeatEntry[];
 };
