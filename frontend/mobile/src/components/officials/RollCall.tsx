@@ -28,7 +28,7 @@ type Data = {
   stage: string;
   /** Photo finish MANUAL mode for this event: attendance only, the vendor makes the heats */
   manualHeats?: boolean;
-  /** Heats loaded from the photo finish start list (6-12-2026): closed automatically at startAt */
+  /** Heats loaded from the photo finish start list (6-12-2026); closed by hand with "Close roll call" */
   premade?: boolean;
   startAt?: string | null;
   /** Start-list heat and lane (field: order) of each entry */
@@ -47,9 +47,9 @@ const UI: Record<Status, { label: string; tone: 'green' | 'grey' | 'red' | 'ambe
 
 /**
  * Event roll call: every entrant of the event's first round reports here. The heats come from the
- * photo finish start list (the call room no longer prepares them, 6-12-2026): at the event's start
- * time the server closes the roll call, everyone not scanned in is DNS and the heats go to the
- * referee. Combined events still have their group prepared here.
+ * photo finish start list (the call room no longer prepares them, 6-12-2026). The official taps
+ * "Close roll call" (7-12-2026, nothing closes on its own): everyone not scanned in is DNS and the
+ * heats go to the referee. Combined events still have their group prepared here.
  */
 export function RollCall({ eventId, stage }: { eventId: string; stage: string }) {
   const { submitOp, rosterIndex } = useOfficialSession();
@@ -149,6 +149,26 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
     }
   }
 
+  /** Start-list events (7-12-2026): the official ends the roll call by hand; nothing closes on its own */
+  async function closeRollCall() {
+    const nobody = counts.present === 0;
+    const msg = nobody
+      ? 'Nobody is marked present. Closing now makes EVERY athlete in this event DNS.'
+      : [
+          `${counts.present} present keep their heat and lane from the start list.`,
+          counts.missing ? `${counts.missing} not scanned in will be DNS (did not start).` : 'Everyone on the list has reported.',
+          'The heats go to the referee. This cannot be undone here.',
+        ].join(' ');
+    if (!(await confirm(nobody ? 'Close with nobody present?' : 'Close the roll call?', msg, 'Close roll call'))) return;
+    setBusy(true);
+    const r = await run({ path: '/callroom/rollcalls/prepare', body: { eventId, stage, force: nobody }, label: 'Roll call closed' }, false);
+    setBusy(false);
+    if (r.status === 'ok') {
+      const res = r.data?.result || {};
+      notify('Roll call closed', `${res.reported ?? counts.present} present · ${res.dns ?? 0} DNS. The heats are with the referee.`);
+    }
+  }
+
   function mark(e: Entry, status: Status) {
     setOpen(null);
     run({ path: '/callroom/rollcalls/mark', body: { entryId: e.id, status }, label: `${entryName(e)}: ${UI[status].label}` });
@@ -239,7 +259,7 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
           <Button title="Open roll call" icon="door" variant="gold" onPress={openRollCall} loading={busy} />
           <Muted style={{ fontSize: 13 }}>
             Every athlete entered in this event comes to the call room and scans in. The heats come from the photo finish start list.
-            {startTime ? ` At ${startTime} (start time) everyone not scanned in becomes DNS automatically and the heats go to the referee.` : ''}
+            {' At the end the call room taps Close roll call: everyone not scanned in becomes DNS.'}
           </Muted>
         </>
       )}
@@ -247,11 +267,16 @@ export function RollCall({ eventId, stage }: { eventId: string; stage: string })
         <View style={s.buttons}>
           {combined ? (
             <Button title={`Send group to referee (${counts.present} present)`} variant="primary" onPress={prepareGroup} loading={busy} disabled={counts.present === 0} style={{ flexGrow: 1 }} />
+          ) : premade ? (
+            <>
+              <Button title={`Close roll call (${counts.present} present)`} icon="door" variant="primary" onPress={closeRollCall} loading={busy} style={{ flexGrow: 1 }} />
+              <Muted style={{ fontSize: 13, flexBasis: '100%' }}>
+                {`Heats from the photo finish start list. Scan everyone in${startTime ? ` (start ${startTime})` : ''}, then tap Close roll call: everyone not scanned in becomes DNS and the heats go to the referee. It does not close on its own.`}
+              </Muted>
+            </>
           ) : (
             <Muted style={{ fontSize: 13, flexBasis: '100%' }}>
-              {premade
-                ? `Heats from the photo finish start list. Scan everyone in (${counts.present} present). ${startTime ? `At ${startTime}` : 'At the start time'} everyone not scanned in becomes DNS automatically and the heats go to the referee.`
-                : `The photo finish start list for this event is not loaded yet. Keep scanning (${counts.present} present) and tell the meet office.`}
+              {`The photo finish start list for this event is not loaded yet. Keep scanning (${counts.present} present) and tell the meet office.`}
             </Muted>
           )}
           <Button title="Refresh list" variant="secondary" onPress={openRollCall} loading={busy} />

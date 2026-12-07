@@ -338,11 +338,25 @@ rollCallRouter.post('/prepare', async (req: AuthenticatedRequest, res: Response)
     assertEventScope(req.user!, eventId);
     const { data: event } = await supabase.from('events').select('name, code, category, max_lanes').eq('id', eventId).maybeSingle();
     if (!event) return res.status(404).json({ error: 'Event not found.' });
-    // 6-12-2026: the heats come from the photo finish start list, not from the call room
+    // 6-12-2026: the heats come from the photo finish start list, not from the call room.
+    // 7-12-2026: the call room official closes the roll call by hand ("Close roll call"):
+    // scanned = in their start-list lane, the rest DNS. Nothing closes automatically (migration 0079).
     if (event.category !== 'combined') {
-      return res.status(409).json({
-        error: 'The call room no longer prepares heats. The heats come from the photo finish start list; at the start time everyone not scanned in is DNS automatically.',
+      const { data, error } = await supabase.rpc('close_premade_heats', {
+        p_event_id: eventId,
+        p_stage: stage,
+        p_official_id: req.user!.entityId,
+        p_force: req.body?.force === true,
       });
+      if (error) return sendDbError(res, error);
+      const r = (data || {}) as any;
+      if (!r.heats_closed) {
+        return res.status(409).json({ error: r.skipped || 'No start-list heats to close for this round.', nobodyPresent: r.success === false });
+      }
+      invalidateCache('live');
+      invalidateCache('schedule');
+      notifyPedsRollCallClosed(eventId, stage);
+      return res.json({ success: true, result: { reported: r.present, dns: r.dns, heats: r.heats_closed } });
     }
 
     const split = isRefereeSplitEvent(event.code);
