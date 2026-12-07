@@ -9,6 +9,7 @@ import { verifyPassword } from '../utils/passphrase';
 import { invalidateCache } from '../middleware/cache';
 import { notifyPedsCallRoomClosed } from '../utils/ped-alerts';
 import { sendDbError } from '../utils/db-error';
+import { isMixedRelay, mixedRelayScan, withMixedRunners } from '../utils/mixed-relay';
 
 export const callRoomRouter = Router();
 
@@ -41,7 +42,7 @@ async function syncPremade(heat: HeatState, officialId: string | null) {
 async function heatStateOfEntry(heatAthleteId: string): Promise<HeatState | null> {
   const { data } = await supabase
     .from('heat_athletes')
-    .select('heats(id, event_id, status, call_room_closed_at)')
+    .select('heats(id, event_id, status, call_room_closed_at, stage)')
     .eq('id', heatAthleteId)
     .maybeSingle();
   const h: any = (data as any)?.heats;
@@ -173,6 +174,8 @@ callRoomRouter.get('/heats/:heatId', async (req: AuthenticatedRequest, res: Resp
       );
     }
 
+    const ev: any = (heat as any)?.events;
+    if (ev?.category === 'relay' && ev?.gender === 'mixed') await withMixedRunners((athletes || []).map((a: any) => a.relay_teams), (heat as any).stage);
     await signPhotoFieldsDeep(athletes);
     return res.json({ heat, athletes: athletes || [], reserves });
   } catch (err: any) {
@@ -224,6 +227,22 @@ callRoomRouter.post('/scan', async (req: AuthenticatedRequest, res: Response) =>
 
     let entry: any = (entries || []).find((e: any) => e.profile_id === who.athleteId);
     let relayRole: string | null = null;
+    // Mixed relay (0084): any athlete of the college, max 4 runners, 2 men + 2 women
+    let mixedUndo: (() => Promise<any>) | null = null;
+    let mixedAlready: boolean | null = null;
+    if (!entry && (await isMixedRelay(heat.event_id))) {
+      const mix = await mixedRelayScan(heat.event_id, heat.stage || 'HEATS', who.athleteId, req.user!.entityId);
+      if (!mix.ok) {
+        const { data: p } = await supabase.from('profiles').select('sslc_name, bid_number, squads(colleges(code))').eq('id', who.athleteId).maybeSingle();
+        return res.status(409).json({ error: mix.error, athlete: { id: who.athleteId, name: p?.sslc_name || 'Athlete', bib: p?.bid_number ?? null, college: (p as any)?.squads?.colleges?.code || null, photoUrl: null } });
+      }
+      entry = (entries || []).find((e: any) => e.relay_team_id === mix.teamId);
+      relayRole = mix.role;
+      mixedAlready = mix.already;
+      const undo = async () => supabase.from('mixed_relay_runners').delete().eq('relay_team_id', mix.teamId).eq('stage', heat.stage || 'HEATS').eq('profile_id', who.athleteId);
+      if (!entry) await undo();
+      else if (!mix.already) mixedUndo = undo;
+    }
     if (!entry) {
       entry = (entries || []).find((e: any) => (e.relay_teams?.relay_members || []).some((m: any) => m.profile_id === who.athleteId));
       const m = entry?.relay_teams?.relay_members?.find((x: any) => x.profile_id === who.athleteId);
@@ -267,6 +286,7 @@ callRoomRouter.post('/scan', async (req: AuthenticatedRequest, res: Response) =>
 
     const prior = entry.call_room_inspections?.[0]?.reported_status || (Array.isArray(entry.call_room_inspections) ? null : entry.call_room_inspections?.reported_status) || null;
     if (prior === 'SCRATCH' || prior === 'DISQUALIFIED' || (lateSync && prior && prior !== 'DNS' && prior !== 'REPORTED')) {
+      if (mixedUndo) await mixedUndo();
       return res.status(409).json({ error: `Marked ${prior === 'SCRATCH' ? 'scratched' : 'disqualified'} earlier. Change it in the list if this is wrong.`, athlete, lane: entry.lane_number });
     }
     const already = !!entry.call_room_reported;
@@ -283,10 +303,13 @@ callRoomRouter.post('/scan', async (req: AuthenticatedRequest, res: Response) =>
           .filter(Boolean)
           .join(' '),
       });
-      if (rpcErr) return sendDbError(res, rpcErr);
+      if (rpcErr) {
+        if (mixedUndo) await mixedUndo();
+        return sendDbError(res, rpcErr);
+      }
     }
 
-    return res.json({ success: true, alreadyReported: already, heatAthleteId: entry.id, lane: entry.lane_number, relayRole, athlete });
+    return res.json({ success: true, alreadyReported: mixedAlready ?? already, heatAthleteId: entry.id, lane: entry.lane_number, relayRole, athlete });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
@@ -327,6 +350,11 @@ callRoomRouter.post('/inspect', async (req: AuthenticatedRequest, res: Response)
     const correction = CLOSED.includes(heat.status);
     if (correction && reportedStatus === 'NOT_REPORTED') {
       return res.status(409).json({ error: 'The call room is closed: an athlete who did not report is DNS.' });
+    }
+    // Mixed relay: a team that is not present any more loses its scanned runners (scan the 4 again)
+    if (reportedStatus !== 'REPORTED' && (await isMixedRelay(heat.event_id))) {
+      const { data: ha } = await supabase.from('heat_athletes').select('relay_team_id').eq('id', heatAthleteId).maybeSingle();
+      if (ha?.relay_team_id) await supabase.from('mixed_relay_runners').delete().eq('relay_team_id', ha.relay_team_id).eq('stage', heat.stage || 'HEATS');
     }
 
     // Undo a check-in made by mistake

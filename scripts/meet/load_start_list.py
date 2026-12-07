@@ -17,6 +17,7 @@ Extras (JSON), for what the vendor's sheet is missing or gets wrong:
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -63,6 +64,11 @@ def main():
     if a.only:
         keep = set(a.only.split(','))
         events = [e for e in events if e['code'] in keep]
+    # Decathlon / heptathlon groups are sent from the call room's roll call ("Send group"), not loaded
+    combined = [e['title'] for e in events if not e['code'] and re.search(r'\b(Dec|Hep)\b', e['title'])]
+    if combined:
+        print(f"Skipped (combined events, groups sent from the roll call): {', '.join(combined)}")
+    events = [e for e in events if e['code'] or not re.search(r'\b(Dec|Hep)\b', e['title'])]
     unknown = [e['title'] for e in events if not e['code']]
     if unknown:
         sys.exit(f'Unknown vendor event names: {unknown}')

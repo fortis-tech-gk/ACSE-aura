@@ -8,7 +8,7 @@ A long name can push the bib onto the next line, or glue it to the name (", .582
 import re
 import subprocess
 
-EVENT_RE = re.compile(r'Event #\s*\d+\s+(MENS|WOMENS)\s+(.+?)\s{2,}(FINAL|PRELIM|SEMI ?FINAL)\s*$')
+EVENT_RE = re.compile(r'Event #\s*\d+\s+(MENS|WOMENS|MIXED)\s+(.+?)\s{2,}(FINAL|PRELIM|SEMI ?FINAL)\s*$')
 GROUP_RE = re.compile(r'^\s*(Heat|Flight)\s+(\d+)\s*$')
 ENTRY_TAIL = re.compile(r'___\s+_+\s*$')
 
@@ -19,6 +19,7 @@ EVENT_CODES = {
     '110m Hurdles': '110H', '100m Hurdles': '100H', '400m Hurdles': '400H',
     '3000m Steeplechase': '3000SC', '4x100m Relay': '4X100M', '4x400m Relay': '4X400M',
     'High Jump': 'HJ', 'Pole Vault': 'PV', 'Long Jump': 'LJ', 'Triple Jump': 'TJ',
+    '20Km Race Walk': '20KM-W',
     'Shot Put': 'SP', 'Discus Throw': 'DT', 'Hammer Throw': 'HT', 'Javelin Throw': 'JT',
 }
 
@@ -58,7 +59,7 @@ def parse(text):
             key = (gender, title, rnd)
             if cur is None or cur['key'] != key:
                 stem = EVENT_CODES.get(title)
-                code = f"{stem}-{'M' if gender == 'MENS' else 'W'}" if stem else None
+                code = f"{stem}-{ {'MENS': 'M', 'WOMENS': 'W', 'MIXED': 'MIX'}[gender] }" if stem else None
                 cur = {'key': key, 'gender': gender, 'title': title, 'code': code, 'round': rnd, 'groups': []}
                 events.append(cur)
                 group = None
