@@ -108,6 +108,15 @@ async function deadlines(eventIds: string[]): Promise<Map<string, string | null>
     prev.setUTCDate(prev.getUTCDate() - 1);
     out.set(eventId, `${prev.toISOString().slice(0, 10)}T22:00:00+05:30`);
   }
+  // Meet office override (0082): a later, still-future open_until reopens the event
+  const { data: ov } = await supabase.from('ped_deadline_overrides').select('event_id, open_until').in('event_id', eventIds);
+  const nowMs = Date.now();
+  for (const o of (ov || []) as any[]) {
+    const until = new Date(o.open_until).getTime();
+    if (isNaN(until) || until <= nowMs) continue;
+    const cur = out.get(o.event_id);
+    if (!cur || until > new Date(cur).getTime()) out.set(o.event_id, new Date(until).toISOString());
+  }
   return out;
 }
 
