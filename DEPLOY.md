@@ -419,6 +419,7 @@ triggers, indexes, constraints, policies, grants) — they must have 0 differenc
 | 2026-12-06 | API | staging + production | `d3bc9ec` | production `aura-api-00046-ck6` with `--meet`; staging `aura-api-staging-00046-hd9` (min 1 restored → `00047-j2b`) |
 | 2026-12-06 | Website + Athletes app | staging + production | `d3bc9ec` | PED relay hint text; OTA groups `afd3dae9` (staging), `8bd38746` (production) |
 | 2026-12-06 | Database | staging + production | 0077 | `heats.premade`, `sync_premade_heats`, `close_premade_heats` (start-list heats, DNS at the start time); prod history row inserted |
+| 2026-12-07 | Database | staging + production | 0078 | `open_roll_call` takes paid athletes not yet accredited (college not checked in) — Day 1 decision; prod history row inserted |
 | 2026-12-07 | API | staging + production | `298aeba` | production `aura-api-00047-mb2` with `--meet`; staging `aura-api-staging-00048-bzw`; start-list tick, Prepare heats refused (combined excepted) |
 | 2026-12-07 | Officials app + Website | staging + production | `298aeba` | Prepare heats removed, heat/lane on the roll call; OTA groups `37d271b8` (staging), `d740a961` (production); photo-finish desk: vendor decides next rounds |
 | 2026-12-07 | Data | production | — | Day 1 start list loaded (53 premade heats, 621 entries, scripts/meet/load_start_list.py + day1_extras.json); photo_finish_mode = MANUAL (staging too) |
