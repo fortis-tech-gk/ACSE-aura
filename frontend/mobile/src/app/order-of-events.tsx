@@ -4,6 +4,7 @@ import { useCachedFetch } from '@/lib/useCachedFetch';
 import {
   MQS,
   OOE_CALL_ROOM_NOTE,
+  OOE_FIELD_RULES,
   OOE_NOTES,
   ORDER_OF_EVENTS,
   RECORD_EVENTS,
@@ -125,6 +126,17 @@ export default function OrderOfEventsScreen() {
               ))}
             </Card>
           ) : null}
+          <Card style={{ gap: 10 }}>
+            <Text style={s.medalTitle}>Field events: bar heights & take-off boards</Text>
+            {OOE_FIELD_RULES.map((r) => (
+              <View key={r.title} style={{ gap: 2 }}>
+                <Text style={s.ruleTitle}>{r.title}</Text>
+                {r.lines.map((l) => (
+                  <Text key={l} style={s.noteItem}>• {l}</Text>
+                ))}
+              </View>
+            ))}
+          </Card>
           {day.day === 4 ? (
             <Card style={{ gap: 8 }}>
               <Text style={s.medalTitle}>Note</Text>
@@ -183,6 +195,7 @@ const s = StyleSheet.create({
   recMark: { fontSize: 15, fontWeight: '900', color: colors.text },
   recHolder: { fontSize: 13, fontWeight: '600', color: colors.muted },
   medalTitle: { fontSize: 15, fontWeight: '900', color: colors.navy },
+  ruleTitle: { fontSize: 14, fontWeight: '900', color: colors.blue },
   noteNo: { width: 20, fontWeight: '900', color: colors.navy },
   noteItem: { flex: 1, fontSize: 13.5, lineHeight: 19, color: colors.text },
 });

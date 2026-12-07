@@ -4,6 +4,7 @@ import { useCachedFetch } from '@/lib/athlete-app/hooks';
 import {
   MQS,
   OOE_CALL_ROOM_NOTE,
+  OOE_FIELD_RULES,
   OOE_NOTES,
   ORDER_OF_EVENTS,
   RECORD_EVENTS,
@@ -139,6 +140,17 @@ export default function OrderOfEventsPage() {
               ))}
             </Card>
           ) : null}
+          <Card gap={10}>
+            <div style={st.medalTitle}>Field events: bar heights &amp; take-off boards</div>
+            {OOE_FIELD_RULES.map((r) => (
+              <div key={r.title} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div style={{ fontSize: 14, fontWeight: 900, color: colors.blue }}>{r.title}</div>
+                {r.lines.map((l) => (
+                  <div key={l} style={{ fontSize: 13.5, lineHeight: '19px' }}>• {l}</div>
+                ))}
+              </div>
+            ))}
+          </Card>
           {day.day === 4 ? (
             <Card gap={8}>
               <div style={st.medalTitle}>Note</div>

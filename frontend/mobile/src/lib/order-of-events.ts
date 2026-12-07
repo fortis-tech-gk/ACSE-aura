@@ -187,6 +187,31 @@ export const OOE_NOTES = [
   'Mixed relay points will be considered for the overall championship only and not for the men / women championship.',
 ];
 
+/** Field rules from the printed Order of Events (page 6): bar progressions and take-off boards */
+export type OoeFieldRule = { title: string; lines: string[] };
+export const OOE_FIELD_RULES: OoeFieldRule[] = [
+  {
+    title: 'High Jump Men',
+    lines: ['Practice heights 1.50 m and 1.70 m', 'Starting height 1.50 m', '1.50 m to 1.60 m: up 5 cm', '1.65 m to 1.73 m: up 3 cm', 'Above 1.73 m: up 2 cm'],
+  },
+  {
+    title: 'High Jump Women',
+    lines: ['Practice heights 1.20 m and 1.35 m', 'Starting height 1.20 m', '1.20 m to 1.25 m: up 5 cm', '1.25 m to 1.31 m: up 3 cm', 'Above 1.31 m: up 2 cm'],
+  },
+  {
+    title: 'Pole Vault Men',
+    lines: ['Practice heights 2.50 m and 3.00 m', 'Starting height 2.50 m', '2.50 m to 2.70 m: up 10 cm', 'Above 2.70 m: up 5 cm'],
+  },
+  {
+    title: 'Pole Vault Women',
+    lines: ['Practice heights 1.00 m and 1.30 m', 'Starting height 1.00 m', '1.00 m to 1.30 m: up 10 cm', 'Above 1.30 m: up 5 cm'],
+  },
+  {
+    title: 'Take-off boards',
+    lines: ['Triple Jump Men: 10.00 m', 'Triple Jump Women: 7.00 m', 'Long Jump Men & Women: 2.00 m'],
+  },
+];
+
 /** AIU Minimum Qualifying Standard 2026-27 per event code, as printed (times m:ss, field in metres) */
 export const MQS: Record<string, string> = {
   '100M-M': '11.34', '100M-W': '12.29',
