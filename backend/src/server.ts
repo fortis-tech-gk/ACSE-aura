@@ -27,6 +27,7 @@ import { cateringRouter } from './routes/catering.routes';
 import { officialsRouter } from './routes/officials.routes';
 import { pedRouter } from './routes/ped.routes';
 import { runPedReminderTick } from './utils/ped-alerts';
+import { processPushBroadcasts } from './utils/push-broadcasts';
 import { runStartListTick } from './utils/start-list';
 
 dotenv.config();
@@ -194,7 +195,17 @@ app.post('/api/internal/ped-alerts/tick', async (req: Request, res: Response) =>
   }
   try {
     const startList = await runStartListTick().catch((err) => ({ error: err?.message }));
-    return res.json({ success: true, ...(await runPedReminderTick()), startList });
+    const broadcasts = await processPushBroadcasts().catch((err) => ({ error: err?.message }));
+    return res.json({ success: true, ...(await runPedReminderTick()), startList, broadcasts });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+// Admin "Send notification": the website queued a row in push_broadcasts (service role only) and
+// calls this to send it now. It only sends what is already queued, so it needs no login.
+app.post('/api/push-broadcasts/kick', async (_req: Request, res: Response) => {
+  try {
+    return res.json({ success: true, processed: await processPushBroadcasts() });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
@@ -222,6 +233,7 @@ if (process.env.NODE_ENV === 'production' || process.env.PED_ALERT_TIMER === '1'
   const pedTimer = setInterval(() => {
     runStartListTick().catch((err) => console.warn('Start-list tick failed:', err?.message));
     runPedReminderTick().catch((err) => console.warn('PED alert tick failed:', err?.message));
+    processPushBroadcasts().catch((err) => console.warn('Push broadcast tick failed:', err?.message));
   }, 60_000);
   pedTimer.unref();
 }

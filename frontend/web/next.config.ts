@@ -9,7 +9,8 @@ const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now());
 const AURA_API_URL = (process.env.AURA_API_URL || 'https://aura-api-1080803822966.asia-south1.run.app').replace(/\/+$/, '');
 
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
+  // AURA_API_URL is inlined so server actions (admin Send notification) reach the right API
+  env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID, AURA_API_URL },
   async rewrites() {
     return [{ source: '/aura-api/:path*', destination: `${AURA_API_URL}/api/:path*` }];
   },

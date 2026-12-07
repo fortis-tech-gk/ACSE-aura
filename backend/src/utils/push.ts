@@ -98,7 +98,7 @@ async function sendWeb(tokens: string[], message: PushMessage): Promise<number> 
   return sent;
 }
 
-type PushMessage = {
+export type PushMessage = {
   title: string;
   body: string;
   /** `kind` other than 'call-room-reminder' makes the app refetch and reschedule reminders */
@@ -132,7 +132,7 @@ export async function sendPushToColleges(collegeIds: string[], message: PushMess
   return sendToTokens(rows.map((r: any) => r.expo_push_token as string), message);
 }
 
-async function sendToTokens(all: string[], message: PushMessage): Promise<number> {
+export async function sendToTokens(all: string[], message: PushMessage): Promise<number> {
   let sent = await sendWeb(all.filter(isWebPushToken), message);
   const tokens = all.filter((t) => !isWebPushToken(t));
   for (let i = 0; i < tokens.length; i += CHUNK) {
