@@ -479,9 +479,8 @@ export function OfficialSessionProvider({ children }: { children: React.ReactNod
             ? { tone: 'red', title: 'No hostel allotted', detail: 'No hostel is allotted to this college yet. Ask the meet office.', athlete }
             : !known.feesVerified && OFFLINE_FIRST_KINDS.includes(input.kind)
           ? { tone: 'red', title: 'Fees not verified', detail: `${known.collegeCode || 'This college'}: send the team manager to the finance desk.`, athlete }
-          : input.kind === 'meal' && !known.accredited
-            ? { tone: 'red', title: 'College not checked in', detail: `${known.collegeCode || 'This college'} has not checked in at the accreditation desk yet.`, athlete }
-            : input.kind === 'checkin' && !known.checkedIn && !(input.hostelId || known.hostelId)
+          // Food needs no check-in (7 Dec, migration 0083): a paid athlete eats whether the college checked in or not
+          : input.kind === 'checkin' && !known.checkedIn && !(input.hostelId || known.hostelId)
               ? { tone: 'red', title: 'No hostel allotted', detail: 'Pick the hostel above, or ask the meet office to allot one to this college.', athlete }
               : null;
       // A "no" that needs no server (wrong desk, wrong hostel, fees not verified, college not checked in, no hostel):
