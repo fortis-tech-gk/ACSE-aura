@@ -103,7 +103,7 @@ export default async function ResultDownloadsPage() {
       <h1 style={{ margin: '0 0 0.3rem' }}>📥 Result Sheet Downloads</h1>
       <p style={{ color: '#475569', marginTop: 0 }}>
         A final appears here the moment its referee finishes it in the Officials app (this page refreshes every 15 seconds).
-        Each button opens the sheet in a new tab: press <b>Print / Save as PDF</b> and pick &quot;Save as PDF&quot;, A4 portrait.
+        Each button opens the sheet in a new tab: press <b>Print / Save as PDF</b> and pick &quot;Save as PDF&quot; (it prints A4 landscape).
         Sheets are built from the live results, so a correction shows on the next download.
       </p>
 

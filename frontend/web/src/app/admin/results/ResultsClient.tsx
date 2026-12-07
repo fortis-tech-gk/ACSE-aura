@@ -82,7 +82,7 @@ export default function ResultsClient({ initialHeats, loadError }: { initialHeat
       <div style={{ ...card, background: '#f8fafc' }}>
         <b>Official result sheets (PDF)</b>
         <div style={{ color: '#475569', fontSize: 13, margin: '0.25rem 0 0.6rem' }}>
-          Every finished final, one event per page, with the meet header and five signature boxes. Opens in a new tab: use <b>Print / Save as PDF</b>.
+          Every finished final, one event per page with the meet header, A4 landscape. Opens in a new tab: use <b>Print / Save as PDF</b>.
           <b> All finalists</b> = lane order with each athlete&apos;s rank. <b>Medal winners</b> = top 3 with photo, USN, college and contact number.
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

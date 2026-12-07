@@ -5,7 +5,7 @@
  *   top3 — the medal winners in place order with bib, photo, name, USN, college, contact
  *          number and performance (relay teams list their runners).
  *
- * Each page carries the meet header and five signature boxes. Pure: no database access, so the
+ * Each page carries the meet header (A4 landscape, no signature boxes). Pure: no database access, so the
  * admin print route and the sample script render exactly the same sheet.
  */
 
@@ -49,15 +49,6 @@ export interface EventSheet {
   wind: string | null;
   sections: SheetSection[];
 }
-
-/** The five officials who sign every result sheet */
-export const RESULT_SIGNATORIES = [
-  'REFEREE',
-  'CHIEF JUDGE',
-  'COMPETITION DIRECTOR',
-  'TECHNICAL DELEGATE (VTU)',
-  'ORGANISING SECRETARY',
-];
 
 export const RESULT_MEET = {
   university: 'VISVESVARAYA TECHNOLOGICAL UNIVERSITY, BELAGAVI',
@@ -153,12 +144,6 @@ function header(ev: EventSheet, title: string, logos: { vtu: string; acs: string
   </div>
   <div class="banner">${title}</div>
   <table class="info"><tr>${info.map(([k, v]) => `<td><div class="k">${k}</div><div class="v">${k === 'EVENT No.' || k === 'EVENT' ? esc(v) : v}</div></td>`).join('')}</tr></table>`;
-}
-
-function signatures(): string {
-  return `<div class="sigs">${RESULT_SIGNATORIES.map(
-    (r) => `<div class="sig"><div class="sigt">${esc(r)}</div><div class="line">Name:</div><div class="line">Signature:</div></div>`
-  ).join('')}</div>`;
 }
 
 function fullSheet(ev: EventSheet): string {
@@ -299,7 +284,6 @@ export function renderResultSheets(opts: {
         ${opts.sample ? '<div class="wm">SAMPLE</div><div class="samp">SAMPLE — real registered athletes, DUMMY performances. Not an official result.</div>' : ''}
         ${header(ev, title, logos)}
         ${format === 'full' ? fullSheet(ev) : format === 'top8' ? top8Sheet(ev) : top3Sheet(ev)}
-        ${signatures()}
         <div class="foot">${esc(RESULT_MEET.brand)} · ${esc(ev.code)} ${esc(ev.name)} · Generated ${esc(opts.generatedAt)} · AURA SportsOS</div>
       </section>`
     )
@@ -307,65 +291,61 @@ export function renderResultSheets(opts: {
 
   return `<!doctype html><html><head><meta charset="utf-8"><title>${docTitle} — ${esc(RESULT_MEET.brand)}</title>
 <style>
-  @page { size: A4 portrait; margin: 9mm 9mm 8mm; }
+  @page { size: A4 landscape; margin: 14mm 16mm 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 0; font-size: 11px; background: #fff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 0; font-size: 12px; background: #fff; }
   .bar { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 10px 16px; display: flex; gap: 12px; align-items: center; z-index: 5; }
   .bar button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
   .page { position: relative; page-break-after: always; padding: 0; }
   .page:last-child { page-break-after: auto; }
-  @media screen { .page { max-width: 210mm; margin: 12px auto; padding: 9mm; box-shadow: 0 1px 6px rgba(0,0,0,.15); } }
+  @media screen { .page { max-width: 297mm; margin: 16px auto; padding: 14mm 16mm 12mm; box-shadow: 0 1px 6px rgba(0,0,0,.15); } }
   @media print { .bar { display: none; } }
   .hdr { display: flex; align-items: center; gap: 10px; border-bottom: 3px double #111; padding-bottom: 6px; }
-  .logo { width: 62px; height: 62px; object-fit: contain; }
+  .logo { width: 70px; height: 70px; object-fit: contain; }
   .hc { flex: 1; text-align: center; line-height: 1.3; }
-  .hc .u { font-size: 15px; font-weight: 900; letter-spacing: .4px; }
-  .hc .m { font-size: 12.5px; font-weight: 800; }
-  .hc .b { font-size: 12px; font-weight: 800; color: #9f1239; }
-  .hc .o { font-size: 10px; color: #374151; }
-  .banner { margin: 7px 0 6px; text-align: center; font-size: 15px; font-weight: 900; letter-spacing: 1px; border: 2px solid #111; padding: 5px; background: #f3f4f6; }
+  .hc .u { font-size: 17px; font-weight: 900; letter-spacing: .4px; }
+  .hc .m { font-size: 14px; font-weight: 800; }
+  .hc .b { font-size: 13.5px; font-weight: 800; color: #9f1239; }
+  .hc .o { font-size: 11px; color: #374151; }
+  .banner { margin: 9px 0 8px; text-align: center; font-size: 17px; font-weight: 900; letter-spacing: 1px; border: 2px solid #111; padding: 5px; background: #f3f4f6; }
   table { width: 100%; border-collapse: collapse; }
-  .info td { border: 1px solid #374151; padding: 3px 5px; vertical-align: top; }
-  .info .k { font-size: 8px; font-weight: 800; color: #4b5563; }
-  .info .v { font-size: 11.5px; font-weight: 800; }
-  .grid { margin-top: 7px; }
-  .grid th, .grid td { border: 1px solid #374151; padding: 3px 4px; text-align: center; vertical-align: middle; }
-  .grid th { background: #e5e7eb; font-size: 9px; font-weight: 900; }
+  .info td { border: 1px solid #374151; padding: 4px 7px; vertical-align: top; }
+  .info .k { font-size: 9px; font-weight: 800; color: #4b5563; }
+  .info .v { font-size: 13px; font-weight: 800; }
+  .grid { margin-top: 10px; }
+  .grid th, .grid td { border: 1px solid #374151; padding: 4px 7px; text-align: center; vertical-align: middle; }
+  .grid th { background: #e5e7eb; font-size: 10.5px; font-weight: 900; }
   .grid thead { display: table-header-group; }
   .grid tr { page-break-inside: avoid; }
-  .grid td { font-size: 10.5px; height: 22px; }
+  .grid td { font-size: 12px; height: 34px; }
   .grid td.l { text-align: left; }
-  .grid td.sm { font-size: 9px; }
+  .grid td.sm { font-size: 10px; }
   .grid .nm { font-weight: 700; }
-  .grid .sub { font-size: 8.5px; color: #4b5563; }
-  .grid td.mk { font-weight: 800; font-size: 11.5px; }
-  .grid td.rk { font-weight: 900; font-size: 13px; }
+  .grid .sub { font-size: 10px; color: #4b5563; }
+  .grid td.mk { font-weight: 800; font-size: 13.5px; }
+  .grid td.rk { font-weight: 900; font-size: 15px; }
   .grid tr.medal td { background: #fefce8; }
   .top3 td { height: auto; }
-  .top3 td.pos { font-weight: 900; font-size: 11px; }
+  .top3 td.pos { font-weight: 900; font-size: 13px; }
   .top3 tr.p1 td.pos { background: #fde68a; }
   .top3 tr.p2 td.pos { background: #e5e7eb; }
   .top3 tr.p3 td.pos { background: #fed7aa; }
   .phc { padding: 2px !important; }
-  .ph { width: 20mm; height: 25mm; object-fit: cover; display: block; margin: 0 auto; border: 1px solid #9ca3af; }
+  .ph { width: 24mm; height: 30mm; object-fit: cover; display: block; margin: 0 auto; border: 1px solid #9ca3af; }
   .ph.none { display: flex; align-items: center; justify-content: center; font-size: 8px; color: #6b7280; background: #f9fafb; }
   .rcell { padding: 4px !important; }
   .runners { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .rc { text-align: center; font-size: 9px; }
+  .rc { text-align: center; font-size: 10px; }
   .rc .ph { width: 16mm; height: 20mm; }
   .rc .rn { font-weight: 700; margin-top: 2px; }
   h3 { font-size: 11.5px; margin: 9px 0 0; text-transform: uppercase; }
   .note { font-size: 9px; color: #4b5563; margin-top: 4px; }
   .none-msg { margin: 18px 0; text-align: center; font-weight: 700; color: #4b5563; }
-  .sigs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 16px; page-break-inside: avoid; }
-  .sig { border: 1px solid #111; padding: 5px 6px; min-height: 30mm; display: flex; flex-direction: column; }
-  .sigt { text-align: center; font-weight: 900; font-size: 8.5px; min-height: 22px; }
-  .line { font-size: 9px; font-weight: 700; margin-top: 10px; border-bottom: 1px dotted #6b7280; padding-bottom: 8px; }
-  .foot { margin-top: 6px; font-size: 8px; color: #6b7280; text-align: right; }
+  .foot { margin-top: 8px; font-size: 9px; color: #6b7280; text-align: right; }
   .samp { background: #fee2e2; color: #991b1b; font-weight: 800; text-align: center; font-size: 9.5px; padding: 3px; margin-bottom: 4px; border: 1px solid #fca5a5; }
   .wm { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 110px; font-weight: 900; color: rgba(220, 38, 38, .07); transform: rotate(-30deg); pointer-events: none; z-index: 0; }
 </style></head><body>
-${opts.toolbar ? `<div class="bar"><strong>${docTitle} · ${events.length} event${events.length === 1 ? '' : 's'}</strong><button onclick="window.print()">Print / Save as PDF</button><span style="font-size:12px;opacity:.8">Choose "Save as PDF" as the printer, A4 portrait.</span></div>` : ''}
+${opts.toolbar ? `<div class="bar"><strong>${docTitle} · ${events.length} event${events.length === 1 ? '' : 's'}</strong><button onclick="window.print()">Print / Save as PDF</button><span style="font-size:12px;opacity:.8">Choose "Save as PDF" as the printer. Prints A4 landscape.</span></div>` : ''}
 ${pages || '<section class="page"><p class="none-msg">No finished final yet for this selection. A final appears here once its referee finalizes it in the Officials app.</p></section>'}
 </body></html>`;
 }
