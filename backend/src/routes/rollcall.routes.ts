@@ -10,7 +10,6 @@ import { fetchAll } from '../utils/fetch-all';
 import { istIso } from './officials.routes';
 import { notifyPedsRollCallClosed } from '../utils/ped-alerts';
 import { sendDbError } from '../utils/db-error';
-import { isMixedRelay, mixedRelayScan, withMixedRunners } from '../utils/mixed-relay';
 
 /**
  * Event roll call (first round of an event, 25-11-2026):
@@ -204,7 +203,6 @@ rollCallRouter.get('/:eventId', async (req: AuthenticatedRequest, res: Response)
       if (p) places[r.id] = p;
     }
 
-    if (event.category === 'relay' && event.gender === 'mixed') await withMixedRunners(rows.map((r) => r.relay_teams), stage);
     await signPhotoFieldsDeep(rows);
     return res.json({ event, stage, manualHeats, premade: start.premade, startAt: start.startAt, rollCall: rc, entries: rows, reserves, places });
   } catch (err: any) {
@@ -237,33 +235,6 @@ rollCallRouter.post('/scan', async (req: AuthenticatedRequest, res: Response) =>
       college: (prof as any)?.squads?.colleges?.code || null,
       photoUrl: await signPhotoUrl(prof?.photo_url),
     };
-
-    // Mixed relay (0084): any athlete of the college, max 4 runners, 2 men + 2 women
-    if (await isMixedRelay(eventId)) {
-      const mix = await mixedRelayScan(eventId, stage, who.athleteId, req.user!.entityId);
-      if (!mix.ok) return res.status(409).json({ error: mix.error, athlete });
-      let { data: team } = await supabase.from('roll_call_entries').select('id, status').eq('roll_call_id', rc.id).eq('relay_team_id', mix.teamId).maybeSingle();
-      if (!team) {
-        await supabase.rpc('open_roll_call', { p_event_id: eventId, p_stage: stage, p_official_id: req.user!.entityId });
-        ({ data: team } = await supabase.from('roll_call_entries').select('id, status').eq('roll_call_id', rc.id).eq('relay_team_id', mix.teamId).maybeSingle());
-      }
-      if (!team) {
-        await supabase.from('mixed_relay_runners').delete().eq('relay_team_id', mix.teamId).eq('stage', stage).eq('profile_id', who.athleteId);
-        return res.status(404).json({ error: `${mix.college} is not on the mixed relay start list. Ask the meet office.`, athlete });
-      }
-      if (team.status === 'SCRATCH') {
-        await supabase.from('mixed_relay_runners').delete().eq('relay_team_id', mix.teamId).eq('stage', stage).eq('profile_id', who.athleteId);
-        return res.status(409).json({ error: 'This team was marked scratched earlier. Change it in the list if this is wrong.', athlete });
-      }
-      if (team.status !== 'REPORTED') {
-        const { error } = await supabase
-          .from('roll_call_entries')
-          .update({ status: 'REPORTED', reported_at: new Date().toISOString(), marked_by: req.user!.entityId, notes: 'Mixed relay: runners scanned in' })
-          .eq('id', team.id);
-        if (error) return sendDbError(res, error);
-      }
-      return res.json({ success: true, alreadyReported: mix.already, entryId: team.id, relayRole: mix.role, athlete });
-    }
 
     let { data: entry } = await supabase.from('roll_call_entries').select('id, status').eq('roll_call_id', rc.id).eq('profile_id', who.athleteId).maybeSingle();
     let relayRole: string | null = null;
@@ -315,7 +286,7 @@ rollCallRouter.post('/mark', async (req: AuthenticatedRequest, res: Response) =>
     const entryId = String(req.body?.entryId || '');
     const status = String(req.body?.status || '');
     if (!entryId || !['REPORTED', 'PENDING', 'SCRATCH'].includes(status)) return res.status(400).json({ error: 'entryId and a valid status are required.' });
-    const { data: entry } = await supabase.from('roll_call_entries').select('id, relay_team_id, roll_calls(event_id, stage, status)').eq('id', entryId).maybeSingle();
+    const { data: entry } = await supabase.from('roll_call_entries').select('id, roll_calls(event_id, status)').eq('id', entryId).maybeSingle();
     const rc: any = (entry as any)?.roll_calls;
     if (!entry || !rc) return res.status(404).json({ error: 'Entry not found on any roll call.' });
     assertEventScope(req.user!, rc.event_id);
@@ -325,10 +296,6 @@ rollCallRouter.post('/mark', async (req: AuthenticatedRequest, res: Response) =>
       .update({ status, reported_at: status === 'REPORTED' ? new Date().toISOString() : null, marked_by: req.user!.entityId })
       .eq('id', entryId);
     if (error) return sendDbError(res, error);
-    // Mixed relay: not present any more = its scanned runners are cleared (scan the 4 again)
-    if (status !== 'REPORTED' && entry.relay_team_id && (await isMixedRelay(rc.event_id))) {
-      await supabase.from('mixed_relay_runners').delete().eq('relay_team_id', entry.relay_team_id).eq('stage', rc.stage);
-    }
     return res.json({ success: true });
   } catch (err: any) {
     return sendError(res, err);
