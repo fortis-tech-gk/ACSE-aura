@@ -21,6 +21,7 @@ const ADMIN_LINKS: { href: string; label: string }[] = [
   { href: '/admin/heats', label: '⏱️ Track Heats' },
   { href: '/admin/photo-finish', label: '📸 Photo Finish' },
   { href: '/admin/results', label: '✏️ Results & Corrections' },
+  { href: '/admin/result-downloads', label: '📥 Result Sheet Downloads' },
   { href: '/admin/records', label: '🏅 VTU & National Records' },
   { href: '/admin/score-sheets', label: '🖨️ Blank Score Sheets' },
   { href: '/result-sheets', label: '📝 Result Sheets (call room closed)' },

@@ -9,7 +9,7 @@
  * admin print route and the sample script render exactly the same sheet.
  */
 
-export type SheetFormat = 'full' | 'top3';
+export type SheetFormat = 'full' | 'top8' | 'top3';
 
 export interface SheetPerson {
   bib: number | null;
@@ -204,6 +204,16 @@ function fullSheet(ev: EventSheet): string {
   return sections + multi;
 }
 
+/** Top 8: the first eight places across all sections, in rank order (ties can make it a few more) */
+function top8Sheet(ev: EventSheet): string {
+  const rows = ev.sections
+    .flatMap((s) => s.rows)
+    .filter((r) => r.place != null && r.place <= 8)
+    .sort((a, b) => a.place! - b.place! || a.name.localeCompare(b.name));
+  if (!rows.length) return '<p class="none-msg">No athlete was placed in this final.</p>';
+  return fullSheet({ ...ev, sections: [{ label: 'Final', rows }] });
+}
+
 function top3Sheet(ev: EventSheet): string {
   const placed = ev.sections
     .flatMap((s) => s.rows)
@@ -281,14 +291,14 @@ export function renderResultSheets(opts: {
   toolbar?: boolean;
 }): string {
   const { format, events, logos } = opts;
-  const title = format === 'full' ? 'OFFICIAL RESULT — FINAL' : 'MEDAL WINNERS — FINAL';
-  const docTitle = format === 'full' ? 'Official Results' : 'Medal Winners';
+  const title = format === 'full' ? 'OFFICIAL RESULT — FINAL' : format === 'top8' ? 'OFFICIAL RESULT — FINAL (TOP 8)' : 'MEDAL WINNERS — FINAL';
+  const docTitle = format === 'full' ? 'Official Results' : format === 'top8' ? 'Official Results (Top 8)' : 'Medal Winners';
   const pages = sortEventSheets(events)
     .map(
       (ev) => `<section class="page">
         ${opts.sample ? '<div class="wm">SAMPLE</div><div class="samp">SAMPLE — real registered athletes, DUMMY performances. Not an official result.</div>' : ''}
         ${header(ev, title, logos)}
-        ${format === 'full' ? fullSheet(ev) : top3Sheet(ev)}
+        ${format === 'full' ? fullSheet(ev) : format === 'top8' ? top8Sheet(ev) : top3Sheet(ev)}
         ${signatures()}
         <div class="foot">${esc(RESULT_MEET.brand)} · ${esc(ev.code)} ${esc(ev.name)} · Generated ${esc(opts.generatedAt)} · AURA SportsOS</div>
       </section>`
