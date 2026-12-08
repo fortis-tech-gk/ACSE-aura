@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Redirect, router } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { usePedSession, type Gender } from '@/lib/ped-session';
 import { confirm } from '@/lib/confirm';
 import { AppHeader, Card, Icon, ListRow, Screen, Segmented, colors } from '@/components/ui';
@@ -38,6 +38,27 @@ export default function PedHome() {
   useEffect(() => {
     if (genders.length && !genders.includes(gender)) setGender(genders[0]);
   }, [genders.join(','), gender, setGender]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Android back: Results / Relays / Reserves → back to the call room; on the call room ask before leaving
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (section === 'results' && resultsView !== 'mine') {
+          setResultsView('mine');
+          return true;
+        }
+        if (section !== 'callroom') {
+          setSection('callroom');
+          return true;
+        }
+        confirm('Close the app?', 'You still get call room and result alerts.', 'Close').then((yes) => {
+          if (yes) BackHandler.exitApp();
+        });
+        return true;
+      });
+      return () => sub.remove();
+    }, [section, resultsView])
+  );
 
   if (status === 'signedOut') return <Redirect href="/login" />;
 
@@ -81,6 +102,8 @@ export default function PedHome() {
         <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" onPress={() => router.push('/order-of-events')} />
         <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 70 }} />
         <ListRow icon="run" title="March Past Order" subtitle="Order of the 134 colleges at the opening ceremony" onPress={() => router.push('/march-past')} />
+        <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 70 }} />
+        <ListRow icon="settings" title="Settings" subtitle="App updates, help, log out" onPress={() => router.push('/ped/settings')} />
       </Card>
 
       <Segmented value={section} options={SECTIONS} onChange={setSection} />

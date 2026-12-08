@@ -9,6 +9,7 @@ export default function PedLayout() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#f6f3ec' } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="login" />
+      <Stack.Screen name="settings" />
     </Stack>
   );
 }
