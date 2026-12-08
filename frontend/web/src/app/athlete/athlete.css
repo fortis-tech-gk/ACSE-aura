@@ -1067,6 +1067,76 @@
   color: var(--navy);
   flex-shrink: 0;
 }
+.aa-st-row.tap {
+  cursor: pointer;
+  width: 100%;
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.aa-st-row.tap.mine {
+  background: var(--gold-soft);
+}
+.aa-st-row.tap:active {
+  opacity: 0.6;
+}
+
+/* --- College drawer (tap a Standings row) ---------------------------------------------- */
+.aa-sheet.aa-cd {
+  padding-top: 8px;
+  gap: 10px;
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+  animation: aa-cd-up 0.22s ease-out;
+}
+@keyframes aa-cd-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.aa-cd-grab { touch-action: none; }
+.aa-cd-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+  margin: 0 auto 10px;
+}
+.aa-cd-head { display: flex; align-items: flex-start; gap: 10px; }
+.aa-cd-code { font-size: 20px; font-weight: 900; color: var(--navy); }
+.aa-cd-rank { font-size: 15px; font-weight: 800; color: var(--gold-deep); }
+.aa-cd-name { font-size: 13px; margin-top: 2px; }
+.aa-cd-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: 0;
+  background: #e9edf6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.aa-cd-tally { display: flex; gap: 8px; margin-top: 12px; }
+.aa-cd-tbox { flex: 1; text-align: center; padding: 8px 0; border-radius: 12px; background: var(--gold-soft); }
+.aa-cd-tbox.strong { background: var(--navy); }
+.aa-cd-tval { font-size: 16px; font-weight: 900; color: var(--navy); }
+.aa-cd-tbox.strong .aa-cd-tval { color: var(--gold-bright); }
+.aa-cd-tlabel { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.aa-cd-tbox.strong .aa-cd-tlabel { color: #b9c3da; }
+.aa-cd-list { overflow-y: auto; min-height: 0; flex: 1 1 auto; overscroll-behavior: contain; }
+.aa-cd-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.aa-cd-medal { width: 28px; font-size: 20px; text-align: center; flex-shrink: 0; }
+.aa-cd-event { font-size: 15px; font-weight: 800; }
+.aa-cd-who { font-size: 12px; color: var(--muted); }
+.aa-cd-mark { font-size: 14px; font-weight: 900; color: var(--navy); font-variant-numeric: tabular-nums; }
+.aa-cd-pts { font-size: 11px; font-weight: 700; color: var(--gold-deep); }
 .aa-ellipsis {
   white-space: nowrap;
   overflow: hidden;

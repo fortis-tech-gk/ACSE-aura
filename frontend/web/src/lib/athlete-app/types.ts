@@ -127,6 +127,40 @@ export type BestAthleteRow = {
   bronzes: number;
 };
 
+/** One medal of a college (GET /leaderboard/college/:id → items) */
+export type CollegeMedal = {
+  eventName: string;
+  eventCode: string;
+  category: string;
+  gender?: string | null;
+  place: number;
+  points: number;
+  athleteName: string | null;
+  bibNumber: number | null;
+  relay: boolean;
+  /** Relay: the runners (legs 1-4 when the PED set them) */
+  runners: string[];
+  /** Winning mark from the final; null when the API is older or no mark is stored */
+  mark: number | null;
+  unit: 'seconds' | 'metres' | 'points';
+};
+
+/** GET /leaderboard/college/:id */
+export type CollegeDetail = {
+  college: { id: string; name: string; code: string; district?: string | null };
+  totalPoints: number;
+  medals: { golds: number; silvers: number; bronzes: number };
+  /** Added 9 Dec 2026; older API versions only send pointsBreakdown */
+  items?: CollegeMedal[];
+  pointsBreakdown?: {
+    place: number;
+    points: number | string;
+    events?: { name?: string; code?: string; gender?: string; category?: string } | null;
+    profiles?: { sslc_name?: string; bid_number?: number | null } | null;
+    squads?: { gender?: string } | null;
+  }[];
+};
+
 export type LiveLeaderboard = {
   status: string;
   timestamp: string;

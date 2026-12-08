@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { BestAthleteRow, LiveLeaderboard, StandingRow } from '@/lib/types';
 import { Card, Muted, Segmented, colors } from '@/components/ui';
 import { fmtMark } from '@/lib/format';
+import { CollegeDrawer } from '@/components/CollegeDrawer';
 
 type View_ = 'overall' | 'men' | 'women' | 'athletes';
 const TABS: { key: View_; label: string }[] = [
@@ -35,6 +36,8 @@ export function StandingsBody({
   myAthleteId?: string | null;
 }) {
   const [view, setView] = useState<View_>('overall');
+  const [open, setOpen] = useState<StandingRow | null>(null);
+  const closeDrawer = useCallback(() => setOpen(null), []);
   const st = useMemo(() => data?.standings || {}, [data]);
 
   const rows: StandingRow[] = useMemo(() => {
@@ -82,14 +85,14 @@ export function StandingsBody({
             </View>
           )}
           {top.map((r) => (
-            <CollegeRow key={r.college_id} r={r} mine={r.college_id === myCollegeId} />
+            <CollegeRow key={r.college_id} r={r} mine={r.college_id === myCollegeId} onPress={setOpen} />
           ))}
           {showMineBelow && mine && (
             <>
               <View style={s.gap}>
                 <Text style={s.gapText}>⋯</Text>
               </View>
-              <CollegeRow r={mine} mine />
+              <CollegeRow r={mine} mine onPress={setOpen} />
             </>
           )}
         </Card>
@@ -135,13 +138,19 @@ export function StandingsBody({
             : `${view === 'overall' ? 'Overall: every event' : `${view === 'men' ? "Men's" : "Women's"} college: the division's events, relays included`}. Individual 5 / 3 / 1, combined events and relays 10 / 6 / 2. Mixed Relay counts for Overall only.`}
         </Muted>
       )}
+      <CollegeDrawer row={open} onClose={closeDrawer} />
     </>
   );
 }
 
-function CollegeRow({ r, mine }: { r: StandingRow; mine: boolean }) {
+function CollegeRow({ r, mine, onPress }: { r: StandingRow; mine: boolean; onPress: (r: StandingRow) => void }) {
   return (
-    <View style={[s.row, mine && s.mineRow]}>
+    <Pressable
+      onPress={() => onPress(r)}
+      accessibilityRole="button"
+      accessibilityLabel={`${r.college_code}: medals and points`}
+      style={({ pressed }) => [s.row, mine && s.mineRow, pressed && { opacity: 0.6 }]}
+    >
       <Text style={[s.rank, r.rank <= 3 && { color: colors.goldDeep }]}>{r.rank}</Text>
       <View style={s.name}>
         <Text style={s.collegeCode} numberOfLines={1}>
@@ -154,7 +163,7 @@ function CollegeRow({ r, mine }: { r: StandingRow; mine: boolean }) {
       <Text style={s.medalCol}>{r.silvers}</Text>
       <Text style={s.medalCol}>{r.bronzes}</Text>
       <Text style={s.pts}>{pts(r.total_points)}</Text>
-    </View>
+    </Pressable>
   );
 }
 
