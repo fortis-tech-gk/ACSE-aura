@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -6,7 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { useFonts } from 'expo-font';
 import { Cinzel_700Bold, Cinzel_900Black } from '@expo-google-fonts/cinzel';
 import { AthleteSessionProvider, useAthleteSession } from '@/lib/athlete-session';
-import { PedSessionProvider } from '@/lib/ped-session';
+import { PedSessionProvider, usePedSession } from '@/lib/ped-session';
 import { APP_VARIANT } from '@/lib/config';
 import { useAutoUpdate } from '@/lib/auto-update';
 
@@ -31,6 +31,33 @@ function PushRefresh() {
     });
     return () => sub.remove();
   }, [status, refresh]);
+  return null;
+}
+
+/**
+ * Tapping an admin announcement opens the screen it names (`data.screen`, migration 0089).
+ * Waits until the sessions have loaded so the start-up redirect (index → pass / ped / login)
+ * does not land on top of it; each tap is handled once.
+ */
+const TAP_SCREENS: Record<string, string> = { 'order-of-events': '/order-of-events', events: '/events' };
+function NotificationTapRoute() {
+  const response = Notifications.useLastNotificationResponse();
+  const { status } = useAthleteSession();
+  const ped = usePedSession();
+  const handled = useRef<string | null>(null);
+  useEffect(() => {
+    if (APP_VARIANT === 'officials' || !response || status === 'loading' || ped.status === 'loading') return;
+    const id = response.notification.request.identifier;
+    if (handled.current === id) return;
+    const screen = (response.notification.request.content.data as any)?.screen;
+    const path = typeof screen === 'string' ? TAP_SCREENS[screen] : undefined;
+    if (!path) return;
+    handled.current = id;
+    // My Events needs an athlete login; PEDs and logged-out users get Order of Events only
+    if (path === '/events' && status !== 'signedIn') return;
+    // not cancelled on re-render: `handled` already blocks a second run for this tap
+    setTimeout(() => router.push(path as any), 400);
+  }, [response, status, ped.status]);
   return null;
 }
 
@@ -64,6 +91,7 @@ export default function RootLayout() {
       <AthleteSessionProvider>
         <PedSessionProvider>
         <PushRefresh />
+        <NotificationTapRoute />
         <VariantGuard />
         <AutoUpdate />
         <StatusBar style="light" />

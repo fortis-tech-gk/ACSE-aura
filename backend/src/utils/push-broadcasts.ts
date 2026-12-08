@@ -43,7 +43,7 @@ export async function processPushBroadcasts(): Promise<number> {
           .update({ status: 'SENDING', claimed_at: new Date().toISOString() })
           .eq('id', p.id)
           .eq('status', 'PENDING')
-          .select('id, title, body, audience')
+          .select('id, title, body, audience, open_screen')
           .maybeSingle();
         if (!claimed) continue; // another instance took it
         try {
@@ -51,7 +51,10 @@ export async function processPushBroadcasts(): Promise<number> {
           const sent = await sendToTokens(tokens, {
             title: claimed.title,
             body: claimed.body,
-            data: { kind: 'announcement', broadcastId: claimed.id },
+            // `screen` (0089): which screen a tap opens in the app / website
+            data: claimed.open_screen
+              ? { kind: 'announcement', broadcastId: claimed.id, screen: claimed.open_screen }
+              : { kind: 'announcement', broadcastId: claimed.id },
           });
           await supabase
             .from('push_broadcasts')

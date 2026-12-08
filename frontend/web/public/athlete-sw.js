@@ -138,6 +138,10 @@ self.addEventListener('fetch', (event) => {
 /** Which screen a notification opens */
 function targetFor(data) {
   const kind = String((data && data.kind) || '');
+  // Admin announcement with a chosen screen (migration 0089)
+  const screen = String((data && data.screen) || '');
+  if (screen === 'order-of-events') return '/athlete/order-of-events';
+  if (screen === 'events') return '/athlete/events';
   if (kind.startsWith('ped-')) return '/athlete/ped';
   if (kind.startsWith('call-room') || kind.includes('schedule') || kind.includes('heat')) return '/athlete/events';
   return '/athlete/pass';

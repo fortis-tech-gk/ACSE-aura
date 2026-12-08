@@ -11,11 +11,14 @@ import { requireAdmin } from '@/lib/auth-guard';
  */
 
 export type Audience = 'ALL' | 'ATHLETES' | 'PEDS';
+/** Screen a tap opens (migration 0089); null = default */
+export type OpenScreen = 'order-of-events' | 'events' | null;
 export type Broadcast = {
   id: string;
   title: string;
   body: string;
   audience: Audience;
+  open_screen?: OpenScreen;
   status: 'PENDING' | 'SENDING' | 'SENT' | 'FAILED';
   device_count: number | null;
   sent_count: number | null;
@@ -60,11 +63,12 @@ export async function loadBroadcastsAction(): Promise<{
   };
 }
 
-export async function sendBroadcastAction(input: { title: string; body: string; audience: Audience }): Promise<{ ok: boolean; error?: string }> {
+export async function sendBroadcastAction(input: { title: string; body: string; audience: Audience; openScreen?: OpenScreen }): Promise<{ ok: boolean; error?: string }> {
   const admin = await requireAdmin();
   const title = String(input.title || '').trim();
   const body = String(input.body || '').trim();
   const audience: Audience = ['ALL', 'ATHLETES', 'PEDS'].includes(input.audience) ? input.audience : 'ALL';
+  const openScreen: OpenScreen = input.openScreen === 'order-of-events' || input.openScreen === 'events' ? input.openScreen : null;
   if (!title || title.length > 80) return { ok: false, error: 'Title is required (max 80 characters).' };
   if (!body || body.length > 400) return { ok: false, error: 'Message is required (max 400 characters).' };
 
@@ -81,9 +85,9 @@ export async function sendBroadcastAction(input: { title: string; body: string; 
   if (dup && dup.length) return { ok: false, error: 'This exact message was sent less than a minute ago.' };
 
   const by = admin.displayName || 'Administrator';
-  const { data, error } = await supabaseAdmin.from('push_broadcasts').insert({ title, body, audience, created_by: by }).select('id').single();
+  const { data, error } = await supabaseAdmin.from('push_broadcasts').insert({ title, body, audience, open_screen: openScreen, created_by: by }).select('id').single();
   if (error) return { ok: false, error: error.message };
-  await supabaseAdmin.from('admin_audit_logs').insert({ action: 'PUSH_BROADCAST_SENT', details: { id: data.id, title, body, audience }, performed_by: by });
+  await supabaseAdmin.from('admin_audit_logs').insert({ action: 'PUSH_BROADCAST_SENT', details: { id: data.id, title, body, audience, openScreen }, performed_by: by });
 
   await kickApi();
   revalidatePath('/admin/notifications');

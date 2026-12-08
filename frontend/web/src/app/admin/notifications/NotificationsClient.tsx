@@ -2,13 +2,19 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { sendBroadcastAction, type Audience, type Broadcast } from '@/app/actions/notifications';
+import { sendBroadcastAction, type Audience, type Broadcast, type OpenScreen } from '@/app/actions/notifications';
 
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '1.1rem 1.3rem', marginBottom: '1rem' };
 const input: React.CSSProperties = { width: '100%', border: '1px solid #cbd5e1', borderRadius: 8, padding: '0.55rem 0.7rem', fontSize: 15, fontFamily: 'inherit' };
 const label: React.CSSProperties = { display: 'block', fontWeight: 700, fontSize: 13, color: '#334155', margin: '0.8rem 0 0.3rem' };
 
-const TEMPLATES: { name: string; title: string; body: string }[] = [
+const TEMPLATES: { name: string; title: string; body: string; open?: OpenScreen }[] = [
+  {
+    name: 'Semis & Finals',
+    title: '📋 Semis & Finals: Follow the Order of Events',
+    body: 'Athletes in semi-finals and finals: your timing is as per the Order of Events, not the heats. Check your event time and report to the call room on time. Missing the call room means you cannot compete. Tap to open the Order of Events.',
+    open: 'order-of-events',
+  },
   { name: 'March Past', title: '🎺 March Past in progress', body: 'The March Past is going on now. All further events will continue after the March Past.' },
   { name: 'Events resuming', title: '▶️ Events resuming', body: 'Events are resuming now. Please follow the call room timings in the app.' },
   { name: 'Short break', title: '⏸️ Short break', body: 'Events are paused for a short break. We will notify you when they resume.' },
@@ -20,6 +26,12 @@ const AUDIENCE: { key: Audience; text: string }[] = [
   { key: 'ALL', text: 'Everyone (athletes + PEDs)' },
   { key: 'ATHLETES', text: 'Athletes only' },
   { key: 'PEDS', text: 'College PEDs only' },
+];
+
+const OPEN: { key: OpenScreen; text: string }[] = [
+  { key: null, text: 'App home (default)' },
+  { key: 'order-of-events', text: 'Order of Events' },
+  { key: 'events', text: 'My Events (athletes)' },
 ];
 
 const STATUS: Record<Broadcast['status'], { bg: string; fg: string; text: string }> = {
@@ -45,6 +57,7 @@ export default function NotificationsClient({
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [audience, setAudience] = useState<Audience>('ALL');
+  const [openScreen, setOpenScreen] = useState<OpenScreen>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const count = audience === 'ALL' ? devices.all : audience === 'ATHLETES' ? devices.athletes : devices.peds;
@@ -60,13 +73,15 @@ export default function NotificationsClient({
   function send() {
     setMsg(null);
     const who = AUDIENCE.find((a) => a.key === audience)!.text;
-    if (!window.confirm(`Send this notification to ${who} — about ${count} devices?\n\n${title.trim()}\n${body.trim()}`)) return;
+    const opens = openScreen ? `\nTap opens: ${OPEN.find((o) => o.key === openScreen)!.text}` : '';
+    if (!window.confirm(`Send this notification to ${who} — about ${count} devices?\n\n${title.trim()}\n${body.trim()}${opens}`)) return;
     start(async () => {
-      const r = await sendBroadcastAction({ title, body, audience });
+      const r = await sendBroadcastAction({ title, body, audience, openScreen });
       if (r.ok) {
         setMsg({ ok: true, text: 'Notification sent. Delivery status is shown below.' });
         setTitle('');
         setBody('');
+        setOpenScreen(null);
       } else setMsg({ ok: false, text: r.error || 'Could not send.' });
       router.refresh();
     });
@@ -96,6 +111,7 @@ export default function NotificationsClient({
                 onClick={() => {
                   setTitle(t.title);
                   setBody(t.body);
+                  setOpenScreen(t.open ?? null);
                   setMsg(null);
                 }}
                 style={{ border: '1px solid #cbd5e1', background: '#f8fafc', borderRadius: 999, padding: '0.3rem 0.75rem', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
@@ -124,6 +140,16 @@ export default function NotificationsClient({
                 <span style={{ color: '#64748b', fontSize: 12 }}>
                   ({a.key === 'ALL' ? devices.all : a.key === 'ATHLETES' ? devices.athletes : devices.peds} devices)
                 </span>
+              </label>
+            ))}
+          </div>
+
+          <div style={label}>Tapping it opens</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {OPEN.map((o) => (
+              <label key={String(o.key)} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, cursor: 'pointer' }}>
+                <input type="radio" name="open-screen" checked={openScreen === o.key} onChange={() => setOpenScreen(o.key)} />
+                {o.text}
               </label>
             ))}
           </div>
@@ -196,6 +222,7 @@ export default function NotificationsClient({
                       <td style={{ padding: '0.5rem 0.4rem' }}>
                         <div style={{ fontWeight: 700 }}>{b.title}</div>
                         <div style={{ color: '#475569' }}>{b.body}</div>
+                        {b.open_screen && <div style={{ color: '#1e40af', fontSize: 12 }}>Tap opens: {OPEN.find((o) => o.key === b.open_screen)?.text}</div>}
                         {b.error && <div style={{ color: '#991b1b', fontSize: 12 }}>{b.error}</div>}
                       </td>
                       <td style={{ padding: '0.5rem 0.4rem', whiteSpace: 'nowrap' }}>{AUDIENCE.find((a) => a.key === b.audience)?.text.split(' (')[0]}</td>
