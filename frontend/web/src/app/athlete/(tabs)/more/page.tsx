@@ -1,14 +1,35 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAthleteSession } from '@/lib/athlete-app/session';
-import { MEET } from '@/lib/athlete-app/config';
+import { MEET, SHARE_MESSAGE } from '@/lib/athlete-app/config';
 import { VENUE, VENUE_DIRECTIONS_URL } from '@/lib/athlete-app/misc';
 import { AppHeader, Card, Icon, ListRow, Muted, Screen, colors } from '../../_components/ui';
 
 export default function MoreScreen() {
   const { me } = useAthleteSession();
   const meals = me?.meals.claimed.length ?? 0;
+  const [copied, setCopied] = useState(false);
+
+  /** Phone share sheet (WhatsApp etc.); desktop browsers without it get the links copied instead */
+  async function shareApp() {
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'AURA Athletes app', text: SHARE_MESSAGE });
+      } catch {
+        /* closed the share sheet */
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(SHARE_MESSAGE);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt('Copy these links:', SHARE_MESSAGE);
+    }
+  }
+
   return (
     <Screen header={<AppHeader eyebrow="AURA Athletes" title="More" />}>
       <Link href="/athlete/emergency" className="aa-sos" aria-label="Report an injury or health issue, call 108">
@@ -42,6 +63,15 @@ export default function MoreScreen() {
         <ListRow icon="location" title="Directions to venue" subtitle={`${VENUE.name}, Kambipura`} href={VENUE_DIRECTIONS_URL} external />
         <div className="aa-divider" style={{ marginLeft: 70 }} />
         <ListRow icon="settings" title="Settings" subtitle="Reminders, notifications, refresh, log out" href="/athlete/settings" />
+      </Card>
+
+      <Card className="flush">
+        <ListRow
+          icon="share"
+          title="Share the app"
+          subtitle={copied ? 'Links copied — paste them in WhatsApp' : 'Send the Android download, Google Play and iPhone links to a teammate'}
+          onPress={shareApp}
+        />
       </Card>
 
       <div className="aa-meet-card">

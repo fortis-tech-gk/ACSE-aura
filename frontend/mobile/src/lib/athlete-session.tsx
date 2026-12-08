@@ -3,7 +3,7 @@
  * schedule open with no internet), background refresh, reminder + push sync.
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { Alert, AppState, Linking, Platform } from 'react-native';
 import * as SecureStoreNative from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, ApiError } from './api';
@@ -32,18 +32,51 @@ const CACHE_KEY = '@aura/athlete-me';
 const REFRESH_EVERY_MS = 30 * 60 * 1000;
 /** Coming back to the app refreshes only when the saved copy is at least this old */
 const FOREGROUND_REFRESH_AFTER_MS = 10 * 60 * 1000;
-const ASKED_NOTIF_KEY = '@aura/asked-notifications';
+/**
+ * Bumped 7 Dec (was '@aura/asked-notifications'): some phones were never shown the prompt, so every
+ * athlete without permission is asked one more time.
+ */
+const ASKED_NOTIF_KEY = '@aura/asked-notifications-2';
 
 /**
  * Ask for notification permission once (right after login, or on first launch after an update).
  * Without it no reminders can be scheduled, and students rarely find the Settings toggle.
+ * If the phone no longer shows the system prompt (denied before), offer the phone's settings.
+ * `onGrantedLater`: called when they come back from settings with notifications turned on.
  */
-async function askNotificationsOnce(): Promise<boolean> {
+async function askNotificationsOnce(onGrantedLater?: () => void): Promise<boolean> {
   try {
-    if ((await getNotificationPermission()) === 'granted') return true;
+    const now = await getNotificationPermission();
+    if (now === 'granted') return true;
+    if (Platform.OS === 'web') return false;
     if ((await AsyncStorage.getItem(ASKED_NOTIF_KEY)) === 'yes') return false;
+    if (now === 'undetermined') {
+      const res = await requestNotificationPermission();
+      // Mark as asked only once they answered: an update restart while the prompt is open must not count
+      await AsyncStorage.setItem(ASKED_NOTIF_KEY, 'yes');
+      return res === 'granted';
+    }
+    // Denied and the phone will not show the prompt again: point them to the app's settings
     await AsyncStorage.setItem(ASKED_NOTIF_KEY, 'yes');
-    return (await requestNotificationPermission()) === 'granted';
+    Alert.alert(
+      'Turn on notifications',
+      'AURA uses notifications to remind you before your call room time and to send meet updates. Please allow notifications for AURA in your phone settings.',
+      [
+        { text: 'Not now', style: 'cancel' },
+        {
+          text: 'Open settings',
+          onPress: () => {
+            const sub = AppState.addEventListener('change', async (s) => {
+              if (s !== 'active') return;
+              sub.remove();
+              if ((await getNotificationPermission().catch(() => 'denied')) === 'granted') onGrantedLater?.();
+            });
+            Linking.openSettings().catch(() => sub.remove());
+          },
+        },
+      ]
+    );
+    return false;
   } catch {
     return false;
   }
@@ -171,7 +204,8 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
         // ignore bad cache
       }
       setStatus('signedIn');
-      await askNotificationsOnce();
+      // refresh() schedules the reminders and registers for push once permission is there
+      await askNotificationsOnce(() => refresh());
       refresh();
     })();
   }, [refresh]);
@@ -201,9 +235,11 @@ export function AthleteSessionProvider({ children }: { children: React.ReactNode
       setToken(res.token);
       const data = await fetchProfile(res.token);
       setStatus('signedIn');
-      if (await askNotificationsOnce()) {
+      const syncNow = async () => {
         setRemindersScheduled(await syncReminders(data.schedule).catch(() => 0));
-      }
+        registerPushToken(res.token);
+      };
+      if (await askNotificationsOnce(syncNow)) await syncNow();
       registerPushToken(res.token);
     },
     [fetchProfile]

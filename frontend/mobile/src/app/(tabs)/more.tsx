@@ -1,10 +1,14 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAthleteSession } from '@/lib/athlete-session';
-import { MEET } from '@/lib/config';
+import { MEET, SHARE_MESSAGE } from '@/lib/config';
 import { VENUE, openVenueDirections } from '@/lib/venue';
 import { AppHeader, Card, Icon, ListRow, Muted, Screen, colors, fonts } from '@/components/ui';
+
+function shareApp() {
+  Share.share({ title: 'AURA Athletes app', message: SHARE_MESSAGE }).catch(() => {});
+}
 
 export default function MoreScreen() {
   const { me } = useAthleteSession();
@@ -47,6 +51,10 @@ export default function MoreScreen() {
         <ListRow icon="location" title="Directions to venue" subtitle={`${VENUE.name}, Kambipura`} onPress={openVenueDirections} />
         <View style={s.divider} />
         <ListRow icon="settings" title="Settings" subtitle="Reminders, notifications, refresh, log out" onPress={() => router.push('/settings')} />
+      </Card>
+
+      <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <ListRow icon="share" title="Share the app" subtitle="Send the Android download, Google Play and iPhone links to a teammate" onPress={shareApp} />
       </Card>
 
       <View style={s.meet}>
