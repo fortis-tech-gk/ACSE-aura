@@ -9,6 +9,7 @@ import { makeAthleteQrToken, verifyAthleteQrToken } from '../utils/athlete-qr';
 import { isLoginThrottled, recordLoginFailure, clearLoginFailures, THROTTLE_MESSAGE } from '../utils/login-throttle';
 import { bestOf, type Attempt } from '../utils/result-marks';
 import { normalizeWebSubscription, webPushPublicKey } from '../utils/push';
+import { getAppFeedback, saveAppFeedback } from '../utils/app-feedback';
 
 /**
  * AURA Athletes app API.
@@ -19,6 +20,8 @@ import { normalizeWebSubscription, webPushPublicKey } from '../utils/push';
  *   POST   /api/athlete/push-token   { token, platform }  register this device for push notifications
  *   DELETE /api/athlete/push-token   { token }            unregister on logout
  *   GET    /api/athlete/web-push-key                      VAPID public key for the website (/athlete)
+ *   GET    /api/athlete/feedback      { submitted, feedback }  app feedback already sent? (0090)
+ *   POST   /api/athlete/feedback      { ratings, wouldUse, liked, improve, platform }
  *
  * All meet times are India Standard Time; the API returns absolute ISO timestamps
  * (with +05:30) so phones in any timezone schedule reminders correctly.
@@ -400,6 +403,16 @@ athleteRouter.get('/web-push-key', (_req: Request, res: Response) => {
   res.set('Cache-Control', 'public, max-age=300');
   return res.json({ publicKey: webPushPublicKey() });
 });
+
+/**
+ * GET / POST /api/athlete/feedback — ACS AURA x Fortis app feedback (migration 0090), one per athlete
+ */
+athleteRouter.get('/feedback', authenticate, requireRole(['athlete']), (req: AuthenticatedRequest, res: Response) =>
+  getAppFeedback(res, 'ATHLETE', req.user!.entityId)
+);
+athleteRouter.post('/feedback', authenticate, requireRole(['athlete']), (req: AuthenticatedRequest, res: Response) =>
+  saveAppFeedback(res, 'ATHLETE', { profileId: req.user!.entityId, collegeId: req.user!.collegeId || null }, req.body)
+);
 
 /**
  * POST /api/athlete/push-token  { token: "ExponentPushToken[...]", platform: "android"|"ios" }

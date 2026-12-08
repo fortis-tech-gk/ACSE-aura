@@ -15,6 +15,12 @@ const TEMPLATES: { name: string; title: string; body: string; open?: OpenScreen 
     body: 'Athletes in semi-finals and finals: your timing is as per the Order of Events, not the heats. Check your event time and report to the call room on time. Missing the call room means you cannot compete. Tap to open the Order of Events.',
     open: 'order-of-events',
   },
+  {
+    name: 'Feedback',
+    title: '⭐ Give your feedback',
+    body: 'How did the AURA Athletes app work for you at the meet? Tap to rate it in one minute and tell us what to improve.',
+    open: 'feedback',
+  },
   { name: 'March Past', title: '🎺 March Past in progress', body: 'The March Past is going on now. All further events will continue after the March Past.' },
   { name: 'Events resuming', title: '▶️ Events resuming', body: 'Events are resuming now. Please follow the call room timings in the app.' },
   { name: 'Short break', title: '⏸️ Short break', body: 'Events are paused for a short break. We will notify you when they resume.' },
@@ -32,6 +38,7 @@ const OPEN: { key: OpenScreen; text: string }[] = [
   { key: null, text: 'App home (default)' },
   { key: 'order-of-events', text: 'Order of Events' },
   { key: 'events', text: 'My Events (athletes)' },
+  { key: 'feedback', text: 'App feedback form (athletes + PEDs)' },
 ];
 
 const STATUS: Record<Broadcast['status'], { bg: string; fg: string; text: string }> = {

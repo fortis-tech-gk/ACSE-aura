@@ -26,6 +26,7 @@ const ADMIN_LINKS: { href: string; label: string }[] = [
   { href: '/admin/score-sheets', label: '🖨️ Blank Score Sheets' },
   { href: '/result-sheets', label: '📝 Result Sheets (call room closed)' },
   { href: '/admin/notifications', label: '📣 Send Notification' },
+  { href: '/admin/feedback', label: '⭐ Feedback' },
   { href: '/admin/delegations', label: '📋 Delegations' },
   { href: '/registration-desk', label: '✅ Arrivals' },
   { href: '/admin/audit', label: '📜 Audit Log' },

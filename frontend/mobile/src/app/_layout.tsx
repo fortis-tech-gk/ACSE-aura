@@ -39,7 +39,7 @@ function PushRefresh() {
  * Waits until the sessions have loaded so the start-up redirect (index → pass / ped / login)
  * does not land on top of it; each tap is handled once.
  */
-const TAP_SCREENS: Record<string, string> = { 'order-of-events': '/order-of-events', events: '/events' };
+const TAP_SCREENS: Record<string, string> = { 'order-of-events': '/order-of-events', events: '/events', feedback: '/feedback' };
 function NotificationTapRoute() {
   const response = Notifications.useLastNotificationResponse();
   const { status } = useAthleteSession();
@@ -55,6 +55,8 @@ function NotificationTapRoute() {
     handled.current = id;
     // My Events needs an athlete login; PEDs and logged-out users get Order of Events only
     if (path === '/events' && status !== 'signedIn') return;
+    // App feedback needs an athlete or PED login
+    if (path === '/feedback' && status !== 'signedIn' && ped.status !== 'signedIn') return;
     // not cancelled on re-render: `handled` already blocks a second run for this tap
     setTimeout(() => router.push(path as any), 400);
   }, [response, status, ped.status]);
@@ -108,6 +110,8 @@ export default function RootLayout() {
           <Stack.Screen name="rules" options={{ gestureEnabled: false }} />
           <Stack.Screen name="help" />
           <Stack.Screen name="emergency" />
+          {/* App feedback (0090): More, the PED home, the pop-up and the "Give feedback" push */}
+          <Stack.Screen name="feedback" />
           {/* Order of Events + MQS / records: from More (athletes) and the PED home */}
           <Stack.Screen name="order-of-events" />
           <Stack.Screen name="march-past" />

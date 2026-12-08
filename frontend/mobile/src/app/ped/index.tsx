@@ -9,6 +9,7 @@ import { PedAttendance } from '@/components/ped/PedAttendance';
 import { PedReserves } from '@/components/ped/PedReserves';
 import { PedRelays } from '@/components/ped/PedRelays';
 import { PedResults, type ResultsView } from '@/components/ped/PedResults';
+import { FeedbackPrompt } from '@/components/FeedbackPrompt';
 
 type Section = 'callroom' | 'reserves' | 'relays' | 'results';
 const SECTIONS: { key: Section; label: string }[] = [
@@ -103,9 +104,12 @@ export default function PedHome() {
         <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 70 }} />
         <ListRow icon="run" title="March Past Order" subtitle="Order of the 134 colleges at the opening ceremony" onPress={() => router.push('/march-past')} />
         <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 70 }} />
+        <ListRow icon="star" title="Give Feedback" subtitle="Rate the app for PEDs and tell us what to improve" onPress={() => router.push('/feedback' as any)} />
+        <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 70 }} />
         <ListRow icon="settings" title="Settings" subtitle="App updates, help, log out" onPress={() => router.push('/ped/settings')} />
       </Card>
 
+      <FeedbackPrompt role="ped" />
       <Segmented value={section} options={SECTIONS} onChange={setSection} />
 
       {data.error ? (

@@ -6,6 +6,7 @@ import { useAthleteSession } from '@/lib/athlete-session';
 import { useRulesAccepted } from '@/lib/rules-ack';
 import { APP_VARIANT } from '@/lib/config';
 import { Icon, colors, type IconName } from '@/components/ui';
+import { FeedbackPrompt } from '@/components/FeedbackPrompt';
 
 const icon = (name: IconName) => {
   const TabIcon = ({ focused }: { focused: boolean }) => <Icon name={name} size={24} color={focused ? colors.goldBright : '#8d98b3'} />;
@@ -24,6 +25,8 @@ export default function TabsLayout() {
   if (!rulesAccepted) return <Redirect href={{ pathname: '/rules', params: { first: '1' } }} />;
 
   return (
+    <>
+    <FeedbackPrompt role="athlete" />
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -47,5 +50,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="leaderboard" options={{ title: 'Standings', tabBarIcon: icon('standings') }} />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('menu') }} />
     </Tabs>
+    </>
   );
 }

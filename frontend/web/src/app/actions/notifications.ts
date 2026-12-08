@@ -12,7 +12,7 @@ import { requireAdmin } from '@/lib/auth-guard';
 
 export type Audience = 'ALL' | 'ATHLETES' | 'PEDS';
 /** Screen a tap opens (migration 0089); null = default */
-export type OpenScreen = 'order-of-events' | 'events' | null;
+export type OpenScreen = 'order-of-events' | 'events' | 'feedback' | null;
 export type Broadcast = {
   id: string;
   title: string;
@@ -68,7 +68,7 @@ export async function sendBroadcastAction(input: { title: string; body: string; 
   const title = String(input.title || '').trim();
   const body = String(input.body || '').trim();
   const audience: Audience = ['ALL', 'ATHLETES', 'PEDS'].includes(input.audience) ? input.audience : 'ALL';
-  const openScreen: OpenScreen = input.openScreen === 'order-of-events' || input.openScreen === 'events' ? input.openScreen : null;
+  const openScreen: OpenScreen = input.openScreen === 'order-of-events' || input.openScreen === 'events' || input.openScreen === 'feedback' ? input.openScreen : null;
   if (!title || title.length > 80) return { ok: false, error: 'Title is required (max 80 characters).' };
   if (!body || body.length > 400) return { ok: false, error: 'Message is required (max 400 characters).' };
 

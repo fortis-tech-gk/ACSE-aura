@@ -26,6 +26,7 @@ const SCREENS = [
   '/athlete/rules',
   '/athlete/help',
   '/athlete/emergency',
+  '/athlete/feedback',
   '/athlete/login',
   '/athlete/ped',
   '/athlete/ped/login',
@@ -142,6 +143,7 @@ function targetFor(data) {
   const screen = String((data && data.screen) || '');
   if (screen === 'order-of-events') return '/athlete/order-of-events';
   if (screen === 'events') return '/athlete/events';
+  if (screen === 'feedback') return '/athlete/feedback';
   if (kind.startsWith('ped-')) return '/athlete/ped';
   if (kind.startsWith('call-room') || kind.includes('schedule') || kind.includes('heat')) return '/athlete/events';
   return '/athlete/pass';

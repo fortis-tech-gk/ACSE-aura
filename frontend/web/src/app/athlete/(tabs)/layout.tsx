@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAthleteSession } from '@/lib/athlete-app/session';
 import { useRulesAccepted } from '@/lib/athlete-app/misc';
 import { Icon, Loading, colors, type IconName } from '../_components/ui';
+import { FeedbackPrompt } from '../_components/FeedbackPrompt';
 
 const TABS: { href: string; title: string; icon: IconName }[] = [
   { href: '/athlete/pass', title: 'My Pass', icon: 'pass' },
@@ -30,6 +31,7 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="aa-tabs">
+      <FeedbackPrompt role="athlete" href="/athlete/feedback" />
       {children}
       <nav className="aa-tabbar" aria-label="AURA Athletes">
         <div className="aa-tabbar-inner">

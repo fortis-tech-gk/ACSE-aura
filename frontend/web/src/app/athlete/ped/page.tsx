@@ -6,6 +6,7 @@ import { usePedData } from '@/lib/athlete-app/hooks';
 import { confirmDialog } from '@/lib/athlete-app/misc';
 import { AppHeader, Card, ErrorBox, Icon, ListRow, Loading, Screen, Segmented, colors } from '../_components/ui';
 import { NotifyCard } from '../_components/NotifyCard';
+import { FeedbackPrompt } from '../_components/FeedbackPrompt';
 import { PedAttendance } from '../_components/ped/PedAttendance';
 import { PedReserves } from '../_components/ped/PedReserves';
 import { PedRelays } from '../_components/ped/PedRelays';
@@ -88,7 +89,10 @@ export default function PedHome() {
         <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" href="/athlete/order-of-events" />
         <div className="aa-divider" style={{ marginLeft: 70 }} />
         <ListRow icon="run" title="March Past Order" subtitle="Order of the 134 colleges at the opening ceremony" href="/athlete/march-past" />
+        <div className="aa-divider" style={{ marginLeft: 70 }} />
+        <ListRow icon="star" title="Give Feedback" subtitle="Rate the app for PEDs and tell us what to improve" href="/athlete/feedback" />
       </Card>
+      <FeedbackPrompt role="ped" href="/athlete/feedback" />
 
       <Segmented value={section} options={SECTIONS} onChange={setSection} />
 

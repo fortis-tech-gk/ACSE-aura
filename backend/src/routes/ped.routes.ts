@@ -6,6 +6,7 @@ import { cacheResponse, invalidateCache } from '../middleware/cache';
 import { fetchAll } from '../utils/fetch-all';
 import { normalizeWebSubscription, sendPushToProfiles } from '../utils/push';
 import { passwordFingerprint } from '../utils/passphrase';
+import { getAppFeedback, saveAppFeedback } from '../utils/app-feedback';
 import {
   buildUnits,
   heatTimes,
@@ -29,6 +30,7 @@ import {
  *   GET  /api/ped/results?gender=         running + finished heats: the squad's marks and places
  *   GET  /api/ped/results/all             every running or finished heat of the meet, all colleges
  *   POST/DELETE /api/ped/push-token       register this phone for PED alerts
+ *   GET/POST /api/ped/feedback            app feedback, one per college PED login (0090)
  *
  * Reserve swaps close at 22:00 IST the day before the event; relay runners stay open until 1 hour
  * before the relay's call room time (enforced in the database: ped_change_deadline, migrations
@@ -543,6 +545,14 @@ pedRouter.get('/results/all', cacheResponse(15), async (_req: AuthenticatedReque
     return res.status(500).json({ error: err.message });
   }
 });
+
+/**
+ * GET / POST /api/ped/feedback — ACS AURA x Fortis app feedback (migration 0090), one per college
+ */
+pedRouter.get('/feedback', (req: AuthenticatedRequest, res: Response) => getAppFeedback(res, 'PED', req.user!.collegeId!));
+pedRouter.post('/feedback', (req: AuthenticatedRequest, res: Response) =>
+  saveAppFeedback(res, 'PED', { collegeId: req.user!.collegeId! }, req.body)
+);
 
 /**
  * POST /api/ped/push-token  { token, platform }

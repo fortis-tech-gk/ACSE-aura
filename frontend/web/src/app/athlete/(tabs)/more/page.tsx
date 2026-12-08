@@ -53,6 +53,8 @@ export default function MoreScreen() {
         <ListRow icon="rules" title="Rules & Code of Conduct" subtitle="Meet rules, dress code, hostel and discipline" href="/athlete/rules" />
         <div className="aa-divider" style={{ marginLeft: 70 }} />
         <ListRow icon="support" title="Technical Help" subtitle="Report any problem with this app" href="/athlete/help" />
+        <div className="aa-divider" style={{ marginLeft: 70 }} />
+        <ListRow icon="star" title="Give Feedback" subtitle="Rate the app and tell us what to improve" href="/athlete/feedback" />
       </Card>
 
       <Card className="flush">

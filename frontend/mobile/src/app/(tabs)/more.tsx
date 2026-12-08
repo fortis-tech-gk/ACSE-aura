@@ -41,6 +41,8 @@ export default function MoreScreen() {
         <ListRow icon="rules" title="Rules & Code of Conduct" subtitle="Meet rules, dress code, hostel and discipline" onPress={() => router.push('/rules')} />
         <View style={s.divider} />
         <ListRow icon="support" title="Technical Help" subtitle="Report any problem with this app" onPress={() => router.push('/help')} />
+        <View style={s.divider} />
+        <ListRow icon="star" title="Give Feedback" subtitle="Rate the app and tell us what to improve" onPress={() => router.push('/feedback' as any)} />
       </Card>
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
