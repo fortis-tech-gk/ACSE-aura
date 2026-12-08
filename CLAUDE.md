@@ -80,7 +80,7 @@ frontend/web/
   - **Cap**: max 6 athletes nominated per divisional relay per squad; Mixed Relay max 3 per squad and 6 per college (website and DB trigger, migration 0056).
   - **Mixed relay call room = like every other relay (7-12-2026)**: the team reports when ONE nominated runner scans; 4 nominated runners needed. The open "any 4 of the college, 2M+2W" version (0084) was undone the same evening by 0085 — do not re-add. **8-12-2026 (0087)**: a mixed team with even ONE registered runner (not 4) is on the roll call and may report.
 - **Editing events (26-11-2026)**: Edit → "Edit Events" lets a PED change an athlete's events (`updateAthleteEventsAction`, same rules as registration, quotas count the other athletes). Allowed while the roster is editable (registration open or the squad's late-entry window), **also after payment (1-12-2026: the old freeze was removed)**; the fee is recalculated and `syncCollegePaymentStatus()` leaves a balance due when it goes up. Bio-data edits are allowed too.
-  - **Rule 27 (4x400m Mixed Relay)**: Unrestricted across individual events; the W-M-W-M running order is settled on the day, not in registration.
+  - **Rule 27 (4x400m Mixed Relay)**: Unrestricted across individual events; the running order is M-W-M-W (leg 1 man, 2 woman, 3 man, 4 woman; 0088, 8-12-2026), set by the PED in the athletes app, not in registration.
 - **Half Marathon (21km)**:
   - Code `HM-M` (Men) or `HM-W` (Women).
   - Can be registered standalone.

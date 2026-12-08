@@ -61,7 +61,7 @@ const CHAMPIONSHIP_RULES: RuleItem[] = [
     id: 7,
     category: 'relay',
     title: '4x400m Mixed Relay Running Order',
-    desc: 'The 4x400m Mixed Relay includes 02 Men and 02 Women participants from the same college. The mandatory running baton order is: Leg 1: Woman, Leg 2: Man, Leg 3: Woman, Leg 4: Man.',
+    desc: 'The 4x400m Mixed Relay includes 02 Men and 02 Women participants from the same college. The mandatory running baton order is: Leg 1: Man, Leg 2: Woman, Leg 3: Man, Leg 4: Woman.',
   },
   {
     id: 8,

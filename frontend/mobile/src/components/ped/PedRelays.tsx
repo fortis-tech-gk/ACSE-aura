@@ -7,8 +7,8 @@ import { Button, Card, Icon, Muted, Pill, SectionLabel, colors } from '@/compone
 import { deadlineText } from './PedReserves';
 
 const who = (a: { name: string; bib: number | null }) => (a.bib != null ? `${a.name} (#${a.bib})` : a.name);
-/** Mixed 4x400m: legs 1 & 3 women, legs 2 & 4 men */
-const mixedLegGender = (leg: number): Gender => (leg === 1 || leg === 3 ? 'women' : 'men');
+/** Mixed 4x400m: legs 1 & 3 men, legs 2 & 4 women */
+const mixedLegGender = (leg: number): Gender => (leg === 1 || leg === 3 ? 'men' : 'women');
 
 function RunnersSheet({ team, onClose, onDone }: { team: PedRelay; onClose: () => void; onDone: () => void }) {
   const { call } = usePedSession();
@@ -60,7 +60,7 @@ function RunnersSheet({ team, onClose, onDone }: { team: PedRelay; onClose: () =
             <Text style={s.sheetTitle}>Running 4 · {team.eventName}</Text>
             <Muted>
               Tap athletes in running order: the first tap runs leg 1, the next leg 2, and so on. Tap again to take them off.
-              {team.isMixed ? ' Mixed relay: legs 1 & 3 women, legs 2 & 4 men.' : ''}
+              {team.isMixed ? ' Mixed relay: legs 1 & 3 men, legs 2 & 4 women.' : ''}
             </Muted>
 
             <View style={s.legs}>
