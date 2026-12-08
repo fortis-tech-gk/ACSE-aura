@@ -207,5 +207,7 @@ export type PedHeat = {
   sessionName: string | null;
   /** All-results list only: 'men' | 'women' | 'mixed' */
   eventGender?: string | null;
+  /** On the track / field now (results so far) */
+  live?: boolean;
   entries: PedHeatEntry[];
 };

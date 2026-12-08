@@ -4,7 +4,7 @@ import type { PedHeat, PedHeatEntry } from '@/lib/ped-session';
 import type { LiveLeaderboard } from '@/lib/types';
 import { useCachedFetch } from '@/lib/useCachedFetch';
 import { fmtDay, fmtTime, ordinal } from '@/lib/format';
-import { Card, Icon, Muted, Segmented, colors } from '@/components/ui';
+import { Card, Icon, Muted, Pill, Segmented, colors } from '@/components/ui';
 import { StandingsBody } from '@/components/Standings';
 import { heatTitle } from './PedAttendance';
 
@@ -42,7 +42,7 @@ function MyResults({ data }: { data: { heats?: PedHeat[] } | null }) {
     return (
       <Card>
         <Text style={s.title}>No results yet</Text>
-        <Muted>Results of your athletes appear here as soon as each heat is finished. You also get a notification.</Muted>
+        <Muted>Results of your athletes appear here while each heat runs and when it is finished. You also get a notification.</Muted>
       </Card>
     );
   }
@@ -58,7 +58,10 @@ function MyResults({ data }: { data: { heats?: PedHeat[] } | null }) {
 function HeatCard({ h, collegeId, showCollege }: { h: PedHeat; collegeId?: string | null; showCollege?: boolean }) {
   return (
     <Card style={{ gap: 6 }}>
-      <Text style={s.title}>{heatTitle(h)}</Text>
+      <View style={s.evHead}>
+        <Text style={[s.title, { flex: 1 }]}>{heatTitle(h)}</Text>
+        {h.live ? <Pill label="LIVE" tone="red" /> : null}
+      </View>
       <Muted style={{ fontSize: 13 }}>
         {fmtDay(h.startAt)} · {fmtTime(h.startAt)}
       </Muted>
@@ -108,27 +111,29 @@ const DIVISIONS: { key: Division; label: string }[] = [
 ];
 const STAGE_ORDER: Record<string, number> = { FINAL: 0, SEMI_FINAL: 1, HEATS: 2, QUALIFYING: 3 };
 
-/** Every finished heat of the meet, one card per event (latest first); tap to open */
+/** Every running or finished heat of the meet, one card per event (live first, then latest); tap to open */
 function AllResults({ data, collegeId }: { data: { heats?: PedHeat[] } | null; collegeId?: string | null }) {
   const [division, setDivision] = useState<Division>('all');
   const [open, setOpen] = useState<Set<string>>(new Set());
 
   const events = useMemo(() => {
-    const byEvent = new Map<string, { eventId: string; eventName: string; gender: string | null; latest: string; heats: PedHeat[] }>();
+    const byEvent = new Map<string, { eventId: string; eventName: string; gender: string | null; latest: string; live: boolean; heats: PedHeat[] }>();
     for (const h of data?.heats || []) {
       const g = h.eventGender || null;
       if (division !== 'all' && g !== division && g !== 'mixed') continue;
       let ev = byEvent.get(h.eventId);
       if (!ev) {
-        ev = { eventId: h.eventId, eventName: h.eventName, gender: g, latest: '', heats: [] };
+        ev = { eventId: h.eventId, eventName: h.eventName, gender: g, latest: '', live: false, heats: [] };
         byEvent.set(h.eventId, ev);
       }
       ev.heats.push(h);
+      if (h.live) ev.live = true;
       if (String(h.startAt || '') > ev.latest) ev.latest = String(h.startAt || '');
     }
     const list = [...byEvent.values()];
     for (const ev of list) ev.heats.sort((a, b) => (STAGE_ORDER[a.stage] ?? 9) - (STAGE_ORDER[b.stage] ?? 9) || (a.heatNumber ?? 0) - (b.heatNumber ?? 0));
-    return list.sort((a, b) => b.latest.localeCompare(a.latest));
+    // Running now first, then the latest
+    return list.sort((a, b) => Number(b.live) - Number(a.live) || b.latest.localeCompare(a.latest));
   }, [data, division]);
 
   if (!data?.heats) return <Muted style={{ textAlign: 'center', marginTop: 24 }}>Loading…</Muted>;
@@ -147,23 +152,24 @@ function AllResults({ data, collegeId }: { data: { heats?: PedHeat[] } | null; c
       {events.length === 0 && (
         <Card>
           <Text style={s.title}>No results yet</Text>
-          <Muted>Every finished heat and final of the meet appears here, for all colleges.</Muted>
+          <Muted>Every heat and final of the meet appears here, for all colleges: live while it runs, then the final results.</Muted>
         </Card>
       )}
       {events.map((ev) => {
         const isOpen = open.has(ev.eventId);
         const final = ev.heats.find((h) => h.stage === 'FINAL');
-        const winner = final ? final.entries.find((e) => e.place === 1) : null;
+        const winner = final && !final.live ? final.entries.find((e) => e.place === 1) : null;
         return (
           <Card key={ev.eventId} style={{ gap: 6 }}>
             <Pressable onPress={() => toggle(ev.eventId)} accessibilityRole="button" style={s.evHead}>
               <View style={{ flex: 1 }}>
                 <Text style={s.title}>{ev.eventName}</Text>
                 <Muted style={{ fontSize: 13 }}>
-                  {final ? 'Final done' : `${ev.heats.length} ${ev.heats.length === 1 ? 'round' : 'heats'} done`}
+                  {ev.live ? 'On now · results so far' : final ? 'Final done' : `${ev.heats.length} ${ev.heats.length === 1 ? 'round' : 'heats'} done`}
                   {winner ? ` · 🥇 ${winner.name}${winner.collegeCode ? ` (${winner.collegeCode})` : ''}` : ''}
                 </Muted>
               </View>
+              {ev.live ? <Pill label="LIVE" tone="red" /> : null}
               <View style={isOpen ? { transform: [{ rotate: '180deg' }] } : undefined}>
                 <Icon name="chevronDown" size={20} color={colors.navy} />
               </View>
@@ -172,7 +178,7 @@ function AllResults({ data, collegeId }: { data: { heats?: PedHeat[] } | null; c
               ev.heats.map((h) => (
                 <View key={h.heatId} style={{ gap: 4, marginTop: 6 }}>
                   <Text style={s.sub}>
-                    {heatTitle(h).replace(`${h.eventName} · `, '')} · {fmtDay(h.startAt)} {fmtTime(h.startAt)}
+                    {heatTitle(h).replace(`${h.eventName} · `, '')} · {h.live ? 'LIVE' : `${fmtDay(h.startAt)} ${fmtTime(h.startAt)}`}
                   </Text>
                   <HeatRows h={h} collegeId={collegeId} showCollege />
                 </View>
