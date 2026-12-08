@@ -135,6 +135,8 @@ def main():
             if g is None:
                 g = {'kind': 'Heat', 'number': add['group'], 'entries': []}
                 groups.append(g)
+            # replaces a line of the sheet with no bib printed at the same position
+            g['entries'] = [x for x in g['entries'] if not (x[0] == add['order'] and x[2] is None)]
             g['entries'].append((add['order'], add.get('name', ''), add.get('bib', -1), add.get('college', '')))
 
         teams = {}
@@ -150,6 +152,9 @@ def main():
             orders = set()
             for (order, name, bib, col) in g['entries']:
                 where = f"{ev['code']} {g['kind'].lower()} {g['number']} #{order}"
+                if bib is None:
+                    errors.append(f"{where}: no bib on the sheet ({name}, {col}) — add it in the extras")
+                    continue
                 if order in orders:
                     errors.append(f'{where}: position used twice')
                 orders.add(order)

@@ -1,0 +1,5 @@
+{
+  "_note": "Day 3 (9 Dec) fixes to the vendor's start list. 1500m Men heat 5 #6 ARVINDH C (RVCE) has no bib on the sheet = 998.",
+  "team_colleges": {"100148": "RVCE"},
+  "add": [{"event": "1500M-M", "group": 5, "order": 6, "bib": 998}]
+}
