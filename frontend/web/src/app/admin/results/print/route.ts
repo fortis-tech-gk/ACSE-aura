@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
 /**
  * Printable official result sheets of finished finals (Print / Save as PDF from the page).
  *   ?group=men|women|mixed   (men / women include the 4x400m Mixed Relay)
- *   ?format=full|top8|top3   (full = all finalists in lane order with rank; top8 = first 8 places in rank order; top3 = medal winners with photo)
+ *   ?format=full|top8|top3|top3d   (full = all finalists in lane order with rank; top8 = first 8 places in rank order; top3 = medal winners with photo;
+ *                                   top3d = top3 + Chief Guest / Escorted by / Medal In-charge signature for the medal ceremony)
  *   ?event=100M-M            (optional: one event only)
  */
 export async function GET(request: Request) {
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
   const g = url.searchParams.get('group');
   const group = g === 'women' || g === 'mixed' ? g : 'men';
   const f = url.searchParams.get('format');
-  const format: SheetFormat = f === 'top3' || f === 'top8' ? f : 'full';
+  const format: SheetFormat = f === 'top3' || f === 'top3d' || f === 'top8' ? f : 'full';
   const event = (url.searchParams.get('event') || '').replace(/[^A-Za-z0-9-]/g, '') || undefined;
 
   const events = await loadResultSheets(group, event);

@@ -4,12 +4,14 @@
  *   full — every finalist in lane / competition order with the rank beside each row;
  *   top3 — the medal winners in place order with bib, photo, name, USN, college, contact
  *          number and performance (relay teams list their runners).
+ *   top3d — "Top 3 with details": the top3 sheet for the medal ceremony, with empty Chief Guest and
+ *          Escorted by fields at the bottom left and the Medal In-charge signature at the bottom right.
  *
  * Each page carries the meet header (A4 landscape, no signature boxes). Pure: no database access, so the
  * admin print route and the sample script render exactly the same sheet.
  */
 
-export type SheetFormat = 'full' | 'top8' | 'top3';
+export type SheetFormat = 'full' | 'top8' | 'top3' | 'top3d';
 
 export interface SheetPerson {
   bib: number | null;
@@ -277,13 +279,22 @@ export function renderResultSheets(opts: {
 }): string {
   const { format, events, logos } = opts;
   const title = format === 'full' ? 'OFFICIAL RESULT — FINAL' : format === 'top8' ? 'OFFICIAL RESULT — FINAL (TOP 8)' : 'MEDAL WINNERS — FINAL';
-  const docTitle = format === 'full' ? 'Official Results' : format === 'top8' ? 'Official Results (Top 8)' : 'Medal Winners';
+  const docTitle = format === 'full' ? 'Official Results' : format === 'top8' ? 'Official Results (Top 8)' : format === 'top3d' ? 'Medal Winners (with details)' : 'Medal Winners';
+  // Medal ceremony fields, filled in by hand on the printed sheet
+  const ceremony = `<div class="ceremony">
+      <div class="cl">
+        <div class="field"><span class="fk">Chief Guest</span><span class="fl"></span></div>
+        <div class="field"><span class="fk">Escorted by</span><span class="fl"></span></div>
+      </div>
+      <div class="cr"><div class="sigline"></div><div class="fk">Signature of the Medal In-charge</div></div>
+    </div>`;
   const pages = sortEventSheets(events)
     .map(
       (ev) => `<section class="page">
         ${opts.sample ? '<div class="wm">SAMPLE</div><div class="samp">SAMPLE — real registered athletes, DUMMY performances. Not an official result.</div>' : ''}
         ${header(ev, title, logos)}
         ${format === 'full' ? fullSheet(ev) : format === 'top8' ? top8Sheet(ev) : top3Sheet(ev)}
+        ${format === 'top3d' ? ceremony : ''}
         <div class="foot">${esc(RESULT_MEET.brand)} · ${esc(ev.code)} ${esc(ev.name)} · Generated ${esc(opts.generatedAt)} · AURA SportsOS</div>
       </section>`
     )
@@ -341,6 +352,13 @@ export function renderResultSheets(opts: {
   h3 { font-size: 11.5px; margin: 9px 0 0; text-transform: uppercase; }
   .note { font-size: 9px; color: #4b5563; margin-top: 4px; }
   .none-msg { margin: 18px 0; text-align: center; font-weight: 700; color: #4b5563; }
+  .ceremony { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-top: 22px; page-break-inside: avoid; }
+  .ceremony .cl { flex: 1; max-width: 55%; display: flex; flex-direction: column; gap: 18px; }
+  .ceremony .field { display: flex; align-items: flex-end; gap: 10px; }
+  .ceremony .fk { font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .ceremony .fl { flex: 1; border-bottom: 1px solid #111; height: 18px; }
+  .ceremony .cr { width: 32%; text-align: center; }
+  .ceremony .sigline { border-bottom: 1px solid #111; height: 40px; margin-bottom: 4px; }
   .foot { margin-top: 8px; font-size: 9px; color: #6b7280; text-align: right; }
   .samp { background: #fee2e2; color: #991b1b; font-weight: 800; text-align: center; font-size: 9.5px; padding: 3px; margin-bottom: 4px; border: 1px solid #fca5a5; }
   .wm { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 110px; font-weight: 900; color: rgba(220, 38, 38, .07); transform: rotate(-30deg); pointer-events: none; z-index: 0; }

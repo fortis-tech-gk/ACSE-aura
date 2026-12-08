@@ -8,6 +8,7 @@ import AutoRefresh from '@/app/results/AutoRefresh';
  * official sheets one click away:
  *   - Top 8            (first eight places in rank order)
  *   - Top 3 with photo (medal winners: bib, photo, name, USN, college, contact, performance)
+ *   - Top 3 with details (the same, plus Chief Guest / Escorted by and the Medal In-charge signature)
  * Both open /admin/results/print, which reads the live results, so a referee correction shows
  * on the next download. The page refreshes itself every 15 seconds.
  */
@@ -29,6 +30,7 @@ const card: React.CSSProperties = { background: '#fff', border: '1px solid #e2e8
 const btn: React.CSSProperties = { border: 0, borderRadius: 8, padding: '0.45rem 0.9rem', fontWeight: 700, cursor: 'pointer', background: '#0f172a', color: '#fff', textDecoration: 'none', display: 'inline-block', fontSize: 14 };
 const btnLight: React.CSSProperties = { ...btn, background: '#e2e8f0', color: '#0f172a' };
 const btnGold: React.CSSProperties = { ...btn, background: '#b45309' };
+const btnNavy: React.CSSProperties = { ...btn, background: '#1e3a8a' };
 
 type FinalRow = {
   id: string;
@@ -42,7 +44,7 @@ type FinalRow = {
   status: string;
 };
 
-function sheetHref(ev: { code: string; gender: string }, format: 'top8' | 'top3') {
+function sheetHref(ev: { code: string; gender: string }, format: 'top8' | 'top3' | 'top3d') {
   const group = ev.gender === 'mixed' ? 'mixed' : ev.gender === 'women' ? 'women' : 'men';
   return `/admin/results/print?group=${group}&format=${format}&event=${encodeURIComponent(ev.code)}`;
 }
@@ -116,6 +118,7 @@ export default async function ResultDownloadsPage() {
             <span key={g} style={{ display: 'contents' }}>
               <a style={btnLight} href={`/admin/results/print?group=${g}&format=top8`} target="_blank" rel="noopener">{GENDER[g]}: Top 8</a>
               <a style={btnLight} href={`/admin/results/print?group=${g}&format=top3`} target="_blank" rel="noopener">{GENDER[g]}: Top 3 with photo</a>
+              <a style={btnLight} href={`/admin/results/print?group=${g}&format=top3d`} target="_blank" rel="noopener">{GENDER[g]}: Top 3 with details</a>
             </span>
           ))}
         </div>
@@ -135,6 +138,7 @@ export default async function ResultDownloadsPage() {
           </div>
           <a style={btn} href={sheetHref(f, 'top8')} target="_blank" rel="noopener">Top 8</a>
           <a style={btnGold} href={sheetHref(f, 'top3')} target="_blank" rel="noopener">Top 3 with photo</a>
+          <a style={btnNavy} href={sheetHref(f, 'top3d')} target="_blank" rel="noopener">Top 3 with details</a>
         </div>
       ))}
 
