@@ -1,0 +1,53 @@
+/* Attendance certificates: a search on screen, A4 letterhead pages in print */
+.ac-wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; color: #0f172a; }
+.ac-head { margin-bottom: 16px; }
+.ac-head h1 { font-size: 1.8rem; font-weight: 900; color: var(--accent-navy, #0b1f4b); margin: 4px 0 6px; }
+.ac-head p { color: #475569; font-size: 0.95rem; margin: 0; }
+.ac-kicker { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #a16207; margin: 0; }
+.ac-empty { color: #64748b; text-align: center; padding: 12px; }
+.ac-all { margin-top: 14px; color: #475569; font-size: 0.9rem; }
+.ac-all a { color: #2563eb; font-weight: 700; }
+
+.ac-search input { width: 100%; padding: 12px 14px; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; }
+.ac-search input:focus { outline: 2px solid #2563eb; border-color: #2563eb; }
+.ac-results { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.ac-results a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: inherit; text-decoration: none; }
+.ac-results a:hover { border-color: #2563eb; background: #eff6ff; }
+.ac-r-name { font-weight: 700; }
+.ac-r-code { color: #64748b; font-size: 0.85rem; white-space: nowrap; }
+.ac-none { color: #64748b; padding: 8px 4px; font-size: 0.9rem; }
+
+.ac-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 16px; }
+.ac-college { font-weight: 900; font-size: 1.1rem; }
+.ac-meta { color: #64748b; font-size: 0.85rem; }
+.ac-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ac-btn { display: inline-block; background: #0b1f4b; color: #fff; border: 1px solid #0b1f4b; border-radius: 8px; padding: 10px 18px; font-weight: 800; font-size: 0.95rem; cursor: pointer; text-decoration: none; }
+.ac-btn-outline { background: #fff; color: #0b1f4b; }
+.ac-link { color: #2563eb; font-weight: 700; text-decoration: none; margin-left: 4px; }
+
+/* The certificate itself: an A4 sheet (210 × 297 mm), scaled down on narrow screens */
+.ac-papers { display: grid; gap: 24px; }
+.ac-paper {
+  position: relative; width: 100%; aspect-ratio: 210 / 297; background: #fff; color: #000;
+  border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman', Georgia, 'Times New Roman', serif;
+  container-type: inline-size; overflow: hidden;
+}
+.ac-header { position: absolute; top: 2.85cqw; left: 4cqw; width: 92cqw; height: auto; }
+.ac-footer { position: absolute; bottom: 2.4cqw; left: 4cqw; width: 92cqw; height: auto; }
+.ac-content { position: absolute; top: 36cqw; left: 12cqw; right: 12cqw; }
+.ac-title { font-family: inherit; color: #000; text-transform: none; text-align: center; font-size: 2.35cqw; font-weight: 700; text-decoration: underline; letter-spacing: 0.02em; margin: 0 0 8cqw; }
+.ac-body { font-size: 2.2cqw; line-height: 2; text-align: justify; text-indent: 6cqw; margin: 0; }
+.ac-body sup { font-size: 0.62em; line-height: 0; }
+.ac-sign { margin-top: 8cqw; font-size: 1.95cqw; line-height: 1.35; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff !important; }
+  .ac-screen, .ac-screen * { display: none !important; }
+  .ac-wrap { max-width: none; margin: 0; padding: 0; }
+  .ac-papers { display: block; }
+  .ac-paper { width: 210mm; height: 297mm; aspect-ratio: auto; border: 0; box-shadow: none; break-after: page; page-break-after: always; }
+  .ac-paper:last-child { break-after: auto; page-break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

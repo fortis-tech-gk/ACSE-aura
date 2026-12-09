@@ -1,0 +1,177 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import type { AttendanceCollege } from '@/lib/attendance-certificates';
+
+/**
+ * A4 PDF of attendance certificates, one page per person, laid out like docs/Attandance.docx:
+ * the Dr. ACSCE letterhead on top, the footer strip at the bottom, the certificate text between.
+ */
+
+const A4 = { w: 595.28, h: 841.89 };
+const MARGIN = 72; // 1 inch text margins
+const FONT_SIZE = 13;
+const LINE = FONT_SIZE * 2; // double spacing, as in the Word file
+const INDENT = 36;
+
+type Run = { text: string; bold?: boolean; sup?: boolean };
+
+/** The certificate paragraph as styled runs (shared wording with the web page) */
+export function certificateRuns(personName: string, designation: string, collegeLine: string): Run[] {
+  return [
+    { text: 'This is to certify that ' },
+    { text: personName, bold: true },
+    { text: `, ${designation}, ` },
+    { text: `${collegeLine},`, bold: true },
+    { text: ' has attended the VTU ' },
+    { text: '28', bold: true },
+    { text: 'th', bold: true, sup: true },
+    { text: ' State Level Inter Collegiate Athletic Meet 2026-27', bold: true },
+    { text: ' along with the college athletic team, organized by Dr. ACS College of Engineering, Bengaluru on 07' },
+    { text: 'th', sup: true },
+    { text: ' to 10' },
+    { text: 'th', sup: true },
+    { text: ' December, 2026.' },
+  ];
+}
+
+interface Fonts {
+  regular: PDFFont;
+  bold: PDFFont;
+}
+
+/** A word is one or more runs with no space between them ("28" + "th") */
+type Piece = { text: string; font: PDFFont; size: number; rise: number };
+type Word = { pieces: Piece[]; width: number };
+
+/** The standard PDF fonts only know plain Latin text: fold accents and odd punctuation */
+export function pdfSafe(s: string) {
+  return s
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, '-')
+    .replace(/[^\x20-\x7e]/g, '');
+}
+
+function toWords(runs: Run[], fonts: Fonts): Word[] {
+  const words: Word[] = [];
+  let current: Word | null = null;
+  for (const r of runs) {
+    const font = r.bold ? fonts.bold : fonts.regular;
+    const size = r.sup ? FONT_SIZE * 0.62 : FONT_SIZE;
+    const rise = r.sup ? FONT_SIZE * 0.4 : 0;
+    // Split keeping spaces as separators: "a b " → ["a", " ", "b", " "]
+    for (const part of pdfSafe(r.text).split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        current = null;
+        continue;
+      }
+      if (!current) {
+        current = { pieces: [], width: 0 };
+        words.push(current);
+      }
+      const width = font.widthOfTextAtSize(part, size);
+      current.pieces.push({ text: part, font, size, rise });
+      current.width += width;
+    }
+  }
+  return words;
+}
+
+/** Justified paragraph with a first-line indent; returns the y below the last line */
+function drawParagraph(page: PDFPage, words: Word[], fonts: Fonts, top: number) {
+  const space = fonts.regular.widthOfTextAtSize(' ', FONT_SIZE);
+  const full = A4.w - MARGIN * 2;
+  let y = top;
+  let i = 0;
+  let first = true;
+  while (i < words.length) {
+    const indent = first ? INDENT : 0;
+    const avail = full - indent;
+    const line: Word[] = [];
+    let w = 0;
+    while (i < words.length) {
+      const add = (line.length ? space : 0) + words[i].width;
+      if (line.length && w + add > avail) break;
+      line.push(words[i]);
+      w += add;
+      i++;
+    }
+    const last = i >= words.length;
+    const gap = !last && line.length > 1 ? space + (avail - w) / (line.length - 1) : space;
+    let x = MARGIN + indent;
+    for (const word of line) {
+      let px = x;
+      for (const p of word.pieces) {
+        page.drawText(p.text, { x: px, y: y + p.rise, size: p.size, font: p.font, color: rgb(0, 0, 0) });
+        px += p.font.widthOfTextAtSize(p.text, p.size);
+      }
+      x += word.width + gap;
+    }
+    y -= LINE;
+    first = false;
+  }
+  return y;
+}
+
+async function asset(name: string) {
+  return readFile(path.join(process.cwd(), 'public', 'attendance', name));
+}
+
+function drawPage(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFImage, college: AttendanceCollege, person: { name: string; designation: string } | null) {
+  const page = doc.addPage([A4.w, A4.h]);
+
+  // Letterhead: full text width, 24 pt from the top edge
+  const hw = A4.w - 48;
+  const hh = (hw * header.height) / header.width;
+  page.drawImage(header, { x: 24, y: A4.h - 24 - hh, width: hw, height: hh });
+
+  const fw = A4.w - 48;
+  const fh = (fw * footer.height) / footer.width;
+  page.drawImage(footer, { x: 24, y: 20, width: fw, height: fh });
+
+  // Title, bold and underlined, centred
+  const title = 'ATTENDANCE CERTIFICATE';
+  const tSize = 14;
+  const tw = fonts.bold.widthOfTextAtSize(title, tSize);
+  const ty = A4.h - 24 - hh - 80;
+  page.drawText(title, { x: (A4.w - tw) / 2, y: ty, size: tSize, font: fonts.bold });
+  page.drawLine({ start: { x: (A4.w - tw) / 2, y: ty - 2.5 }, end: { x: (A4.w + tw) / 2, y: ty - 2.5 }, thickness: 0.9 });
+
+  const name = person?.name || '______________________________';
+  const designation = person?.designation || 'Physical Education Director';
+  const y = drawParagraph(page, toWords(certificateRuns(name, designation, college.line), fonts), fonts, ty - 50);
+
+  let sy = y - 50;
+  for (const line of ['Thanks & Regards', 'Principal', 'Dr. ACSCE, Bengaluru']) {
+    page.drawText(line, { x: MARGIN, y: sy, size: 11.5, font: fonts.regular });
+    sy -= 15;
+  }
+}
+
+/** One page per person of every college given; a college with nobody named gets one blank-name page */
+export async function buildAttendancePdf(colleges: AttendanceCollege[]): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.setTitle('Attendance Certificates · Dr. ACS-AURA 2026');
+  doc.setAuthor('Dr. ACS College of Engineering');
+  doc.setCreator('VTU SportsOS');
+
+  const [regular, bold, headerBytes, footerBytes] = await Promise.all([
+    doc.embedFont(StandardFonts.TimesRoman),
+    doc.embedFont(StandardFonts.TimesRomanBold),
+    asset('letterhead-header.jpg'),
+    asset('letterhead-footer.png'),
+  ]);
+  const header = await doc.embedJpg(headerBytes);
+  const footer = await doc.embedPng(footerBytes);
+  const fonts = { regular, bold };
+
+  for (const c of colleges) {
+    if (c.people.length === 0) drawPage(doc, fonts, header, footer, c, null);
+    for (const p of c.people) drawPage(doc, fonts, header, footer, c, p);
+  }
+  return doc.save();
+}

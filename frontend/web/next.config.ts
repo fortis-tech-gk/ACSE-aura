@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // The attendance certificate PDF reads its letterhead images from disk on the server
+  outputFileTracingIncludes: {
+    '/attendance-certificates/pdf': ['./public/attendance/**/*'],
+  },
   allowedDevOrigins: ['*', '*.ngrok-free.dev', '*.ngrok.io', 'manmade-navigator-hurled.ngrok-free.dev'],
   images: {
     // Athlete photos live in Supabase storage. Anything else is refused by /_next/image, so the
