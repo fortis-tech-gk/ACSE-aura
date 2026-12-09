@@ -36,19 +36,19 @@ export function certificateRuns(personName: string, designation: string, college
   ];
 }
 
-/** "along with the college athletic team of 12 Men and 9 Women athletes" (counts left out when none reported) */
+/**
+ * "along with the college athletic team of 12 Men and 9 Women athletes"; a zero side is left out
+ * ("of 9 Men athletes"), and with nobody reported the counts are left out altogether.
+ */
 export function teamRuns(men: number, women: number): Run[] {
   if (men + women === 0) return [{ text: ' along with the college athletic team' }];
-  return [
-    { text: ' along with the college athletic team of ' },
-    { text: `${men} Men`, bold: true },
-    { text: ' and ' },
-    { text: `${women} Women`, bold: true },
-    { text: ' athletes' },
-  ];
+  const parts: Run[] = [];
+  if (men) parts.push({ text: `${men} Men`, bold: true });
+  if (men && women) parts.push({ text: ' and ' });
+  if (women) parts.push({ text: `${women} Women`, bold: true });
+  return [{ text: ' along with the college athletic team of ' }, ...parts, { text: ' athletes' }];
 }
 
-/** The principal's signature and office seal (public/attendance), embedded once per PDF */
 export interface SignOff {
   signature: PDFImage;
   seal: PDFImage;

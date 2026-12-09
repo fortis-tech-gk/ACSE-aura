@@ -32,7 +32,9 @@ function Certificate({ college, person }: { college: AttendanceCollege; person: 
           along with the college athletic team
           {college.men + college.women > 0 && (
             <>
-              {' '}of <strong>{college.men} Men</strong> and <strong>{college.women} Women</strong> athletes
+              {' '}of {college.men > 0 && <strong>{college.men} Men</strong>}
+              {college.men > 0 && college.women > 0 && ' and '}
+              {college.women > 0 && <strong>{college.women} Women</strong>} athletes
             </>
           )}
           , organized by Dr. ACS College of Engineering, Bengaluru on 07<sup>th</sup>{' '}
