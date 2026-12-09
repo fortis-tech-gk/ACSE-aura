@@ -147,7 +147,7 @@ export default function FeedbackAdminClient({ meet, app }: { meet: MeetFeedbackR
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8, flexWrap: 'wrap' }}>
               <strong>
                 Average rating (5 = Excellent) · {meet.length} forms ·{' '}
-                {MEET_ROLES.map((r) => `${r.label.split(' /')[0]} ${meet.filter((m) => m.role === r.key).length}`).join(' · ')}
+                {MEET_ROLES.map((r) => `${r.label.split(/ \/| \(/)[0]} ${meet.filter((m) => m.role === r.key).length}`).join(' · ')}
               </strong>
               <button type="button" style={btn} onClick={exportMeet} disabled={!meet.length}>
                 Download CSV (Excel)

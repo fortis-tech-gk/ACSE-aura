@@ -8,6 +8,8 @@ export const MEET_ROLES = [
   { key: 'ATHLETE', label: 'Athlete' },
   { key: 'TEAM_MANAGER', label: 'Team manager / Coach / Physical Education Director' },
   { key: 'OFFICIAL', label: 'Technical official / Judge' },
+  { key: 'VOLUNTEER', label: 'Volunteer' },
+  { key: 'SUPPORT_STAFF', label: 'Supporting staff (organising, medical, catering, hostel, transport, etc.)' },
 ] as const;
 export type MeetRole = (typeof MEET_ROLES)[number]['key'];
 

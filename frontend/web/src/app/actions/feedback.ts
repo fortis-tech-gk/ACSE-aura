@@ -35,7 +35,7 @@ export async function submitMeetFeedbackAction(input: MeetFeedbackInput): Promis
   const role = MEET_ROLES.some((r) => r.key === input?.role) ? input.role : null;
   if (!name) return { ok: false, error: 'Please enter your name.' };
   if (!college) return { ok: false, error: 'Please enter your college.' };
-  if (!role) return { ok: false, error: 'Please tick whether you attended as an athlete, team manager / PED or official.' };
+  if (!role) return { ok: false, error: 'Please tick how you attended: athlete, team manager / PED, official, volunteer or supporting staff.' };
 
   const ratings: Record<string, number> = {};
   for (const a of MEET_AREAS) {
