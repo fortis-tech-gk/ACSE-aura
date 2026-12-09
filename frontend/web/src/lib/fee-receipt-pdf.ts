@@ -109,20 +109,18 @@ function drawReceipt(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: P
   text(page, 'Fee details', M, y, fonts.bold, 11);
   y -= 8;
   const feeRows: string[][] = [];
-  if (r.regularCount) feeRows.push(['Individual event entries', String(r.regularCount), inr(100), inr(r.regularCount * 100)]);
-  if (r.hmCount) feeRows.push(['Half Marathon (21 km) entries', String(r.hmCount), inr(100), inr(r.hmCount * 100)]);
-  for (const t of r.relays) feeRows.push([`Relay: ${t.name}`, `${t.billedMembers}`, inr(100), inr(t.fee)]);
-  if (r.lateFine) feeRows.push(['Late registration fine', '1', inr(r.lateFine), inr(r.lateFine)]);
-  feeRows.push(['Total fee', '', '', inr(r.totalFee)]);
+  if (r.regularCount) feeRows.push(['Individual event entries', inr(r.regularCount * 100)]);
+  if (r.hmCount) feeRows.push(['Half Marathon (21 km) entries', inr(r.hmCount * 100)]);
+  for (const t of r.relays) feeRows.push([`Relay: ${t.name}`, inr(t.fee)]);
+  if (r.lateFine) feeRows.push(['Late registration fine', inr(r.lateFine)]);
+  feeRows.push(['Total fee', inr(r.totalFee)]);
   y = table(
     page,
     fonts,
     y,
     [
-      { title: 'Particulars', width: 263 },
-      { title: 'Entries', width: 60, align: 'center' },
-      { title: 'Rate', width: 80, align: 'right' },
-      { title: 'Amount', width: 80, align: 'right' },
+      { title: 'Particulars', width: 383 },
+      { title: 'Amount', width: 100, align: 'right' },
     ],
     feeRows,
     new Set([feeRows.length - 1])
