@@ -39,9 +39,12 @@ function Certificate({ college, person }: { college: AttendanceCollege; person: 
           to 10<sup>th</sup> December, 2026.
         </p>
         {/* Right after the text: the principal's signature, then the office seal */}
-        <div className="ac-sign">
-          <img className="ac-sign-sig" src="/attendance/principal-signature.png" alt="Principal's signature" />
-          <img className="ac-sign-seal" src="/attendance/principal-seal.png" alt="Seal: Principal, Dr. ACS College of Engineering, Bengaluru" />
+        <div className="ac-sign-row">
+          <img className="ac-college-seal" src="/attendance/college-seal.png" alt="Seal of Dr. ACS College of Engineering, Bengaluru" />
+          <div className="ac-sign">
+            <img className="ac-sign-sig" src="/attendance/principal-signature.png" alt="Principal's signature" />
+            <img className="ac-sign-seal" src="/attendance/principal-seal.png" alt="Seal: Principal, Dr. ACS College of Engineering, Bengaluru" />
+          </div>
         </div>
       </div>
       <img className="ac-footer" src="/attendance/letterhead-footer.png" alt="" />

@@ -52,23 +52,26 @@ export function teamRuns(men: number, women: number): Run[] {
 export interface SignOff {
   signature: PDFImage;
   seal: PDFImage;
+  /** Round college seal, stamped in the middle of the page level with the sign-off */
+  collegeSeal: PDFImage;
 }
 
 export async function loadSignOff(doc: PDFDocument): Promise<SignOff> {
-  const [sig, seal] = await Promise.all([asset('principal-signature.png'), asset('principal-seal.png')]);
-  return { signature: await doc.embedPng(sig), seal: await doc.embedPng(seal) };
+  const [sig, seal, round] = await Promise.all([asset('principal-signature.png'), asset('principal-seal.png'), asset('college-seal.png')]);
+  return { signature: await doc.embedPng(sig), seal: await doc.embedPng(seal), collegeSeal: await doc.embedPng(round) };
 }
 
 /**
  * Principal's sign-off right after the text, at the right: the signature, then the office seal
- * (PRINCIPAL, Dr. ACS College of Engineering, address) under it. Returns the y below it.
+ * (PRINCIPAL, Dr. ACS College of Engineering, address) under it, and the round college seal in the
+ * middle of the page at the same height. Returns the y below it.
  */
 export function drawPrincipalSignOff(page: PDFPage, signOff: SignOff, top: number, opts: { margin?: number; sealWidth?: number; floor?: number } = {}) {
   const M = opts.margin ?? MARGIN;
   const { signature, seal } = signOff;
   // Height per point of seal width; shrink the block when it would reach the footer (floor)
   const perW = (0.5 * signature.height) / signature.width + seal.height / seal.width;
-  let sealW = opts.sealWidth ?? 190;
+  let sealW = opts.sealWidth ?? 175;
   if (opts.floor !== undefined && top - 4 - sealW * perW < opts.floor) sealW = Math.max(110, (top - 4 - opts.floor) / perW);
   const sealH = (sealW * seal.height) / seal.width;
   const sigW = sealW * 0.5;
@@ -78,6 +81,11 @@ export function drawPrincipalSignOff(page: PDFPage, signOff: SignOff, top: numbe
   page.drawImage(signature, { x: bx + (sealW - sigW) / 2, y: sigY, width: sigW, height: sigH });
   const sealY = sigY - 4 - sealH;
   page.drawImage(seal, { x: bx, y: sealY, width: sealW, height: sealH });
+  // Round college seal: centred across the page, at the middle height of the sign-off (user, 9 Dec)
+  const { collegeSeal } = signOff;
+  const rW = sealW * 0.48;
+  const rH = (rW * collegeSeal.height) / collegeSeal.width;
+  page.drawImage(collegeSeal, { x: (A4.w - rW) / 2, y: (top + sealY) / 2 - rH / 2, width: rW, height: rH });
   return sealY;
 }
 

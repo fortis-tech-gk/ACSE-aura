@@ -39,7 +39,10 @@
 .ac-title { font-family: inherit; color: #000; text-transform: none; text-align: center; font-size: 2.35cqw; font-weight: 700; text-decoration: underline; letter-spacing: 0.02em; margin: 0 0 8cqw; }
 .ac-body { font-size: 2.2cqw; line-height: 2; text-align: justify; text-indent: 6cqw; margin: 0; }
 .ac-body sup { font-size: 0.62em; line-height: 0; }
-.ac-sign { width: 32cqw; margin: 0.5cqw 0 0 auto; display: flex; flex-direction: column; align-items: center; }
+.ac-sign-row { position: relative; display: flex; justify-content: flex-end; align-items: center; margin-top: 0.5cqw; }
+/* Round seal centred on the page (content box is 12cqw..88cqw, so its middle is the page middle) */
+.ac-college-seal { position: absolute; left: 50%; top: 50%; width: 14.1cqw; height: auto; transform: translate(-50%, -50%); }
+.ac-sign { width: 29.4cqw; margin: 0; display: flex; flex-direction: column; align-items: center; }
 .ac-sign-sig { width: 50%; height: auto; display: block; }
 .ac-sign-seal { width: 100%; height: auto; display: block; margin-top: 0.7cqw; }
 
