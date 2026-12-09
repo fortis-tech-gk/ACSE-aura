@@ -152,13 +152,17 @@ function drawPage(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFI
 
   const name = person?.name || '______________________________';
   const designation = person?.designation || 'Physical Education Director';
-  const y = drawParagraph(page, toWords(certificateRuns(name, designation, college.line), fonts), fonts, ty - 50);
+  drawParagraph(page, toWords(certificateRuns(name, designation, college.line), fonts), fonts, ty - 50);
 
-  let sy = y - 50;
-  for (const line of ['Thanks & Regards', 'Principal', 'Dr. ACSCE, Bengaluru']) {
-    page.drawText(line, { x: MARGIN, y: sy, size: 11.5, font: fonts.regular });
-    sy -= 15;
-  }
+  // Sign-off at the bottom right, with empty space above "Principal" for the hand signature
+  const boxW = 180;
+  const bx = A4.w - MARGIN - boxW;
+  const base = 20 + fh + 40;
+  const centred = (s: string, yy: number, font: PDFFont) =>
+    page.drawText(s, { x: bx + (boxW - font.widthOfTextAtSize(s, 11.5)) / 2, y: yy, size: 11.5, font });
+  centred('Thanks & Regards', base + 105, fonts.regular);
+  centred('Principal', base + 16, fonts.bold);
+  centred('Dr. ACSCE, Bengaluru', base, fonts.regular);
 }
 
 /** One page per person of every college given; a college with nobody named gets one blank-name page */

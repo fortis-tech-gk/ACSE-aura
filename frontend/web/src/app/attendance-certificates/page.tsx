@@ -32,13 +32,13 @@ function Certificate({ college, person }: { college: AttendanceCollege; person: 
           along with the college athletic team, organized by Dr. ACS College of Engineering, Bengaluru on 07<sup>th</sup>{' '}
           to 10<sup>th</sup> December, 2026.
         </p>
-        <div className="ac-sign">
-          Thanks &amp; Regards
-          <br />
-          Principal
-          <br />
-          Dr. ACSCE, Bengaluru
-        </div>
+      </div>
+      {/* Bottom right, empty space above "Principal" for the hand signature */}
+      <div className="ac-sign">
+        <div>Thanks &amp; Regards</div>
+        <div className="ac-sign-space" />
+        <div className="ac-sign-title">Principal</div>
+        <div>Dr. ACSCE, Bengaluru</div>
       </div>
       <img className="ac-footer" src="/attendance/letterhead-footer.png" alt="" />
     </article>

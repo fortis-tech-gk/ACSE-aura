@@ -39,7 +39,9 @@
 .ac-title { font-family: inherit; color: #000; text-transform: none; text-align: center; font-size: 2.35cqw; font-weight: 700; text-decoration: underline; letter-spacing: 0.02em; margin: 0 0 8cqw; }
 .ac-body { font-size: 2.2cqw; line-height: 2; text-align: justify; text-indent: 6cqw; margin: 0; }
 .ac-body sup { font-size: 0.62em; line-height: 0; }
-.ac-sign { margin-top: 8cqw; font-size: 1.95cqw; line-height: 1.35; }
+.ac-sign { position: absolute; right: 12cqw; bottom: 22cqw; width: 30cqw; text-align: center; font-size: 1.95cqw; line-height: 1.35; }
+.ac-sign-space { height: 13cqw; }
+.ac-sign-title { font-weight: 700; }
 
 @media print {
   @page { size: A4 portrait; margin: 0; }
