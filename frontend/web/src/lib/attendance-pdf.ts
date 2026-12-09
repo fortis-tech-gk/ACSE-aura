@@ -70,12 +70,13 @@ export function drawPrincipalSignOff(page: PDFPage, signOff: SignOff, top: numbe
   const M = opts.margin ?? MARGIN;
   const { signature, seal } = signOff;
   // Height per point of seal width; shrink the block when it would reach the footer (floor)
-  const perW = (0.5 * signature.height) / signature.width + seal.height / seal.width;
+  const SIG_H = 0.38; // signature height as a share of the seal width
+  const perW = SIG_H + seal.height / seal.width;
   let sealW = opts.sealWidth ?? 175;
   if (opts.floor !== undefined && top - 4 - sealW * perW < opts.floor) sealW = Math.max(110, (top - 4 - opts.floor) / perW);
   const sealH = (sealW * seal.height) / seal.width;
-  const sigW = sealW * 0.5;
-  const sigH = (sigW * signature.height) / signature.width;
+  const sigH = sealW * SIG_H;
+  const sigW = (sigH * signature.width) / signature.height;
   const bx = A4.w - M - sealW;
   const sigY = top - sigH;
   page.drawImage(signature, { x: bx + (sealW - sigW) / 2, y: sigY, width: sigW, height: sigH });
