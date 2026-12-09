@@ -28,6 +28,20 @@ export const FEEDBACK_QUESTIONS: Record<FeedbackRole, { key: string; label: stri
   ],
 };
 
+/**
+ * Extra rows on /feedback-ped only (9 Dec 2026): registration, event information and the tech team.
+ * Saved by the website (actions/ped-feedback-public.ts); the API and the app do not ask them.
+ */
+export const PED_SUPPORT_QUESTIONS: { key: string; label: string }[] = [
+  { key: 'initial_registration', label: 'Initial online registration of athletes' },
+  { key: 'event_info', label: 'Additional information about the event (schedule, order of events, notices)' },
+  { key: 'venue_location', label: 'Location link / directions to the venue' },
+  { key: 'records_mqs', label: 'Meet records and MQS updates' },
+  { key: 'tech_response', label: 'Response time of the tech team' },
+  { key: 'tech_problem_solving', label: 'Problem solving by the tech team' },
+  { key: 'tech_solved', label: 'How well the tech team solved your problems' },
+];
+
 export const WOULD_USE = [
   { key: 'YES', label: 'Yes' },
   { key: 'MAYBE', label: 'Maybe' },

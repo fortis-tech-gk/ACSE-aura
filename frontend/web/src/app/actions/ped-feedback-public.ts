@@ -8,7 +8,9 @@ import { supabaseAdmin } from '@/lib/supabase';
  * (backend/src/utils/app-feedback.ts): one answer per college, sending again updates it.
  */
 
-const PED_RATING_KEYS = ['login', 'callroom', 'reserves', 'relays', 'results', 'alerts', 'speed', 'overall'];
+import { PED_SUPPORT_QUESTIONS } from '@/lib/athlete-app/app-feedback';
+
+const PED_RATING_KEYS = ['login', 'callroom', 'reserves', 'relays', 'results', 'alerts', 'speed', 'overall', ...PED_SUPPORT_QUESTIONS.map((q) => q.key)];
 
 const text = (v: unknown) => String(v ?? '').trim().slice(0, 2000) || null;
 

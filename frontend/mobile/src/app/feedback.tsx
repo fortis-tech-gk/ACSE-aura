@@ -109,7 +109,7 @@ export default function FeedbackScreen() {
         </Card>
         <Card style={{ gap: 10 }}>
           <Text style={s.q}>Tell us how the meet went</Text>
-          <Muted>Our meet feedback form covers the track, call room, food, stay, registration and tech support.</Muted>
+          <Muted>Our meet feedback form covers the track, call room, food, stay and more.</Muted>
           <Button title="Open the meet feedback form" icon="rules" variant="gold" onPress={() => Linking.openURL(MEET_FEEDBACK_URL)} />
         </Card>
         <FortisContact />

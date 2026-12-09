@@ -4,7 +4,7 @@ import { useAthleteSession } from '@/lib/athlete-app/session';
 import { usePedSession } from '@/lib/athlete-app/ped-session';
 import { api } from '@/lib/athlete-app/api';
 import { submitPublicPedFeedbackAction } from '@/app/actions/ped-feedback-public';
-import { FEEDBACK_QUESTIONS, WOULD_USE, updatePromptState, type AppFeedback, type FeedbackRole } from '@/lib/athlete-app/app-feedback';
+import { FEEDBACK_QUESTIONS, PED_SUPPORT_QUESTIONS, WOULD_USE, updatePromptState, type AppFeedback, type FeedbackRole } from '@/lib/athlete-app/app-feedback';
 import { Button, Card, ErrorBox, Icon, Muted, SectionLabel, colors } from './ui';
 import { FortisContact } from '@/components/FortisContact';
 
@@ -90,6 +90,24 @@ export function AppFeedbackForm({ role, publicCollegeId }: { role: FeedbackRole;
     }
   }
 
+  const rateRow = (q: { key: string; label: string }) => (
+          <div key={q.key} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ fontSize: 14.5, fontWeight: 700, color: colors.text }}>{q.label}</div>
+            <Stars
+              label={q.label}
+              value={ratings[q.key]}
+              onChange={(n) =>
+                setRatings((r) => {
+                  const next = { ...r };
+                  if (next[q.key] === n) delete next[q.key];
+                  else next[q.key] = n;
+                  return next;
+                })
+              }
+            />
+          </div>
+  );
+
   if (done) {
     return (
       <>
@@ -102,7 +120,7 @@ export function AppFeedbackForm({ role, publicCollegeId }: { role: FeedbackRole;
         </Card>
         <Card gap={10}>
           <div className="aa-fb-q">Tell us how the meet went</div>
-          <Muted>Our meet feedback form covers the track, call room, food, stay, registration and tech support.</Muted>
+          <Muted>Our meet feedback form covers the track, call room, food, stay and more.</Muted>
           <Button title="Open the meet feedback form" icon="rules" variant="gold" href="/feedback" />
         </Card>
         <FortisContact />
@@ -128,24 +146,15 @@ export function AppFeedbackForm({ role, publicCollegeId }: { role: FeedbackRole;
 
       <SectionLabel>Rate each part (skip what you did not use)</SectionLabel>
       <Card gap={14}>
-        {FEEDBACK_QUESTIONS[role].map((q) => (
-          <div key={q.key} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div style={{ fontSize: 14.5, fontWeight: 700, color: colors.text }}>{q.label}</div>
-            <Stars
-              label={q.label}
-              value={ratings[q.key]}
-              onChange={(n) =>
-                setRatings((r) => {
-                  const next = { ...r };
-                  if (next[q.key] === n) delete next[q.key];
-                  else next[q.key] = n;
-                  return next;
-                })
-              }
-            />
-          </div>
-        ))}
+        {FEEDBACK_QUESTIONS[role].map((q) => rateRow(q))}
       </Card>
+
+      {publicCollegeId ? (
+        <>
+          <SectionLabel>Registration, event information and tech support</SectionLabel>
+          <Card gap={14}>{PED_SUPPORT_QUESTIONS.map((q) => rateRow(q))}</Card>
+        </>
+      ) : null}
 
       <Card gap={10}>
         <div className="aa-fb-q">Would you like to use this app at the next meet?</div>
@@ -160,7 +169,6 @@ export function AppFeedbackForm({ role, publicCollegeId }: { role: FeedbackRole;
           })}
         </div>
       </Card>
-
       <Card gap={8}>
         <label className="aa-fb-q" htmlFor="aa-fb-liked">
           What did you like most?

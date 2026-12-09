@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { AppFeedbackRow, MeetFeedbackRow } from '@/app/actions/feedback';
 import { MEET_AREAS, MEET_QUESTIONS, MEET_ROLES } from '@/lib/meet-feedback';
+import { PED_SUPPORT_QUESTIONS } from '@/lib/athlete-app/app-feedback';
 
 /**
  * /admin/feedback (migration 0090): the Dr. ACS meet form (/feedback) and the ACS AURA x Fortis
@@ -30,6 +31,8 @@ const APP_AREAS: Record<'ATHLETE' | 'PED', { key: string; label: string }[]> = {
     { key: 'results', label: 'Results and standings' },
     { key: 'alerts', label: 'Alerts' },
     { key: 'speed', label: 'Speed / weak network' },
+    // /feedback-ped only (website)
+    ...PED_SUPPORT_QUESTIONS,
   ],
 };
 
