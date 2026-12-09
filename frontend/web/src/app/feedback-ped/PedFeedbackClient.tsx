@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { usePedSession } from '@/lib/athlete-app/ped-session';
 import { AppFeedbackForm } from '../athlete/_components/AppFeedbackForm';
 import { AppHeader, Card, Muted, Screen } from '../athlete/_components/ui';
+import { FortisContact } from '@/components/FortisContact';
 
 interface College {
   id: string;
@@ -131,6 +132,7 @@ export default function PedFeedbackClient({ colleges }: { colleges: College[] })
           </div>
         )}
       </Card>
+      <FortisContact />
     </Screen>
   );
 }

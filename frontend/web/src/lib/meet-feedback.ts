@@ -1,6 +1,8 @@
 /**
  * Dr. ACS AURA 2026 meet feedback form (public page /feedback, table meet_feedback, migration 0090).
- * Questions follow the college's paper form (docs/Day-1/Jumps and javelin/feedback/DOC-20261208-WA0136.docx).
+ * The form belongs to Fortis Softwares and Services (9 Dec 2026), not the college. Questions started from
+ * the college's paper form (docs/Day-1/Jumps and javelin/feedback/DOC-20261208-WA0136.docx); the tech
+ * team rows were added 9 Dec. Ratings are stored as JSON, so new keys need no migration.
  */
 export const MEET_ROLES = [
   { key: 'ATHLETE', label: 'Athlete' },
@@ -36,6 +38,13 @@ export const MEET_AREAS = [
   { key: 'volunteers', label: 'Helpfulness of student volunteers' },
   { key: 'safety', label: 'Safety and security' },
   { key: 'software', label: 'Software: website, live results and AURA apps' },
+  { key: 'initial_registration', label: 'Initial online registration of athletes' },
+  { key: 'event_info', label: 'Additional information about the event (schedule, order of events, notices)' },
+  { key: 'venue_location', label: 'Location link / directions to the venue' },
+  { key: 'records_mqs', label: 'Meet records and MQS updates' },
+  { key: 'tech_response', label: 'Response time of the tech team' },
+  { key: 'tech_problem_solving', label: 'Problem solving by the tech team' },
+  { key: 'tech_solved', label: 'How well the tech team solved your problems' },
   { key: 'overall', label: 'Overall organisation of the meet' },
 ] as const;
 

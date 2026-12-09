@@ -40,7 +40,7 @@ export default function MeetFeedbackForm({ colleges }: { colleges: string[] }) {
       <section className="info-card fb-done">
         <div className="fb-done-tick" aria-hidden>✓</div>
         <h2>Thank you for your feedback!</h2>
-        <p>Your answers have reached the organising committee of Dr. ACS AURA 2026.</p>
+        <p>Your answers have reached Fortis Softwares and Services.</p>
         <button
           type="button"
           className="fb-secondary"
@@ -161,7 +161,7 @@ export default function MeetFeedbackForm({ colleges }: { colleges: string[] }) {
       <button type="submit" className="fb-submit" disabled={pending}>
         {pending ? 'Sending…' : 'Send feedback'}
       </button>
-      <p className="info-foot">Organised by Dr. ACS College of Engineering under Visvesvaraya Technological University, Belagavi.</p>
+      <p className="info-foot">This feedback form belongs to Fortis Softwares and Services, the tech team of Dr. ACS AURA 2026.</p>
     </form>
   );
 }

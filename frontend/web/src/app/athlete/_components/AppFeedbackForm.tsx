@@ -6,6 +6,7 @@ import { api } from '@/lib/athlete-app/api';
 import { submitPublicPedFeedbackAction } from '@/app/actions/ped-feedback-public';
 import { FEEDBACK_QUESTIONS, WOULD_USE, updatePromptState, type AppFeedback, type FeedbackRole } from '@/lib/athlete-app/app-feedback';
 import { Button, Card, ErrorBox, Icon, Muted, SectionLabel, colors } from './ui';
+import { FortisContact } from '@/components/FortisContact';
 
 function Stars({ value, onChange, label }: { value?: number; onChange: (n: number) => void; label: string }) {
   return (
@@ -100,10 +101,11 @@ export function AppFeedbackForm({ role, publicCollegeId }: { role: FeedbackRole;
           <Muted>It helps the Fortis team make the app better for the next meet.</Muted>
         </Card>
         <Card gap={10}>
-          <div className="aa-fb-q">Tell Dr. ACS how the meet went</div>
-          <Muted>The organising college has its own short form about the meet: track, call room, food, stay and more.</Muted>
+          <div className="aa-fb-q">Tell us how the meet went</div>
+          <Muted>Our meet feedback form covers the track, call room, food, stay, registration and tech support.</Muted>
           <Button title="Open the meet feedback form" icon="rules" variant="gold" href="/feedback" />
         </Card>
+        <FortisContact />
       </>
     );
   }
@@ -172,6 +174,7 @@ export function AppFeedbackForm({ role, publicCollegeId }: { role: FeedbackRole;
 
       {error && <ErrorBox>{error}</ErrorBox>}
       <Button title={edit ? 'Update feedback' : 'Send feedback'} icon="check" variant="gold" loading={sending} onPress={send} />
+      <FortisContact />
     </>
   );
 }

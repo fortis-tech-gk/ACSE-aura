@@ -6,6 +6,7 @@ import { usePedSession } from '@/lib/ped-session';
 import { api } from '@/lib/api';
 import { FEEDBACK_QUESTIONS, WOULD_USE, updatePromptState, type AppFeedback, type FeedbackRole } from '@/lib/app-feedback';
 import { AppHeader, Button, Card, Icon, Muted, Screen, SectionLabel, colors } from '@/components/ui';
+import { FortisContact } from '@/components/FortisContact';
 
 const MEET_FEEDBACK_URL = 'https://acse-aura.vercel.app/feedback';
 
@@ -107,10 +108,11 @@ export default function FeedbackScreen() {
           <Muted style={{ textAlign: 'center' }}>It helps the Fortis team make the app better for the next meet.</Muted>
         </Card>
         <Card style={{ gap: 10 }}>
-          <Text style={s.q}>Tell Dr. ACS how the meet went</Text>
-          <Muted>The organising college has its own short form about the meet: track, call room, food, stay and more.</Muted>
+          <Text style={s.q}>Tell us how the meet went</Text>
+          <Muted>Our meet feedback form covers the track, call room, food, stay, registration and tech support.</Muted>
           <Button title="Open the meet feedback form" icon="rules" variant="gold" onPress={() => Linking.openURL(MEET_FEEDBACK_URL)} />
         </Card>
+        <FortisContact />
         <Button title="Done" variant="secondary" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </Screen>
     );
@@ -181,6 +183,7 @@ export default function FeedbackScreen() {
         </View>
       ) : null}
       <Button title={edit ? 'Update feedback' : 'Send feedback'} icon="check" variant="gold" loading={sending} onPress={send} />
+      <FortisContact />
     </Screen>
   );
 }

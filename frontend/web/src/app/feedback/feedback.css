@@ -1,4 +1,4 @@
-/* /feedback — Dr. ACS AURA 2026 meet feedback form (uses info-page.css for the page frame) */
+/* /feedback — meet feedback form (Fortis Softwares and Services) (uses info-page.css for the page frame) */
 .fb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
 .fb-wide { grid-column: 1 / -1; }
 @media (max-width: 640px) { .fb-grid { grid-template-columns: 1fr; } }

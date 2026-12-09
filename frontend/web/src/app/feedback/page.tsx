@@ -3,12 +3,14 @@ import { Navbar } from '@/components/layout/Navbar';
 import { supabaseAdmin } from '@/lib/supabase';
 import { fetchAllRows } from '@/lib/db-fetch-all';
 import MeetFeedbackForm from './MeetFeedbackForm';
+import { FortisContact } from '@/components/FortisContact';
+import { FORTIS_NAME } from '@/lib/fortis-contact';
 import '../info-page.css';
 import './feedback.css';
 
 export const metadata: Metadata = {
-  title: 'Meet Feedback · Dr. ACS-AURA 2026',
-  description: 'Tell Dr. ACS College of Engineering how the 28th VTU State Level Inter-Collegiate Athletic Meet went.',
+  title: 'Meet Feedback · Fortis Softwares and Services',
+  description: 'Tell Fortis Softwares and Services how the 28th VTU State Level Inter-Collegiate Athletic Meet (Dr. ACS AURA 2026) went.',
 };
 
 // College names for the suggestion list; refreshed hourly
@@ -27,14 +29,15 @@ export default async function FeedbackPage() {
       <Navbar />
       <main className="info-main">
         <header className="info-head">
-          <div className="info-kicker">Dr. ACS AURA 2026</div>
+          <div className="info-kicker">{FORTIS_NAME}</div>
           <h1>Feedback Form</h1>
           <p className="info-sub">
-            28th State Level VTU Inter-Collegiate Athletic Meet · 7–10 December 2026 · Dr. ACS College of Engineering, Bengaluru.
+            Dr. ACS AURA 2026 · 28th State Level VTU Inter-Collegiate Athletic Meet · 7–10 December 2026.
             <br />
-            Please take two minutes to tell us how the meet went.
+            Please take two minutes to tell us how the meet and our tech support went.
           </p>
         </header>
+        <FortisContact />
         <MeetFeedbackForm colleges={colleges} />
       </main>
     </div>
