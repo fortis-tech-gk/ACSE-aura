@@ -35,7 +35,6 @@ function Certificate({ college, person }: { college: AttendanceCollege; person: 
       </div>
       {/* Bottom right, empty space above "Principal" for the hand signature */}
       <div className="ac-sign">
-        <div>Thanks &amp; Regards</div>
         <div className="ac-sign-space" />
         <div className="ac-sign-title">Principal</div>
         <div>Dr. ACSCE, Bengaluru</div>

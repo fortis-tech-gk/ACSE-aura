@@ -160,7 +160,6 @@ function drawPage(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFI
   const base = 20 + fh + 40;
   const centred = (s: string, yy: number, font: PDFFont) =>
     page.drawText(s, { x: bx + (boxW - font.widthOfTextAtSize(s, 11.5)) / 2, y: yy, size: 11.5, font });
-  centred('Thanks & Regards', base + 105, fonts.regular);
   centred('Principal', base + 16, fonts.bold);
   centred('Dr. ACSCE, Bengaluru', base, fonts.regular);
 }
