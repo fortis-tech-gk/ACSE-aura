@@ -48,35 +48,37 @@ export function teamRuns(men: number, women: number): Run[] {
   ];
 }
 
-export const PRINCIPAL = { name: 'Dr. Shylaja B. S.', title: 'Principal', college: 'Dr. ACS College of Engineering, Bengaluru' };
+/** The principal's signature and office seal (public/attendance), embedded once per PDF */
+export interface SignOff {
+  signature: PDFImage;
+  seal: PDFImage;
+}
+
+export async function loadSignOff(doc: PDFDocument): Promise<SignOff> {
+  const [sig, seal] = await Promise.all([asset('principal-signature.png'), asset('principal-seal.png')]);
+  return { signature: await doc.embedPng(sig), seal: await doc.embedPng(seal) };
+}
 
 /**
- * Principal's sign-off right after the text, right-aligned: an empty space for the hand signature
- * (or the signature image), then the name, "Principal" and the college. Returns the y below it.
+ * Principal's sign-off right after the text, at the right: the signature, then the office seal
+ * (PRINCIPAL, Dr. ACS College of Engineering, address) under it. Returns the y below it.
  */
-export function drawPrincipalSignOff(page: PDFPage, fonts: Fonts, top: number, opts: { margin?: number; size?: number; space?: number; signature?: PDFImage | null } = {}) {
+export function drawPrincipalSignOff(page: PDFPage, signOff: SignOff, top: number, opts: { margin?: number; sealWidth?: number; floor?: number } = {}) {
   const M = opts.margin ?? MARGIN;
-  const size = opts.size ?? 11.5;
-  const space = opts.space ?? 56;
-  const lines: [string, PDFFont][] = [
-    [PRINCIPAL.name, fonts.bold],
-    [PRINCIPAL.title, fonts.bold],
-    [PRINCIPAL.college, fonts.regular],
-  ];
-  const boxW = Math.max(...lines.map(([t, f]) => f.widthOfTextAtSize(t, size))) + 8;
-  const bx = A4.w - M - boxW;
-  if (opts.signature) {
-    const sig = opts.signature;
-    const h = Math.min(space - 8, (120 * sig.height) / sig.width);
-    const w = (h * sig.width) / sig.height;
-    page.drawImage(sig, { x: bx + (boxW - w) / 2, y: top - space + 4, width: w, height: h });
-  }
-  let y = top - space - size;
-  for (const [t, f] of lines) {
-    page.drawText(t, { x: bx + (boxW - f.widthOfTextAtSize(t, size)) / 2, y, size, font: f, color: rgb(0, 0, 0) });
-    y -= size * 1.45;
-  }
-  return y;
+  const { signature, seal } = signOff;
+  // Height per point of seal width; shrink the block when it would reach the footer (floor)
+  const perW = (0.5 * signature.height) / signature.width + seal.height / seal.width;
+  let sealW = opts.sealWidth ?? 190;
+  if (opts.floor !== undefined && top - 4 - sealW * perW < opts.floor) sealW = Math.max(110, (top - 4 - opts.floor) / perW);
+  const sealH = (sealW * seal.height) / seal.width;
+  const sigW = sealW * 0.5;
+  const sigH = (sigW * signature.height) / signature.width;
+  const bx = A4.w - M - sealW;
+  const sigY = top - sigH;
+  page.drawImage(signature, { x: bx + (sealW - sigW) / 2, y: sigY, width: sigW, height: sigH });
+  const sealY = sigY - 4 - sealH;
+  page.drawImage(seal, { x: bx, y: sealY, width: sealW, height: sealH });
+  return sealY;
 }
 
 export interface Fonts {
@@ -174,7 +176,7 @@ export async function asset(name: string) {
   return readFile(path.join(process.cwd(), 'public', 'attendance', name));
 }
 
-function drawPage(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFImage, college: AttendanceCollege, person: { name: string; designation: string } | null) {
+function drawPage(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFImage, signOff: SignOff, college: AttendanceCollege, person: { name: string; designation: string } | null) {
   const page = doc.addPage([A4.w, A4.h]);
 
   // Letterhead: full text width, 24 pt from the top edge
@@ -198,8 +200,8 @@ function drawPage(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFI
   const designation = person?.designation || 'Physical Education Director';
   const y = drawParagraph(page, toWords(certificateRuns(name, designation, college.line, college.men, college.women), fonts), fonts, ty - 50);
 
-  // Sign-off right after the text (user, 9 Dec): space for the signature, name, Principal, college
-  drawPrincipalSignOff(page, fonts, y + 6, { space: 64 });
+  // Signature and seal right after the text (user, 9 Dec)
+  drawPrincipalSignOff(page, signOff, y + 4, { floor: 20 + fh + 8 });
 }
 
 /** One page per person of every college given; a college with nobody named gets one blank-name page */
@@ -218,10 +220,11 @@ export async function buildAttendancePdf(colleges: AttendanceCollege[]): Promise
   const header = await doc.embedJpg(headerBytes);
   const footer = await doc.embedPng(footerBytes);
   const fonts = { regular, bold };
+  const signOff = await loadSignOff(doc);
 
   for (const c of colleges) {
-    if (c.people.length === 0) drawPage(doc, fonts, header, footer, c, null);
-    for (const p of c.people) drawPage(doc, fonts, header, footer, c, p);
+    if (c.people.length === 0) drawPage(doc, fonts, header, footer, signOff, c, null);
+    for (const p of c.people) drawPage(doc, fonts, header, footer, signOff, c, p);
   }
   return doc.save();
 }

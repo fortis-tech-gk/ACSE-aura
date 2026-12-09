@@ -1,11 +1,11 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
-import { asset, drawPrincipalSignOff, drawRichParagraph, pdfSafe, type Fonts } from '@/lib/attendance-pdf';
+import { asset, drawPrincipalSignOff, drawRichParagraph, loadSignOff, pdfSafe, type Fonts, type SignOff } from '@/lib/attendance-pdf';
 import { rupeesInWords, type FeeReceipt } from '@/lib/fee-receipts';
 
 /**
  * A4 fee receipt per college on the Dr. ACSCE letterhead (same letterhead as the attendance
  * certificate): the amount received in figures and words, the fee breakdown, the verified
- * payments and the principal's signature (public/attendance/principal-signature.png when present).
+ * payments and the principal's signature and seal (public/attendance).
  */
 
 const A4 = { w: 595.28, h: 841.89 };
@@ -63,7 +63,7 @@ function table(page: PDFPage, fonts: Fonts, top: number, cols: Col[], rows: stri
   return y;
 }
 
-function drawReceipt(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFImage, signature: PDFImage | null, r: FeeReceipt, issued: Date) {
+function drawReceipt(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFImage, signOff: SignOff, r: FeeReceipt, issued: Date) {
   const page = doc.addPage([A4.w, A4.h]);
   const hw = A4.w - 48;
   const hh = (hw * header.height) / header.width;
@@ -153,21 +153,7 @@ function drawReceipt(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: P
   // Note on the left, then the principal's sign-off right after the content (user, 9 Dec)
   y -= 22;
   text(page, 'This receipt is issued for the entry fee only.', M, y, fonts.regular, 9);
-  drawPrincipalSignOff(page, fonts, y + 4, { margin: M, size: 11, space: 60, signature });
-}
-
-async function loadSignature(doc: PDFDocument): Promise<PDFImage | null> {
-  for (const [name, embed] of [
-    ['principal-signature.png', (b: Uint8Array) => doc.embedPng(b)],
-    ['principal-signature.jpg', (b: Uint8Array) => doc.embedJpg(b)],
-  ] as const) {
-    try {
-      return await embed(await asset(name));
-    } catch {
-      /* not there */
-    }
-  }
-  return null;
+  drawPrincipalSignOff(page, signOff, y + 8, { margin: M, sealWidth: 175, floor: 20 + fh + 8 });
 }
 
 export async function buildFeeReceiptsPdf(receipts: FeeReceipt[], issued = new Date()): Promise<Uint8Array> {
@@ -182,7 +168,7 @@ export async function buildFeeReceiptsPdf(receipts: FeeReceipt[], issued = new D
   ]);
   const header = await doc.embedJpg(headerBytes);
   const footer = await doc.embedPng(footerBytes);
-  const signature = await loadSignature(doc);
-  for (const r of receipts) drawReceipt(doc, { regular, bold }, header, footer, signature, r, issued);
+  const signOff = await loadSignOff(doc);
+  for (const r of receipts) drawReceipt(doc, { regular, bold }, header, footer, signOff, r, issued);
   return doc.save();
 }

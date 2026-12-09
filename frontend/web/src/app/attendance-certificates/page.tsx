@@ -38,12 +38,10 @@ function Certificate({ college, person }: { college: AttendanceCollege; person: 
           , organized by Dr. ACS College of Engineering, Bengaluru on 07<sup>th</sup>{' '}
           to 10<sup>th</sup> December, 2026.
         </p>
-        {/* Right after the text: space for the hand signature, then name, Principal, college */}
+        {/* Right after the text: the principal's signature, then the office seal */}
         <div className="ac-sign">
-          <div className="ac-sign-space" />
-          <div className="ac-sign-title">Dr. Shylaja B. S.</div>
-          <div className="ac-sign-title">Principal</div>
-          <div>Dr. ACS College of Engineering, Bengaluru</div>
+          <img className="ac-sign-sig" src="/attendance/principal-signature.png" alt="Principal's signature" />
+          <img className="ac-sign-seal" src="/attendance/principal-seal.png" alt="Seal: Principal, Dr. ACS College of Engineering, Bengaluru" />
         </div>
       </div>
       <img className="ac-footer" src="/attendance/letterhead-footer.png" alt="" />

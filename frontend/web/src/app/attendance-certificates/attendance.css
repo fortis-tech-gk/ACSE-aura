@@ -39,9 +39,9 @@
 .ac-title { font-family: inherit; color: #000; text-transform: none; text-align: center; font-size: 2.35cqw; font-weight: 700; text-decoration: underline; letter-spacing: 0.02em; margin: 0 0 8cqw; }
 .ac-body { font-size: 2.2cqw; line-height: 2; text-align: justify; text-indent: 6cqw; margin: 0; }
 .ac-body sup { font-size: 0.62em; line-height: 0; }
-.ac-sign { width: fit-content; margin: 1cqw 0 0 auto; text-align: center; font-size: 1.95cqw; line-height: 1.45; }
-.ac-sign-space { height: 10.5cqw; }
-.ac-sign-title { font-weight: 700; }
+.ac-sign { width: 32cqw; margin: 0.5cqw 0 0 auto; display: flex; flex-direction: column; align-items: center; }
+.ac-sign-sig { width: 50%; height: auto; display: block; }
+.ac-sign-seal { width: 100%; height: auto; display: block; margin-top: 0.7cqw; }
 
 @media print {
   @page { size: A4 portrait; margin: 0; }
