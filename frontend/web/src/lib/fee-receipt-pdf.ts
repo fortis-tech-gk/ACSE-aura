@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
-import { asset, drawRichParagraph, pdfSafe, type Fonts } from '@/lib/attendance-pdf';
+import { asset, drawPrincipalSignOff, drawRichParagraph, pdfSafe, type Fonts } from '@/lib/attendance-pdf';
 import { rupeesInWords, type FeeReceipt } from '@/lib/fee-receipts';
 
 /**
@@ -150,21 +150,10 @@ function drawReceipt(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: P
     text(page, `Balance due: ${inr(r.balance)}`, M, y, fonts.bold, 10.5);
   }
 
-  // Signature block, bottom right above the footer
-  const sigW = 170;
-  const sx = A4.w - M - sigW;
-  let sy = 20 + fh + 34;
-  text(page, 'Dr. ACS College of Engineering, Bengaluru', sx - 20, sy - 14, fonts.regular, 10, 'center', sigW + 40);
-  text(page, 'Principal', sx, sy, fonts.bold, 11, 'center', sigW);
-  sy += 14;
-  if (signature) {
-    const w = 120;
-    const h = Math.min(50, (w * signature.height) / signature.width);
-    const ww = (h * signature.width) / signature.height;
-    page.drawImage(signature, { x: sx + (sigW - ww) / 2, y: sy, width: ww, height: h });
-  }
-  // No image: the space above "Principal" is left empty for the hand signature (user, 9 Dec)
-  text(page, 'This receipt is issued for the entry fee only.', M, 20 + fh + 34, fonts.regular, 9);
+  // Note on the left, then the principal's sign-off right after the content (user, 9 Dec)
+  y -= 22;
+  text(page, 'This receipt is issued for the entry fee only.', M, y, fonts.regular, 9);
+  drawPrincipalSignOff(page, fonts, y + 4, { margin: M, size: 11, space: 60, signature });
 }
 
 async function loadSignature(doc: PDFDocument): Promise<PDFImage | null> {

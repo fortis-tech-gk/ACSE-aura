@@ -24,6 +24,9 @@ export interface AttendanceCollege {
   /** "BIET, Davangere": the name, plus the district when the name does not already say it */
   line: string;
   people: AttendanceCertificate[];
+  /** Athletes of the college who reported at a roll call / call room at least once */
+  men: number;
+  women: number;
 }
 
 const clean = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -76,9 +79,9 @@ async function load(): Promise<AttendanceCollege[]> {
     for (const s of squads) add(s.ped_name, 'Physical Education Director');
     for (const s of staffBy.get(c.id) || []) add(s.full_name, s.designation === 'Other' ? '' : s.designation);
 
-    out.push({ id: c.id, code: c.code, name: clean(c.name), line: collegeLine(clean(c.name), c.district), people });
+    out.push({ id: c.id, code: c.code, name: clean(c.name), line: collegeLine(clean(c.name), c.district), people, men: part?.competed_men ?? 0, women: part?.competed_women ?? 0 });
   }
   return out;
 }
 
-export const loadAttendanceColleges = unstable_cache(load, ['attendance-certificates-v1'], { revalidate: 60 });
+export const loadAttendanceColleges = unstable_cache(load, ['attendance-certificates-v2'], { revalidate: 60 });

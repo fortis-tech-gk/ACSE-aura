@@ -17,7 +17,7 @@ const INDENT = 36;
 export type Run = { text: string; bold?: boolean; sup?: boolean };
 
 /** The certificate paragraph as styled runs (shared wording with the web page) */
-export function certificateRuns(personName: string, designation: string, collegeLine: string): Run[] {
+export function certificateRuns(personName: string, designation: string, collegeLine: string, men = 0, women = 0): Run[] {
   return [
     { text: 'This is to certify that ' },
     { text: personName, bold: true },
@@ -27,12 +27,56 @@ export function certificateRuns(personName: string, designation: string, college
     { text: '28', bold: true },
     { text: 'th', bold: true, sup: true },
     { text: ' State Level Inter Collegiate Athletic Meet 2026-27', bold: true },
-    { text: ' along with the college athletic team, organized by Dr. ACS College of Engineering, Bengaluru on 07' },
+    ...teamRuns(men, women),
+    { text: ', organized by Dr. ACS College of Engineering, Bengaluru on 07' },
     { text: 'th', sup: true },
     { text: ' to 10' },
     { text: 'th', sup: true },
     { text: ' December, 2026.' },
   ];
+}
+
+/** "along with the college athletic team of 12 Men and 9 Women athletes" (counts left out when none reported) */
+export function teamRuns(men: number, women: number): Run[] {
+  if (men + women === 0) return [{ text: ' along with the college athletic team' }];
+  return [
+    { text: ' along with the college athletic team of ' },
+    { text: `${men} Men`, bold: true },
+    { text: ' and ' },
+    { text: `${women} Women`, bold: true },
+    { text: ' athletes' },
+  ];
+}
+
+export const PRINCIPAL = { name: 'Dr. Shylaja B. S.', title: 'Principal', college: 'Dr. ACS College of Engineering, Bengaluru' };
+
+/**
+ * Principal's sign-off right after the text, right-aligned: an empty space for the hand signature
+ * (or the signature image), then the name, "Principal" and the college. Returns the y below it.
+ */
+export function drawPrincipalSignOff(page: PDFPage, fonts: Fonts, top: number, opts: { margin?: number; size?: number; space?: number; signature?: PDFImage | null } = {}) {
+  const M = opts.margin ?? MARGIN;
+  const size = opts.size ?? 11.5;
+  const space = opts.space ?? 56;
+  const lines: [string, PDFFont][] = [
+    [PRINCIPAL.name, fonts.bold],
+    [PRINCIPAL.title, fonts.bold],
+    [PRINCIPAL.college, fonts.regular],
+  ];
+  const boxW = Math.max(...lines.map(([t, f]) => f.widthOfTextAtSize(t, size))) + 8;
+  const bx = A4.w - M - boxW;
+  if (opts.signature) {
+    const sig = opts.signature;
+    const h = Math.min(space - 8, (120 * sig.height) / sig.width);
+    const w = (h * sig.width) / sig.height;
+    page.drawImage(sig, { x: bx + (boxW - w) / 2, y: top - space + 4, width: w, height: h });
+  }
+  let y = top - space - size;
+  for (const [t, f] of lines) {
+    page.drawText(t, { x: bx + (boxW - f.widthOfTextAtSize(t, size)) / 2, y, size, font: f, color: rgb(0, 0, 0) });
+    y -= size * 1.45;
+  }
+  return y;
 }
 
 export interface Fonts {
@@ -152,16 +196,10 @@ function drawPage(doc: PDFDocument, fonts: Fonts, header: PDFImage, footer: PDFI
 
   const name = person?.name || '______________________________';
   const designation = person?.designation || 'Physical Education Director';
-  drawParagraph(page, toWords(certificateRuns(name, designation, college.line), fonts), fonts, ty - 50);
+  const y = drawParagraph(page, toWords(certificateRuns(name, designation, college.line, college.men, college.women), fonts), fonts, ty - 50);
 
-  // Sign-off at the bottom right, with empty space above "Principal" for the hand signature
-  const boxW = 180;
-  const bx = A4.w - MARGIN - boxW;
-  const base = 20 + fh + 40;
-  const centred = (s: string, yy: number, font: PDFFont) =>
-    page.drawText(s, { x: bx + (boxW - font.widthOfTextAtSize(s, 11.5)) / 2, y: yy, size: 11.5, font });
-  centred('Principal', base + 16, fonts.bold);
-  centred('Dr. ACSCE, Bengaluru', base, fonts.regular);
+  // Sign-off right after the text (user, 9 Dec): space for the signature, name, Principal, college
+  drawPrincipalSignOff(page, fonts, y + 6, { space: 64 });
 }
 
 /** One page per person of every college given; a college with nobody named gets one blank-name page */

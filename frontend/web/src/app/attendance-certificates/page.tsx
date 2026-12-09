@@ -29,15 +29,22 @@ function Certificate({ college, person }: { college: AttendanceCollege; person: 
           <strong>
             28<sup>th</sup> State Level Inter Collegiate Athletic Meet 2026-27
           </strong>{' '}
-          along with the college athletic team, organized by Dr. ACS College of Engineering, Bengaluru on 07<sup>th</sup>{' '}
+          along with the college athletic team
+          {college.men + college.women > 0 && (
+            <>
+              {' '}of <strong>{college.men} Men</strong> and <strong>{college.women} Women</strong> athletes
+            </>
+          )}
+          , organized by Dr. ACS College of Engineering, Bengaluru on 07<sup>th</sup>{' '}
           to 10<sup>th</sup> December, 2026.
         </p>
-      </div>
-      {/* Bottom right, empty space above "Principal" for the hand signature */}
-      <div className="ac-sign">
-        <div className="ac-sign-space" />
-        <div className="ac-sign-title">Principal</div>
-        <div>Dr. ACSCE, Bengaluru</div>
+        {/* Right after the text: space for the hand signature, then name, Principal, college */}
+        <div className="ac-sign">
+          <div className="ac-sign-space" />
+          <div className="ac-sign-title">Dr. Shylaja B. S.</div>
+          <div className="ac-sign-title">Principal</div>
+          <div>Dr. ACS College of Engineering, Bengaluru</div>
+        </div>
       </div>
       <img className="ac-footer" src="/attendance/letterhead-footer.png" alt="" />
     </article>
