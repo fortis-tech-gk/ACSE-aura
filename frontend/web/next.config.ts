@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
   // The attendance certificate PDF reads its letterhead images from disk on the server
   outputFileTracingIncludes: {
     '/attendance-certificates/pdf': ['./public/attendance/**/*'],
+    '/admin/fee-receipts/pdf': ['./public/attendance/**/*'],
   },
   allowedDevOrigins: ['*', '*.ngrok-free.dev', '*.ngrok.io', 'manmade-navigator-hurled.ngrok-free.dev'],
   images: {

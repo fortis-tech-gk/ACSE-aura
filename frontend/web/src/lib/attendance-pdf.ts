@@ -14,7 +14,7 @@ const FONT_SIZE = 13;
 const LINE = FONT_SIZE * 2; // double spacing, as in the Word file
 const INDENT = 36;
 
-type Run = { text: string; bold?: boolean; sup?: boolean };
+export type Run = { text: string; bold?: boolean; sup?: boolean };
 
 /** The certificate paragraph as styled runs (shared wording with the web page) */
 export function certificateRuns(personName: string, designation: string, collegeLine: string): Run[] {
@@ -35,7 +35,7 @@ export function certificateRuns(personName: string, designation: string, college
   ];
 }
 
-interface Fonts {
+export interface Fonts {
   regular: PDFFont;
   bold: PDFFont;
 }
@@ -55,13 +55,13 @@ export function pdfSafe(s: string) {
     .replace(/[^\x20-\x7e]/g, '');
 }
 
-function toWords(runs: Run[], fonts: Fonts): Word[] {
+function toWords(runs: Run[], fonts: Fonts, fontSize = FONT_SIZE): Word[] {
   const words: Word[] = [];
   let current: Word | null = null;
   for (const r of runs) {
     const font = r.bold ? fonts.bold : fonts.regular;
-    const size = r.sup ? FONT_SIZE * 0.62 : FONT_SIZE;
-    const rise = r.sup ? FONT_SIZE * 0.4 : 0;
+    const size = r.sup ? fontSize * 0.62 : fontSize;
+    const rise = r.sup ? fontSize * 0.4 : 0;
     // Split keeping spaces as separators: "a b " → ["a", " ", "b", " "]
     for (const part of pdfSafe(r.text).split(/(\s+)/)) {
       if (!part) continue;
@@ -82,14 +82,18 @@ function toWords(runs: Run[], fonts: Fonts): Word[] {
 }
 
 /** Justified paragraph with a first-line indent; returns the y below the last line */
-function drawParagraph(page: PDFPage, words: Word[], fonts: Fonts, top: number) {
-  const space = fonts.regular.widthOfTextAtSize(' ', FONT_SIZE);
-  const full = A4.w - MARGIN * 2;
+function drawParagraph(page: PDFPage, words: Word[], fonts: Fonts, top: number, opts: { size?: number; line?: number; margin?: number; indent?: number } = {}) {
+  const FONT = opts.size ?? FONT_SIZE;
+  const LINE_H = opts.line ?? LINE;
+  const M = opts.margin ?? MARGIN;
+  const IND = opts.indent ?? INDENT;
+  const space = fonts.regular.widthOfTextAtSize(' ', FONT);
+  const full = A4.w - M * 2;
   let y = top;
   let i = 0;
   let first = true;
   while (i < words.length) {
-    const indent = first ? INDENT : 0;
+    const indent = first ? IND : 0;
     const avail = full - indent;
     const line: Word[] = [];
     let w = 0;
@@ -102,7 +106,7 @@ function drawParagraph(page: PDFPage, words: Word[], fonts: Fonts, top: number) 
     }
     const last = i >= words.length;
     const gap = !last && line.length > 1 ? space + (avail - w) / (line.length - 1) : space;
-    let x = MARGIN + indent;
+    let x = M + indent;
     for (const word of line) {
       let px = x;
       for (const p of word.pieces) {
@@ -111,13 +115,18 @@ function drawParagraph(page: PDFPage, words: Word[], fonts: Fonts, top: number) 
       }
       x += word.width + gap;
     }
-    y -= LINE;
+    y -= LINE_H;
     first = false;
   }
   return y;
 }
 
-async function asset(name: string) {
+/** Rich text paragraph (bold / superscript runs), justified, first line indented */
+export function drawRichParagraph(page: PDFPage, runs: Run[], fonts: Fonts, top: number, opts: { size?: number; line?: number; margin?: number; indent?: number } = {}) {
+  return drawParagraph(page, toWords(runs, fonts, opts.size), fonts, top, opts);
+}
+
+export async function asset(name: string) {
   return readFile(path.join(process.cwd(), 'public', 'attendance', name));
 }
 
