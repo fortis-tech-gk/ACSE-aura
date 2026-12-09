@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useAthleteSession } from '@/lib/athlete-app/session';
 import { usePedSession } from '@/lib/athlete-app/ped-session';
 import { api } from '@/lib/athlete-app/api';
+import { submitPublicPedFeedbackAction } from '@/app/actions/ped-feedback-public';
 import { FEEDBACK_QUESTIONS, WOULD_USE, updatePromptState, type AppFeedback, type FeedbackRole } from '@/lib/athlete-app/app-feedback';
 import { Button, Card, ErrorBox, Icon, Muted, SectionLabel, colors } from './ui';
 
@@ -21,11 +22,12 @@ function Stars({ value, onChange, label }: { value?: number; onChange: (n: numbe
 /**
  * ACS AURA x Fortis app feedback form (migration 0090), shared by /athlete/feedback and
  * /feedback-ped. `role` decides which login answers and which questions are asked.
+ * `publicCollegeId` (/feedback-ped, no login): a PED answer for that college, saved by the website.
  */
-export function AppFeedbackForm({ role }: { role: FeedbackRole }) {
+export function AppFeedbackForm({ role, publicCollegeId }: { role: FeedbackRole; publicCollegeId?: string }) {
   const athlete = useAthleteSession();
   const ped = usePedSession();
-  const id = role === 'ped' ? ped.info?.college.id : athlete.me?.athlete.id;
+  const id = publicCollegeId || (role === 'ped' ? ped.info?.college.id : athlete.me?.athlete.id);
   const path = role === 'ped' ? '/ped/feedback' : '/athlete/feedback';
   const pedCall = ped.call;
   const token = athlete.token;
@@ -34,13 +36,15 @@ export function AppFeedbackForm({ role }: { role: FeedbackRole }) {
   const [wouldUse, setWouldUse] = useState<AppFeedback['would_use']>(null);
   const [liked, setLiked] = useState('');
   const [improve, setImprove] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!publicCollegeId);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [edit, setEdit] = useState(false);
 
   useEffect(() => {
+    // No login: an earlier answer of the college is not shown to whoever opens the page
+    if (publicCollegeId) return;
     let live = true;
     const get = role === 'ped' ? pedCall<{ feedback: AppFeedback | null }>(path) : api<{ feedback: AppFeedback | null }>(path, { token });
     get
@@ -59,7 +63,7 @@ export function AppFeedbackForm({ role }: { role: FeedbackRole }) {
     return () => {
       live = false;
     };
-  }, [role, path, pedCall, token]);
+  }, [role, path, pedCall, token, publicCollegeId]);
 
   async function send() {
     setError(null);
@@ -70,7 +74,10 @@ export function AppFeedbackForm({ role }: { role: FeedbackRole }) {
     setSending(true);
     try {
       const body = { ratings, wouldUse, liked, improve, platform: 'web' };
-      if (role === 'ped') await pedCall(path, { method: 'POST', body });
+      if (publicCollegeId) {
+        const r = await submitPublicPedFeedbackAction(publicCollegeId, body);
+        if (!r.success) throw new Error(r.error || 'Could not send. Please try again.');
+      } else if (role === 'ped') await pedCall(path, { method: 'POST', body });
       else await api(path, { method: 'POST', body, token });
       if (id) updatePromptState(role, id, { submitted: true });
       setDone(true);

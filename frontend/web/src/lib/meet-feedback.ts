@@ -35,6 +35,7 @@ export const MEET_AREAS = [
   { key: 'stream', label: 'Live YouTube stream and LED screens' },
   { key: 'volunteers', label: 'Helpfulness of student volunteers' },
   { key: 'safety', label: 'Safety and security' },
+  { key: 'software', label: 'Software: website, live results and AURA apps' },
   { key: 'overall', label: 'Overall organisation of the meet' },
 ] as const;
 
