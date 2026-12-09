@@ -276,6 +276,8 @@ export function renderResultSheets(opts: {
   sample?: boolean;
   /** Show a "Print / Save as PDF" bar on screen */
   toolbar?: boolean;
+  /** Keep `events` in the order given (default: the usual track → field → combined order) */
+  keepOrder?: boolean;
 }): string {
   const { format, events, logos } = opts;
   const title = format === 'full' ? 'OFFICIAL RESULT — FINAL' : format === 'top8' ? 'OFFICIAL RESULT — FINAL (TOP 8)' : 'MEDAL WINNERS — FINAL';
@@ -288,7 +290,7 @@ export function renderResultSheets(opts: {
       </div>
       <div class="cr"><div class="sigline"></div><div class="fk">Signature of the Medal In-charge</div></div>
     </div>`;
-  const pages = sortEventSheets(events)
+  const pages = (opts.keepOrder ? events : sortEventSheets(events))
     .map(
       (ev) => `<section class="page">
         ${opts.sample ? '<div class="wm">SAMPLE</div><div class="samp">SAMPLE — real registered athletes, DUMMY performances. Not an official result.</div>' : ''}

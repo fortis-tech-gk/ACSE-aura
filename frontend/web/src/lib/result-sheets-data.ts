@@ -29,9 +29,10 @@ function whenText(h: any): string | null {
 
 /**
  * Finished finals of `group` ('men' or 'women' also include the 4x400m Mixed Relay, so each
- * pack covers every event that group runs). `eventCode` narrows it to one event.
+ * pack covers every event that group runs; 'all' = every gender). `eventCode` narrows it to one
+ * event, `eventCodes` to a list of events (exact codes, as stored).
  */
-export async function loadResultSheets(group: 'men' | 'women' | 'mixed', eventCode?: string): Promise<EventSheet[]> {
+export async function loadResultSheets(group: 'men' | 'women' | 'mixed' | 'all', eventCode?: string, eventCodes?: string[]): Promise<EventSheet[]> {
   let q = supabaseAdmin
     .from('heats')
     .select(
@@ -46,9 +47,10 @@ export async function loadResultSheets(group: 'men' | 'women' | 'mixed', eventCo
          vertical_jump_attempts(bar_height_meters, result),
          combined_results(status))`
     )
-    .eq('stage', 'FINAL')
-    .in('events.gender', group === 'mixed' ? ['mixed'] : [group, 'mixed']);
+    .eq('stage', 'FINAL');
+  if (group !== 'all') q = q.in('events.gender', group === 'mixed' ? ['mixed'] : [group, 'mixed']);
   if (eventCode) q = q.ilike('events.code', eventCode);
+  if (eventCodes) q = q.in('events.code', eventCodes);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
 
