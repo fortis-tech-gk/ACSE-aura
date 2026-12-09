@@ -120,8 +120,8 @@ export function CollegeDrawer({ row, onClose }: { row: StandingRow | null; onClo
             {!loading && !error && medals.length === 0 && <Muted style={{ textAlign: 'center', marginVertical: 12 }}>No medals yet.</Muted>}
             {!loading && medals.map((m, i) => <MedalRow key={`${m.eventCode}-${m.place}-${i}`} m={m} />)}
           </ScrollView>
-          {!loading && medals.some((m) => m.eventCode.toUpperCase() === '4X400M-MIX') && (
-            <Muted style={{ fontSize: 11, textAlign: 'center' }}>Mixed Relay points count for Overall only.</Muted>
+          {!loading && medals.some((m) => ['4X400M-MIX', 'HM-M', 'HM-W'].includes(m.eventCode.toUpperCase())) && (
+            <Muted style={{ fontSize: 11, textAlign: 'center' }}>Mixed Relay and Half Marathon medals do not count for the college championships.</Muted>
           )}
         </Animated.View>
       )}

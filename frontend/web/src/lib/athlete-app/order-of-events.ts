@@ -184,7 +184,7 @@ export const OOE_NOTES = [
   'In the long distance race, the race will be stopped once the best 10 athletes complete the race; remaining runners will be asked to stop and vacate the track to save time.',
   'In 5000 mtr, 10000 mtr and walk race, if any athlete lags more than 1 lap, they will be asked to stop and vacate the track to save time and avoid overlapping confusions.',
   'Participation of all athletes and managers / coaches in the march past is compulsory and only those teams will be permitted to participate in the events.',
-  'Mixed relay points will be considered for the overall championship only and not for the men / women championship.',
+  'Mixed relay and half marathon points are not considered for the overall or the men / women championship.',
 ];
 
 /** Field rules from the printed Order of Events (page 6): bar progressions and take-off boards */

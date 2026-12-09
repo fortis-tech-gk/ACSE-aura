@@ -124,7 +124,7 @@ const CHAMPIONSHIP_RULES: RuleItem[] = [
     id: 17,
     category: 'scoring',
     title: 'Championship Points Scoring Matrix',
-    desc: 'College championships (Overall, Best Men\u2019s College, Best Women\u2019s College): individual events 1st = 5, 2nd = 3, 3rd = 1 pts; combined events (Decathlon, Heptathlon) and relays 1st = 10, 2nd = 6, 3rd = 2 pts. Overall = every event; Men\u2019s / Women\u2019s College = that division\u2019s events, relays included. The 4x400m Mixed Relay (10-6-2) counts for the Overall Championship only. Best Male / Female Athlete = World Athletics scoring-table points of the athlete\u2019s best single performance in a final.',
+    desc: 'College championships (Overall, Best Men\u2019s College, Best Women\u2019s College): individual events 1st = 5, 2nd = 3, 3rd = 1 pts; combined events (Decathlon, Heptathlon) and relays 1st = 10, 2nd = 6, 3rd = 2 pts. Overall = every event; Men\u2019s / Women\u2019s College = that division\u2019s events, relays included. The 4x400m Mixed Relay and the Half Marathon do not count for any college championship. Best Male / Female Athlete = World Athletics scoring-table points of the athlete\u2019s best single performance in a final.',
   },
   {
     id: 18,
