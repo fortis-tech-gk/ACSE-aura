@@ -115,7 +115,7 @@ export type BestAthleteRow = {
   bid_number: number | null;
   college_name: string;
   college_code: string;
-  /** Sum of the World Athletics scores of all the athlete's final performances */
+  /** World Athletics score of the athlete's best single final performance (0094) */
   total_points: number | string;
   best_event?: string | null;
   best_mark?: number | string | null;

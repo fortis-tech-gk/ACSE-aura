@@ -133,8 +133,8 @@ export function StandingsBody({
       {data && (
         <Muted style={{ fontSize: 12 }}>
           {view === 'athletes'
-            ? "Best Athlete: the total of the World Athletics scoring-table points of all of an athlete's performances in finals (heats do not count). Ties go to the higher single score."
-            : `${view === 'overall' ? 'Overall: every event' : `${view === 'men' ? "Men's" : "Women's"} college: the division's events, relays included`}. Individual 5 / 3 / 1, combined events and relays 10 / 6 / 2. Mixed Relay and Half Marathon do not count.`}
+            ? "Best Athlete: the World Athletics scoring-table points of the athlete's best single performance in a final (heats, relays and the Half Marathon do not count). Ties go to the second-best score."
+            : `${view === 'overall' ? 'Overall: every event' : `${view === 'men' ? "Men's" : "Women's"} college: the division's events, relays included`}. Individual events (Half Marathon included) 5 / 3 / 1, combined events and relays 10 / 6 / 2. Mixed Relay counts for Overall only.`}
         </Muted>
       )}
       <CollegeDrawer row={open} onClose={closeDrawer} />

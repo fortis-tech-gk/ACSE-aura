@@ -63,11 +63,10 @@ leaderboardRouter.get('/college/:collegeId', cacheResponse(15), async (req, res:
       return sendDbError(res, e);
     }
 
-    // Stored points are the college points (0048): individual 5-3-1, combined events and relays
-    // 10-6-2 (ties share). Mixed Relay (0093, 10 Dec 2026) and Half Marathon (0092, 9 Dec 2026)
-    // do not count for the college championships.
-    const notCounted = (p: any) => ['HM-M', 'HM-W', '4X400M-MIX'].includes(String(p.events?.code || '').toUpperCase());
-    const collegePts = (p: any) => (notCounted(p) ? 0 : Number(p.points) || 0);
+    // Stored points are the college points (0048): individual events (Half Marathon included) 5-3-1,
+    // combined events and relays 10-6-2 (ties share). This is the Overall total, which counts every
+    // event, Mixed Relay included (0094, 10 Dec 2026).
+    const collegePts = (p: any) => Number(p.points) || 0;
     const totalPoints = (points || []).reduce((acc, p) => acc + collegePts(p), 0);
     const golds = (points || []).filter((p) => p.place === 1).length;
     const silvers = (points || []).filter((p) => p.place === 2).length;

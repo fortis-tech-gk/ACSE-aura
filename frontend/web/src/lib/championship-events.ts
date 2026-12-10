@@ -162,6 +162,6 @@ export const OFFICIAL_CHAMPIONSHIP_RULES = [
   {
     num: 14,
     title: 'Mixed Relay Championship Points',
-    text: 'The 4x400m Mixed Relay and the Half Marathon do not count for the Overall, Men or Women championships.',
+    text: 'The 4x400m Mixed Relay scores 10-6-2 for the Overall Championship Trophy only, and not for the Men or Women championships. The Half Marathon scores 5-3-1 like every individual event.',
   },
 ];
