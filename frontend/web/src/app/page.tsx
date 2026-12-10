@@ -14,7 +14,6 @@ import TransitRoutes from './TransitRoutes';
 import LeadershipAndRanks from './LeadershipAndRanks';
 import WelcomeBanner from './WelcomeBanner';
 import { Navbar } from '@/components/layout/Navbar';
-import { RegistrationDeadlineNotice } from '@/components/layout/RegistrationDeadlineNotice';
 import './home.css';
 import { SITE_URL, SITE_DESCRIPTION } from '@/lib/site';
 
@@ -57,6 +56,9 @@ const EVENT_JSON_LD = {
   ],
 };
 
+/** Official top 3 of all 45 events with athlete photos (A4 PDF, ~10 MB), on the public download bucket */
+const MEDAL_WINNERS_PDF = 'https://storage.googleapis.com/aura-2026-apps/results/Dr-ACS-AURA-2026-Medal-Winners.pdf';
+
 export default function HomePage() {
   return (
     <div className="landing-container" id="landing-page-root">
@@ -76,8 +78,6 @@ export default function HomePage() {
 
       {/* 1. OFFICIAL UNIVERSITY IDENTITY & NAVIGATION */}
       <Navbar />
-
-      <RegistrationDeadlineNotice />
 
       {/* First-visit announcement banner (dismissed state kept in localStorage) */}
       <WelcomeBanner />
@@ -127,14 +127,26 @@ export default function HomePage() {
                 </div>
                 <div className="meta-strip-sep" aria-hidden="true" />
                 <div className="meta-strip-item">
-                  <span className="meta-strip-label">REGISTRATION DEADLINE</span>
-                  <span className="meta-strip-val">29-11-2026 (till 30-11-2026 with ₹1,000 late fine)</span>
+                  <span className="meta-strip-label">RESULTS</span>
+                  <span className="meta-strip-val">Meet concluded · Medal winners published</span>
                 </div>
               </div>
 
               {/* Primary Action Buttons (Left-Aligned, High-Contrast) */}
               <div className="hero-action-buttons">
-                <Link href="/login/squad" className="btn-hero-solid" id="hero-btn-squad-login">
+                <a
+                  href={MEDAL_WINNERS_PDF}
+                  className="btn-hero-solid"
+                  id="hero-btn-results-download"
+                  download
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <span>Download Results — Medal Winners (Top 3, with photos)</span>
+                  <span className="btn-arrow" aria-hidden="true">&darr;</span>
+                </a>
+
+                <Link href="/login/squad" className="btn-hero-outline" id="hero-btn-squad-login">
                   <span>Institutional Student Registration Portal</span>
                   <span className="btn-arrow" aria-hidden="true">&rarr;</span>
                 </Link>

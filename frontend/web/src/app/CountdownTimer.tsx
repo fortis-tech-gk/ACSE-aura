@@ -93,8 +93,12 @@ export default function CountdownTimer() {
           <span className="param-detail">12.8910233° N, 77.4655618° E</span>
         </div>
         <div className="param-row">
-          <span className="param-title">Registration Deadline</span>
-          <span className="param-detail">29-11-2026 (till 30-11-2026 with ₹1,000 late fine)</span>
+          <span className="param-title">Results</span>
+          <span className="param-detail">
+            <a href="https://storage.googleapis.com/aura-2026-apps/results/Dr-ACS-AURA-2026-Medal-Winners.pdf" download target="_blank" rel="noopener">
+              Download medal winners (PDF)
+            </a>
+          </span>
         </div>
       </div>
 

@@ -1,0 +1,1805 @@
+{
+ "generatedAt": "2026-12-10",
+ "events": [
+  {
+   "code": "100M-M",
+   "name": "100m Men",
+   "gender": "men",
+   "category": "track_sprint",
+   "when": "15:50:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Shrikar S Bhat",
+     "bib": 1284,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "10.93"
+    },
+    {
+     "place": 2,
+     "name": "VINAYAK SHIVAYYA YARGAMBHALIMATH",
+     "bib": 187,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "11.19"
+    },
+    {
+     "place": 3,
+     "name": "RAKSHIT V",
+     "bib": 992,
+     "college": "R V College of Architecture",
+     "collegeCode": "RVCA",
+     "mark": "11.21"
+    }
+   ]
+  },
+  {
+   "code": "100M-W",
+   "name": "100m Women",
+   "gender": "women",
+   "category": "track_sprint",
+   "when": "16:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SHIVANI S RAI",
+     "bib": 2066,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "13.98"
+    },
+    {
+     "place": 2,
+     "name": "ANAGHA K N",
+     "bib": 2618,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "14.04"
+    },
+    {
+     "place": 3,
+     "name": "Shreya Mohan Naik",
+     "bib": 2532,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "14.34"
+    }
+   ]
+  },
+  {
+   "code": "200M-M",
+   "name": "200m Men",
+   "gender": "men",
+   "category": "track_sprint",
+   "when": "14:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Shrikar S Bhat",
+     "bib": 1284,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "22.30"
+    },
+    {
+     "place": 2,
+     "name": "CHIRANJEEVI GOWDA D",
+     "bib": 1347,
+     "college": "Vidya Vardhaka College of Engineering",
+     "collegeCode": "VVCE",
+     "mark": "23.17"
+    },
+    {
+     "place": 3,
+     "name": "RAKSHIT V",
+     "bib": 992,
+     "college": "R V College of Architecture",
+     "collegeCode": "RVCA",
+     "mark": "23.21"
+    }
+   ]
+  },
+  {
+   "code": "200M-W",
+   "name": "200m Women",
+   "gender": "women",
+   "category": "track_sprint",
+   "when": "14:45:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "ANAGHA K N",
+     "bib": 2618,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "28.56"
+    },
+    {
+     "place": 2,
+     "name": "SHIVANI S RAI",
+     "bib": 2066,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "28.70"
+    },
+    {
+     "place": 3,
+     "name": "RESHMA D",
+     "bib": 2335,
+     "college": "K V G College of Engineering,Sullia,DK.",
+     "collegeCode": "KVGCE",
+     "mark": "28.71"
+    }
+   ]
+  },
+  {
+   "code": "400M-M",
+   "name": "400m Men",
+   "gender": "men",
+   "category": "track_sprint",
+   "when": "16:40:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Manvith U",
+     "bib": 1151,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "51.80"
+    },
+    {
+     "place": 2,
+     "name": "Prayag C Shetty",
+     "bib": 1378,
+     "college": "Visvesvaraya Technological University, VTU, Campus Belagavi",
+     "collegeCode": "VTU",
+     "mark": "52.42"
+    },
+    {
+     "place": 3,
+     "name": "Saqueeb khan N",
+     "bib": 502,
+     "college": "Dr. Timmaiah Institute of Technology",
+     "collegeCode": "DRTIT",
+     "mark": "52.77"
+    }
+   ]
+  },
+  {
+   "code": "400M-W",
+   "name": "400m Women",
+   "gender": "women",
+   "category": "track_sprint",
+   "when": "16:45:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Thanvi S",
+     "bib": 2578,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "1:09.91"
+    },
+    {
+     "place": 2,
+     "name": "Niral Changappa Ammanichanda",
+     "bib": 2063,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "1:10.18"
+    },
+    {
+     "place": 3,
+     "name": "NEHA G S",
+     "bib": 2585,
+     "college": "The National Institute of Engineering",
+     "collegeCode": "NIE",
+     "mark": "1:11.28"
+    }
+   ]
+  },
+  {
+   "code": "100H-W",
+   "name": "100m Hurdles Women",
+   "gender": "women",
+   "category": "track_hurdles",
+   "when": "14:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "ANANYA K B",
+     "bib": 2619,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "18.75"
+    },
+    {
+     "place": 2,
+     "name": "LIKITHA LAKSHMI NARAYAN",
+     "bib": 2358,
+     "college": "M S Ramaiah Institute of Technology",
+     "collegeCode": "MSRIT",
+     "mark": "19.22"
+    },
+    {
+     "place": 3,
+     "name": "SINCHANA B R",
+     "bib": 2628,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "19.54"
+    }
+   ]
+  },
+  {
+   "code": "110H-M",
+   "name": "110m Hurdles Men",
+   "gender": "men",
+   "category": "track_hurdles",
+   "when": "15:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Prajwal",
+     "bib": 1154,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "17.32"
+    },
+    {
+     "place": 2,
+     "name": "Mayur B",
+     "bib": 979,
+     "college": "R N S Institute of Technology",
+     "collegeCode": "RNSIT",
+     "mark": "18.21"
+    },
+    {
+     "place": 3,
+     "name": "CHARAN G N",
+     "bib": 232,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "18.58"
+    }
+   ]
+  },
+  {
+   "code": "400H-M",
+   "name": "400m Hurdles Men",
+   "gender": "men",
+   "category": "track_hurdles",
+   "when": "14:55:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Prajwal",
+     "bib": 1154,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "1:01.75"
+    },
+    {
+     "place": 2,
+     "name": "Saqueeb khan N",
+     "bib": 502,
+     "college": "Dr. Timmaiah Institute of Technology",
+     "collegeCode": "DRTIT",
+     "mark": "1:02.74"
+    },
+    {
+     "place": 3,
+     "name": "Limpith Ponnanna C N",
+     "bib": 1267,
+     "college": "Srinivas Institute of Technology",
+     "collegeCode": "SRINIT",
+     "mark": "1:05.08"
+    }
+   ]
+  },
+  {
+   "code": "400H-W",
+   "name": "400m Hurdles Women",
+   "gender": "women",
+   "category": "track_hurdles",
+   "when": "14:45:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Anagha K A",
+     "bib": 2571,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "1:18.99"
+    },
+    {
+     "place": 2,
+     "name": "Vineesha K",
+     "bib": 2538,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "1:24.38"
+    },
+    {
+     "place": 3,
+     "name": "SINCHANA B R",
+     "bib": 2628,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "1:24.71"
+    }
+   ]
+  },
+  {
+   "code": "800M-M",
+   "name": "800m Men",
+   "gender": "men",
+   "category": "track_distance",
+   "when": "15:50:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Manvith U",
+     "bib": 1151,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2:05.50"
+    },
+    {
+     "place": 2,
+     "name": "SANTHOSH R",
+     "bib": 536,
+     "college": "Ghousia College of Engineering",
+     "collegeCode": "GCE",
+     "mark": "2:06.80"
+    },
+    {
+     "place": 3,
+     "name": "R V BHAVESH RAMA",
+     "bib": 409,
+     "college": "Dayananda Sagar College of Engineering",
+     "collegeCode": "DSCE",
+     "mark": "2:06.91"
+    }
+   ]
+  },
+  {
+   "code": "800M-W",
+   "name": "800m Women",
+   "gender": "women",
+   "category": "track_distance",
+   "when": "16:05:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "PRANAMYA N",
+     "bib": 2043,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "2:33.45"
+    },
+    {
+     "place": 2,
+     "name": "Saniya Shetty",
+     "bib": 2530,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2:46.12"
+    },
+    {
+     "place": 3,
+     "name": "Sadwini M D",
+     "bib": 2569,
+     "college": "Srinivas Institute of Technology",
+     "collegeCode": "SRINIT",
+     "mark": "3:03.12"
+    }
+   ]
+  },
+  {
+   "code": "1500M-M",
+   "name": "1500m Men",
+   "gender": "men",
+   "category": "track_distance",
+   "when": "08:20:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "R V BHAVESH RAMA",
+     "bib": 409,
+     "college": "Dayananda Sagar College of Engineering",
+     "collegeCode": "DSCE",
+     "mark": "4:30.60"
+    },
+    {
+     "place": 2,
+     "name": "SANTHOSH R",
+     "bib": 536,
+     "college": "Ghousia College of Engineering",
+     "collegeCode": "GCE",
+     "mark": "4:33.51"
+    },
+    {
+     "place": 3,
+     "name": "BHAVESH N",
+     "bib": 174,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "4:43.09"
+    }
+   ]
+  },
+  {
+   "code": "1500M-W",
+   "name": "1500m Women",
+   "gender": "women",
+   "category": "track_distance",
+   "when": "08:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "PRANAMYA N",
+     "bib": 2043,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "5:33.92"
+    },
+    {
+     "place": 2,
+     "name": "Saniya Shetty",
+     "bib": 2530,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "5:52.63"
+    },
+    {
+     "place": 3,
+     "name": "Vaishnavi Padasalagi",
+     "bib": 2536,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "5:56.54"
+    }
+   ]
+  },
+  {
+   "code": "5000M-M",
+   "name": "5000m Men",
+   "gender": "men",
+   "category": "track_distance",
+   "when": "16:10:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "YAJAT AIYAPPA KP",
+     "bib": 241,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "18:16.24"
+    },
+    {
+     "place": 2,
+     "name": "MITHUN N",
+     "bib": 413,
+     "college": "Department of PG Studies, VTU Mysuru",
+     "collegeCode": "VTUPGM",
+     "mark": "18:58.42"
+    },
+    {
+     "place": 3,
+     "name": "AJAY KUMAR B",
+     "bib": 1308,
+     "college": "The Oxford College of Engineering",
+     "collegeCode": "TOCE",
+     "mark": "19:00.54"
+    }
+   ]
+  },
+  {
+   "code": "5000M-W",
+   "name": "5000m Women",
+   "gender": "women",
+   "category": "track_distance",
+   "when": "16:40:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SHREYA M",
+     "bib": 2148,
+     "college": "Dayananda Sagar College of Engineering",
+     "collegeCode": "DSCE",
+     "mark": "20:05.33"
+    },
+    {
+     "place": 2,
+     "name": "Sadwini M D",
+     "bib": 2569,
+     "college": "Srinivas Institute of Technology",
+     "collegeCode": "SRINIT",
+     "mark": "23:36.51"
+    },
+    {
+     "place": 3,
+     "name": "NIKITHA RODRIGUES",
+     "bib": 2452,
+     "college": "R V College of Engineering",
+     "collegeCode": "RVCE",
+     "mark": "23:43.99"
+    }
+   ]
+  },
+  {
+   "code": "10000M-M",
+   "name": "10000m Men",
+   "gender": "men",
+   "category": "track_distance",
+   "when": "06:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "YAJAT AIYAPPA KP",
+     "bib": 241,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "34:32.00"
+    },
+    {
+     "place": 2,
+     "name": "MITHUN N",
+     "bib": 413,
+     "college": "Department of PG Studies, VTU Mysuru",
+     "collegeCode": "VTUPGM",
+     "mark": "38:05.45"
+    },
+    {
+     "place": 3,
+     "name": "GHANASHYAM T J",
+     "bib": 773,
+     "college": "K V G College of Engineering,Sullia,DK.",
+     "collegeCode": "KVGCE",
+     "mark": "38:31.81"
+    }
+   ]
+  },
+  {
+   "code": "10000M-W",
+   "name": "10000m Women",
+   "gender": "women",
+   "category": "track_distance",
+   "when": "07:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SHREYA M",
+     "bib": 2148,
+     "college": "Dayananda Sagar College of Engineering",
+     "collegeCode": "DSCE",
+     "mark": "42:07.89"
+    },
+    {
+     "place": 2,
+     "name": "Thrisha Shetty",
+     "bib": 2535,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "52:40.99"
+    },
+    {
+     "place": 3,
+     "name": "PRAJNA M J",
+     "bib": 2231,
+     "college": "G S S S Institute of Engineering & Technology for Women",
+     "collegeCode": "GSSSIET",
+     "mark": "53:47.95"
+    }
+   ]
+  },
+  {
+   "code": "HM-M",
+   "name": "21km Half Marathon Men",
+   "gender": "men",
+   "category": "road",
+   "when": "06:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "G M ARSHIV GUJJAR",
+     "bib": 735,
+     "college": "Jawaharlal Nehru New College of Engineering",
+     "collegeCode": "JNNEWCE",
+     "mark": "1:26:52.00"
+    },
+    {
+     "place": 2,
+     "name": "BASAVVARAJ BABU CHIGARI",
+     "bib": 173,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "1:28:58.00"
+    },
+    {
+     "place": 3,
+     "name": "Ashlesh K D",
+     "bib": 772,
+     "college": "K V G College of Engineering,Sullia,DK.",
+     "collegeCode": "KVGCE",
+     "mark": "1:29:53.00"
+    }
+   ]
+  },
+  {
+   "code": "HM-W",
+   "name": "21km Half Marathon Women",
+   "gender": "women",
+   "category": "road",
+   "when": "06:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SHREYA M",
+     "bib": 2148,
+     "college": "Dayananda Sagar College of Engineering",
+     "collegeCode": "DSCE",
+     "mark": "1:44:04.00"
+    },
+    {
+     "place": 2,
+     "name": "PRAJNA M J",
+     "bib": 2231,
+     "college": "G S S S Institute of Engineering & Technology for Women",
+     "collegeCode": "GSSSIET",
+     "mark": "2:16:38.00"
+    },
+    {
+     "place": 3,
+     "name": "AMRUTHA P",
+     "bib": 2460,
+     "college": "Rajarajeswari College of Engineering",
+     "collegeCode": "RRCE",
+     "mark": "2:19:11.00"
+    }
+   ]
+  },
+  {
+   "code": "20KM-W-M",
+   "name": "20km Walk Men",
+   "gender": "men",
+   "category": "road",
+   "when": "06:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Pravith",
+     "bib": 1155,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2:15:34.36"
+    },
+    {
+     "place": 2,
+     "name": "Hithesh B S",
+     "bib": 1149,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2:19:19.83"
+    },
+    {
+     "place": 3,
+     "name": "Samrudh H N",
+     "bib": 254,
+     "college": "B M S Institute of Technology & Management",
+     "collegeCode": "BMSITM",
+     "mark": "2:24:42.55"
+    }
+   ]
+  },
+  {
+   "code": "20KM-W-W",
+   "name": "20km Walk Women",
+   "gender": "women",
+   "category": "road",
+   "when": "06:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Vaishnavi Padasalagi",
+     "bib": 2536,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2:24:49.53"
+    },
+    {
+     "place": 2,
+     "name": "BHARATHI J",
+     "bib": 2265,
+     "college": "Government Engineering College, Challakere",
+     "collegeCode": "GECCHAL",
+     "mark": "2:29:26.86"
+    },
+    {
+     "place": 3,
+     "name": "Chashmitha D C",
+     "bib": 2521,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2:38:04.86"
+    }
+   ]
+  },
+  {
+   "code": "4X100M-M",
+   "name": "4x100m Relay Men",
+   "gender": "men",
+   "category": "relay",
+   "when": "16:20:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "MSRIT relay team",
+     "bib": null,
+     "college": "M S Ramaiah Institute of Technology",
+     "collegeCode": "MSRIT",
+     "mark": "45.75",
+     "runners": [
+      {
+       "name": "AMRUTH RAJ",
+       "bib": 813
+      },
+      {
+       "name": "VIBAANSH L",
+       "bib": 820
+      },
+      {
+       "name": "MANOJ V S",
+       "bib": 817
+      },
+      {
+       "name": "MOHAMMED FAYZAN P S",
+       "bib": 818
+      }
+     ]
+    },
+    {
+     "place": 2,
+     "name": "SDMIT relay team",
+     "bib": null,
+     "college": "S D M Institute of Technology",
+     "collegeCode": "SDMIT",
+     "mark": "46.16",
+     "runners": [
+      {
+       "name": "Nishanth J Shetty",
+       "bib": 1088
+      },
+      {
+       "name": "Sathwik P C",
+       "bib": 1090
+      },
+      {
+       "name": "Shishir T S",
+       "bib": 1091
+      },
+      {
+       "name": "Aryan Rao",
+       "bib": 1085
+      }
+     ]
+    },
+    {
+     "place": 3,
+     "name": "SCEM relay team",
+     "bib": null,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "46.37",
+     "runners": [
+      {
+       "name": "Sathwik R",
+       "bib": 1158
+      },
+      {
+       "name": "Milan N B",
+       "bib": 1152
+      },
+      {
+       "name": "Pravith",
+       "bib": 1155
+      },
+      {
+       "name": "C K Preran",
+       "bib": 1147
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "4X100M-W",
+   "name": "4x100m Relay Women",
+   "gender": "women",
+   "category": "relay",
+   "when": "16:40:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "VCET relay team",
+     "bib": null,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "55.95",
+     "runners": [
+      {
+       "name": "POOJASHREE",
+       "bib": 2626
+      },
+      {
+       "name": "ANUSHREE M",
+       "bib": 2620
+      },
+      {
+       "name": "ANANYA K B",
+       "bib": 2619
+      },
+      {
+       "name": "ANAGHA K N",
+       "bib": 2618
+      }
+     ]
+    },
+    {
+     "place": 2,
+     "name": "BMSCE relay team",
+     "bib": null,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "59.98",
+     "runners": [
+      {
+       "name": "SHIVANI S RAI",
+       "bib": 2066
+      },
+      {
+       "name": "Niral Changappa Ammanichanda",
+       "bib": 2063
+      },
+      {
+       "name": "LIKITHA MADAVANERI",
+       "bib": 2061
+      },
+      {
+       "name": "Avani V Shetty",
+       "bib": 2060
+      }
+     ]
+    },
+    {
+     "place": 3,
+     "name": "RNSIT relay team",
+     "bib": null,
+     "college": "R N S Institute of Technology",
+     "collegeCode": "RNSIT",
+     "mark": "1:00.76",
+     "runners": [
+      {
+       "name": "Sinchana Puranik",
+       "bib": 2446
+      },
+      {
+       "name": "Shreegouri J Jahagirdar",
+       "bib": 2445
+      },
+      {
+       "name": "NAIDILE H S",
+       "bib": 2444
+      },
+      {
+       "name": "Manya V",
+       "bib": 2443
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "4X400M-M",
+   "name": "4x400m Relay Men",
+   "gender": "men",
+   "category": "relay",
+   "when": "15:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SCEM relay team",
+     "bib": null,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "3:37.61",
+     "runners": [
+      {
+       "name": "Prajwal",
+       "bib": 1154
+      },
+      {
+       "name": "Rishab R Kumar",
+       "bib": 1156
+      },
+      {
+       "name": "Anush Shetty",
+       "bib": 1145
+      },
+      {
+       "name": "Manvith U",
+       "bib": 1151
+      }
+     ]
+    },
+    {
+     "place": 2,
+     "name": "AIET relay team",
+     "bib": null,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "3:40.23",
+     "runners": [
+      {
+       "name": "VINAYAK SHIVAYYA YARGAMBHALIMATH",
+       "bib": 187
+      },
+      {
+       "name": "BASAVVARAJ BABU CHIGARI",
+       "bib": 173
+      },
+      {
+       "name": "ANAND SHIVAPUTRAPPA MUDDANNAVAR",
+       "bib": 172
+      },
+      {
+       "name": "BHAVESH N",
+       "bib": 174
+      }
+     ]
+    },
+    {
+     "place": 3,
+     "name": "SJEC relay team",
+     "bib": null,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "3:47.50",
+     "runners": [
+      {
+       "name": "Gagan G Bajpe",
+       "bib": 1275
+      },
+      {
+       "name": "Yogesh Anandappa Chabbi",
+       "bib": 1286
+      },
+      {
+       "name": "Shreepathi",
+       "bib": 1283
+      },
+      {
+       "name": "Hanamappa Dyavappa Hullikeri",
+       "bib": 1277
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "4X400M-W",
+   "name": "4x400m Relay Women",
+   "gender": "women",
+   "category": "relay",
+   "when": "15:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SJEC relay team",
+     "bib": null,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "4:54.84",
+     "runners": [
+      {
+       "name": "Thanvi S",
+       "bib": 2578
+      },
+      {
+       "name": "Prapthi L Shetty",
+       "bib": 2576
+      },
+      {
+       "name": "Anagha K A",
+       "bib": 2571
+      },
+      {
+       "name": "Roncia Gwyneth Lobo",
+       "bib": 2577
+      }
+     ]
+    },
+    {
+     "place": 2,
+     "name": "SCEM relay team",
+     "bib": null,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "5:01.95",
+     "runners": [
+      {
+       "name": "Vaishnavi Padasalagi",
+       "bib": 2536
+      },
+      {
+       "name": "Thrisha Shetty",
+       "bib": 2535
+      },
+      {
+       "name": "Kripa K",
+       "bib": 2524
+      },
+      {
+       "name": "Saniya Shetty",
+       "bib": 2530
+      }
+     ]
+    },
+    {
+     "place": 3,
+     "name": "VCET relay team",
+     "bib": null,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "5:05.67",
+     "runners": [
+      {
+       "name": "POORNASHREE A S",
+       "bib": 2627
+      },
+      {
+       "name": "VANI LAXMAN LAMANI",
+       "bib": 2629
+      },
+      {
+       "name": "BABITHA U",
+       "bib": 2622
+      },
+      {
+       "name": "SINCHANA B R",
+       "bib": 2628
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "HJ-M",
+   "name": "High Jump Men",
+   "gender": "men",
+   "category": "field_vertical_jump",
+   "when": "14:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "ROHITH S V",
+     "bib": 484,
+     "college": "Dr. Ambedkar Institute of Technology",
+     "collegeCode": "DRAIT",
+     "mark": "1.90 m"
+    },
+    {
+     "place": 2,
+     "name": "Shreyas Gowda G",
+     "bib": 933,
+     "college": "Navkis College of Engineering",
+     "collegeCode": "NCE",
+     "mark": "1.80 m"
+    },
+    {
+     "place": 3,
+     "name": "GOWTHAM P",
+     "bib": 937,
+     "college": "New Horizon College of Engineering",
+     "collegeCode": "NHCE",
+     "mark": "1.76 m"
+    }
+   ]
+  },
+  {
+   "code": "HJ-W",
+   "name": "High Jump Women",
+   "gender": "women",
+   "category": "field_vertical_jump",
+   "when": "07:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "POOJASHREE",
+     "bib": 2626,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "1.43 m"
+    },
+    {
+     "place": 2,
+     "name": "SIMRIT WALIA",
+     "bib": 2448,
+     "college": "R V College of Architecture",
+     "collegeCode": "RVCA",
+     "mark": "1.41 m"
+    },
+    {
+     "place": 3,
+     "name": "Sparsha Rai",
+     "bib": 2533,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "1.37 m"
+    }
+   ]
+  },
+  {
+   "code": "PV-M",
+   "name": "Pole Vault Men",
+   "gender": "men",
+   "category": "field_vertical_jump",
+   "when": "07:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "PRITHAM B N",
+     "bib": 738,
+     "college": "Jawaharlal Nehru New College of Engineering",
+     "collegeCode": "JNNEWCE",
+     "mark": "3.00 m"
+    },
+    {
+     "place": 2,
+     "name": "Rithesh Shetty",
+     "bib": 1157,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2.80 m"
+    },
+    {
+     "place": 3,
+     "name": "PAVAN T",
+     "bib": 737,
+     "college": "Jawaharlal Nehru New College of Engineering",
+     "collegeCode": "JNNEWCE",
+     "mark": "2.75 m"
+    }
+   ]
+  },
+  {
+   "code": "PV-W",
+   "name": "Pole Vault Women",
+   "gender": "women",
+   "category": "field_vertical_jump",
+   "when": "08:45:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Deeksha N",
+     "bib": 2523,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "1.50 m"
+    },
+    {
+     "place": 2,
+     "name": "Sreeyalakshmi D V",
+     "bib": 2027,
+     "college": "Acharya Institute of Technology",
+     "collegeCode": "AIT",
+     "mark": "1.40 m"
+    },
+    {
+     "place": 3,
+     "name": "NIDHI BANGERA",
+     "bib": 2129,
+     "college": "Canara Engineering College",
+     "collegeCode": "CANEC",
+     "mark": "1.40 m"
+    }
+   ]
+  },
+  {
+   "code": "LJ-M",
+   "name": "Long Jump Men",
+   "gender": "men",
+   "category": "field_horizontal_jump",
+   "when": "14:45:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Mohamed Shahid Irani",
+     "bib": 1269,
+     "college": "Srinivas Institute of Technology",
+     "collegeCode": "SRINIT",
+     "mark": "5.97 m"
+    },
+    {
+     "place": 2,
+     "name": "Mounish H Shetty",
+     "bib": 1281,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "5.96 m"
+    },
+    {
+     "place": 3,
+     "name": "AMRUTH RAJ",
+     "bib": 813,
+     "college": "M S Ramaiah Institute of Technology",
+     "collegeCode": "MSRIT",
+     "mark": "5.72 m"
+    }
+   ]
+  },
+  {
+   "code": "LJ-W",
+   "name": "Long Jump Women",
+   "gender": "women",
+   "category": "field_horizontal_jump",
+   "when": "10:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Pallavi J S",
+     "bib": 2527,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "4.73 m"
+    },
+    {
+     "place": 2,
+     "name": "RESHMA D",
+     "bib": 2335,
+     "college": "K V G College of Engineering,Sullia,DK.",
+     "collegeCode": "KVGCE",
+     "mark": "4.43 m"
+    },
+    {
+     "place": 3,
+     "name": "PRIYANKA R",
+     "bib": 2044,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "4.32 m"
+    }
+   ]
+  },
+  {
+   "code": "TJ-M",
+   "name": "Triple Jump Men",
+   "gender": "men",
+   "category": "field_horizontal_jump",
+   "when": "14:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Shanawaz Shaikh",
+     "bib": 1159,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "12.31 m"
+    },
+    {
+     "place": 2,
+     "name": "Arjun B R",
+     "bib": 1208,
+     "college": "Siddaganga Institute of Technology",
+     "collegeCode": "SIT",
+     "mark": "12.06 m"
+    },
+    {
+     "place": 3,
+     "name": "Mohamed Shahid Irani",
+     "bib": 1269,
+     "college": "Srinivas Institute of Technology",
+     "collegeCode": "SRINIT",
+     "mark": "11.77 m"
+    }
+   ]
+  },
+  {
+   "code": "TJ-W",
+   "name": "Triple Jump Women",
+   "gender": "women",
+   "category": "field_horizontal_jump",
+   "when": "11:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "LIKITHA LAKSHMI NARAYAN",
+     "bib": 2358,
+     "college": "M S Ramaiah Institute of Technology",
+     "collegeCode": "MSRIT",
+     "mark": "9.82 m"
+    },
+    {
+     "place": 2,
+     "name": "Pallavi J S",
+     "bib": 2527,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "9.76 m"
+    },
+    {
+     "place": 3,
+     "name": "PRIYANKA R",
+     "bib": 2044,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "9.25 m"
+    }
+   ]
+  },
+  {
+   "code": "DT-M",
+   "name": "Discus Throw Men",
+   "gender": "men",
+   "category": "field_throw",
+   "when": "08:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "NIREEKSHIT SANTHOSH NAYAK",
+     "bib": 180,
+     "college": "Alva's Institute of Engineering & Technology",
+     "collegeCode": "AIET",
+     "mark": "38.43 m"
+    },
+    {
+     "place": 2,
+     "name": "Milan N B",
+     "bib": 1152,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "37.27 m"
+    },
+    {
+     "place": 3,
+     "name": "Anurag G",
+     "bib": 350,
+     "college": "C M R Institute of Technology",
+     "collegeCode": "CMRIT",
+     "mark": "37.21 m"
+    }
+   ]
+  },
+  {
+   "code": "DT-W",
+   "name": "Discus Throw Women",
+   "gender": "women",
+   "category": "field_throw",
+   "when": "14:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Ayesha Saniya",
+     "bib": 2520,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "35.51 m"
+    },
+    {
+     "place": 2,
+     "name": "Pranjali A",
+     "bib": 2528,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "33.16 m"
+    },
+    {
+     "place": 3,
+     "name": "PULAKITHA",
+     "bib": 2130,
+     "college": "Canara Engineering College",
+     "collegeCode": "CANEC",
+     "mark": "26.42 m"
+    }
+   ]
+  },
+  {
+   "code": "HT-M",
+   "name": "Hammer Throw Men",
+   "gender": "men",
+   "category": "field_throw",
+   "when": "07:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Prasanna Rajappa Olekar",
+     "bib": 237,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "30.06 m"
+    },
+    {
+     "place": 2,
+     "name": "savan kumar",
+     "bib": 210,
+     "college": "Anjuman Institute of Techanology and managment Bhatkal UK",
+     "collegeCode": "AEC",
+     "mark": "24.85 m"
+    },
+    {
+     "place": 3,
+     "name": "Parithosh Rai K",
+     "bib": 777,
+     "college": "K V G College of Engineering,Sullia,DK.",
+     "collegeCode": "KVGCE",
+     "mark": "24.48 m"
+    }
+   ]
+  },
+  {
+   "code": "HT-W",
+   "name": "Hammer Throw Women",
+   "gender": "women",
+   "category": "field_throw",
+   "when": "09:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "P Keerthi",
+     "bib": 2093,
+     "college": "Bapuji Institute of Engineering & Technology",
+     "collegeCode": "BIET",
+     "mark": "35.08 m"
+    },
+    {
+     "place": 2,
+     "name": "KUSHI SALYAN",
+     "bib": 2575,
+     "college": "St Joseph Engineering College",
+     "collegeCode": "SJEC",
+     "mark": "30.78 m"
+    },
+    {
+     "place": 3,
+     "name": "Chuhana A V",
+     "bib": 2522,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "21.55 m"
+    }
+   ]
+  },
+  {
+   "code": "JT-M",
+   "name": "Javelin Throw Men",
+   "gender": "men",
+   "category": "field_throw",
+   "when": "14:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SUJAL DHAMNEKAR",
+     "bib": 729,
+     "college": "Jain College of Engineering, Belagavi",
+     "collegeCode": "JCE",
+     "mark": "49.76 m"
+    },
+    {
+     "place": 2,
+     "name": "Parikshith R",
+     "bib": 905,
+     "college": "Mysuru College of Engineering & Management",
+     "collegeCode": "MCEM",
+     "mark": "45.74 m"
+    },
+    {
+     "place": 3,
+     "name": "Rituraj Arun Patil",
+     "bib": 704,
+     "college": "Jain College of Engineering & Research",
+     "collegeCode": "JCER",
+     "mark": "44.93 m"
+    }
+   ]
+  },
+  {
+   "code": "JT-W",
+   "name": "Javelin Throw Women",
+   "gender": "women",
+   "category": "field_throw",
+   "when": "11:15:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "BALAKKA NAGESH PATIL",
+     "bib": 2315,
+     "college": "Jain College of Engineering, Belagavi",
+     "collegeCode": "JCE",
+     "mark": "32.86 m"
+    },
+    {
+     "place": 2,
+     "name": "DARSHINI C S",
+     "bib": 2369,
+     "college": "Maharaja Institute of Technology Mysore",
+     "collegeCode": "MITM",
+     "mark": "29.29 m"
+    },
+    {
+     "place": 3,
+     "name": "Sparsha Rai",
+     "bib": 2533,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "24.83 m"
+    }
+   ]
+  },
+  {
+   "code": "SP-M",
+   "name": "Shot Put Men",
+   "gender": "men",
+   "category": "field_throw",
+   "when": "15:30:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Anurag G",
+     "bib": 350,
+     "college": "C M R Institute of Technology",
+     "collegeCode": "CMRIT",
+     "mark": "13.87 m"
+    },
+    {
+     "place": 2,
+     "name": "SRUJAN C B",
+     "bib": 1306,
+     "college": "The National Institute of Engineering",
+     "collegeCode": "NIE",
+     "mark": "11.79 m"
+    },
+    {
+     "place": 3,
+     "name": "Milan N B",
+     "bib": 1152,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "11.60 m"
+    }
+   ]
+  },
+  {
+   "code": "SP-W",
+   "name": "Shot Put Women",
+   "gender": "women",
+   "category": "field_throw",
+   "when": "09:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Pranjali A",
+     "bib": 2528,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "10.43 m"
+    },
+    {
+     "place": 2,
+     "name": "Ayesha Saniya",
+     "bib": 2520,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "10.34 m"
+    },
+    {
+     "place": 3,
+     "name": "DISHA N SHETTY",
+     "bib": 2125,
+     "college": "Cambridge Institute of Technology (K R Puram)",
+     "collegeCode": "CITKR",
+     "mark": "8.69 m"
+    }
+   ]
+  },
+  {
+   "code": "DEC-M",
+   "name": "Decathlon Men",
+   "gender": "men",
+   "category": "combined",
+   "when": "08:50:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "Jaswith N Poojary",
+     "bib": 1150,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "3871 pts"
+    },
+    {
+     "place": 2,
+     "name": "Yashas AT",
+     "bib": 986,
+     "college": "R N S Institute of Technology",
+     "collegeCode": "RNSIT",
+     "mark": "3430 pts"
+    },
+    {
+     "place": 3,
+     "name": "Pavan Rathod",
+     "bib": 559,
+     "college": "Gogte Institute of Technology",
+     "collegeCode": "GIT",
+     "mark": "3319 pts"
+    }
+   ]
+  },
+  {
+   "code": "HEP-W",
+   "name": "Heptathlon Women",
+   "gender": "women",
+   "category": "combined",
+   "when": "10:00:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "ANANYA K B",
+     "bib": 2619,
+     "college": "Vivekananda College of Engineering & Technology",
+     "collegeCode": "VCET",
+     "mark": "2303 pts"
+    },
+    {
+     "place": 2,
+     "name": "Vineesha K",
+     "bib": 2538,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "2126 pts"
+    },
+    {
+     "place": 3,
+     "name": "SANVIKA L",
+     "bib": 2011,
+     "college": "A M C College of Engineering",
+     "collegeCode": "AMCCE",
+     "mark": "1718 pts"
+    }
+   ]
+  },
+  {
+   "code": "4X400M-MIX",
+   "name": "4x400m Mixed Relay",
+   "gender": "mixed",
+   "category": "relay",
+   "when": "17:35:00",
+   "wind": null,
+   "podium": [
+    {
+     "place": 1,
+     "name": "SCEM relay team",
+     "bib": null,
+     "college": "Sahyadri College of Engineering & Management",
+     "collegeCode": "SCEM",
+     "mark": "4:11.79",
+     "runners": [
+      {
+       "name": "Manvith U",
+       "bib": 1151
+      },
+      {
+       "name": "Vaishnavi Padasalagi",
+       "bib": 2536
+      },
+      {
+       "name": "Prajwal",
+       "bib": 1154
+      },
+      {
+       "name": "Saniya Shetty",
+       "bib": 2530
+      }
+     ]
+    },
+    {
+     "place": 2,
+     "name": "KVGCE relay team",
+     "bib": null,
+     "college": "K V G College of Engineering,Sullia,DK.",
+     "collegeCode": "KVGCE",
+     "mark": "4:17.06",
+     "runners": [
+      {
+       "name": "Ashlesh K D",
+       "bib": 772
+      },
+      {
+       "name": "JASHMA C K",
+       "bib": 2331
+      },
+      {
+       "name": "KARUN M N",
+       "bib": 774
+      },
+      {
+       "name": "RESHMA D",
+       "bib": 2335
+      }
+     ]
+    },
+    {
+     "place": 3,
+     "name": "BMSCE relay team",
+     "bib": null,
+     "college": "B M S College of Engineering",
+     "collegeCode": "BMSCE",
+     "mark": "4:17.94",
+     "runners": [
+      {
+       "name": "DHANUSH PAI",
+       "bib": 233
+      },
+      {
+       "name": "Niral Changappa Ammanichanda",
+       "bib": 2063
+      },
+      {
+       "name": "VASUDEVA RAKSHAK",
+       "bib": 240
+      },
+      {
+       "name": "SHIVANI S RAI",
+       "bib": 2066
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

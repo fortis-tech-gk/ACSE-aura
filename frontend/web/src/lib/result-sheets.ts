@@ -11,7 +11,8 @@
  * admin print route and the sample script render exactly the same sheet.
  */
 
-export type SheetFormat = 'full' | 'top8' | 'top3' | 'top3d';
+/** top3p = top3 for the public (no USN, no phone numbers) */
+export type SheetFormat = 'full' | 'top8' | 'top3' | 'top3d' | 'top3p';
 
 export interface SheetPerson {
   bib: number | null;
@@ -201,7 +202,7 @@ function top8Sheet(ev: EventSheet): string {
   return fullSheet({ ...ev, sections: [{ label: 'Final', rows }] }, true);
 }
 
-function top3Sheet(ev: EventSheet): string {
+function top3Sheet(ev: EventSheet, pub = false): string {
   const placed = ev.sections
     .flatMap((s) => s.rows)
     .filter((r) => r.place != null && r.place <= 3)
@@ -216,7 +217,7 @@ function top3Sheet(ev: EventSheet): string {
         <td class="l"><div class="nm">${esc(r.college)}</div><div class="sub">${esc(r.collegeCode)}</div></td>
         <td class="rcell"><div class="runners">${(r.runners || [])
           .map(
-            (p, i) => `<div class="rc">${photoCell(p)}<div class="rn">${i + 1}. ${esc(p.name)}</div><div class="sub">${esc(p.usn)}${p.bib ? ` · Bib ${p.bib}` : ''}</div><div class="sub">${esc(p.phone)}</div></div>`
+            (p, i) => `<div class="rc">${photoCell(p)}<div class="rn">${i + 1}. ${esc(p.name)}</div>${pub ? (p.bib ? `<div class="sub">Bib ${p.bib}</div>` : '') : `<div class="sub">${esc(p.usn)}${p.bib ? ` · Bib ${p.bib}` : ''}</div><div class="sub">${esc(p.phone)}</div>`}</div>`
           )
           .join('') || '<span class="sub">Runners not recorded</span>'}</div></td>
         <td class="mk">${esc(r.mark)}</td>
@@ -227,7 +228,7 @@ function top3Sheet(ev: EventSheet): string {
       <thead><tr>
         <th style="width:11%">POSITION</th>
         <th style="width:17%">COLLEGE</th>
-        <th>RUNNERS (BIB No., PHOTO, NAME, USN, CONTACT No.)</th>
+        <th>${pub ? 'RUNNERS (PHOTO, NAME, BIB No.)' : 'RUNNERS (BIB No., PHOTO, NAME, USN, CONTACT No.)'}</th>
         <th style="width:11%">PERFORMANCE</th>
       </tr></thead>
       <tbody>${rows}</tbody>
@@ -243,9 +244,9 @@ function top3Sheet(ev: EventSheet): string {
           <td>${p.bib ?? ''}</td>
           <td class="phc">${photoCell(p)}</td>
           <td class="l"><div class="nm">${esc(p.name)}</div></td>
-          <td>${esc(p.usn)}</td>
+          ${pub ? '' : `<td>${esc(p.usn)}</td>`}
           ${i === 0 ? `<td class="l" rowspan="${people.length}">${esc(r.college)}</td>` : ''}
-          <td>${esc(p.phone)}</td>
+          ${pub ? '' : `<td>${esc(p.phone)}</td>`}
           ${i === 0 ? `<td class="mk" rowspan="${people.length}">${esc(r.mark)}</td>` : ''}
         </tr>`
         )
@@ -258,9 +259,9 @@ function top3Sheet(ev: EventSheet): string {
       <th style="width:7%">BIB No.</th>
       <th style="width:11%">PHOTO</th>
       <th>NAME</th>
-      <th style="width:13%">USN</th>
-      <th style="width:20%">COLLEGE</th>
-      <th style="width:11%">CONTACT No.</th>
+      ${pub ? '' : '<th style="width:13%">USN</th>'}
+      <th style="width:${pub ? 30 : 20}%">COLLEGE</th>
+      ${pub ? '' : '<th style="width:11%">CONTACT No.</th>'}
       <th style="width:11%">PERFORMANCE</th>
     </tr></thead>
     <tbody>${body}</tbody>
@@ -295,7 +296,7 @@ export function renderResultSheets(opts: {
       (ev) => `<section class="page">
         ${opts.sample ? '<div class="wm">SAMPLE</div><div class="samp">SAMPLE — real registered athletes, DUMMY performances. Not an official result.</div>' : ''}
         ${header(ev, title, logos)}
-        ${format === 'full' ? fullSheet(ev) : format === 'top8' ? top8Sheet(ev) : top3Sheet(ev)}
+        ${format === 'full' ? fullSheet(ev) : format === 'top8' ? top8Sheet(ev) : top3Sheet(ev, format === 'top3p')}
         ${format === 'top3d' ? ceremony : ''}
         <div class="foot">${esc(RESULT_MEET.brand)} · ${esc(ev.code)} ${esc(ev.name)} · Generated ${esc(opts.generatedAt)} · AURA SportsOS</div>
       </section>`

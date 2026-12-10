@@ -17,6 +17,6 @@ export default function Index() {
       </View>
     );
   }
-  if (ped.status === 'signedIn') return <Redirect href="/ped" />;
-  return <Redirect href={status === 'signedIn' ? '/pass' : '/login'} />;
+  // After the meet (10 Dec 2026) everyone lands on the bundled medal winners; it links on to the account screens
+  return <Redirect href={"/medal-winners" as any} />;
 }

@@ -39,7 +39,7 @@ function PushRefresh() {
  * Waits until the sessions have loaded so the start-up redirect (index → pass / ped / login)
  * does not land on top of it; each tap is handled once.
  */
-const TAP_SCREENS: Record<string, string> = { 'order-of-events': '/order-of-events', events: '/events', feedback: '/feedback' };
+const TAP_SCREENS: Record<string, string> = { 'order-of-events': '/order-of-events', events: '/events', feedback: '/feedback', 'medal-winners': '/medal-winners' };
 function NotificationTapRoute() {
   const response = Notifications.useLastNotificationResponse();
   const { status } = useAthleteSession();
@@ -115,6 +115,8 @@ export default function RootLayout() {
           {/* Order of Events + MQS / records: from More (athletes) and the PED home */}
           <Stack.Screen name="order-of-events" />
           <Stack.Screen name="march-past" />
+          {/* After the meet: start screen for everyone, bundled top 3 of every event (works offline) */}
+          <Stack.Screen name="medal-winners" />
           <Stack.Screen name="officials" />
           {/* College PED login (one login for the Men's and Women's squads) */}
           <Stack.Screen name="ped" />

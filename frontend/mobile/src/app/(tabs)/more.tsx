@@ -32,6 +32,7 @@ export default function MoreScreen() {
       </Pressable>
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <ListRow icon="trophy" title="Medal Winners" subtitle="Top 3 of every event · save as PDF" onPress={() => router.push('/medal-winners' as any)} />
         <ListRow icon="calendar" title="Order of Events" subtitle="Full schedule, MQS, VTU and national records" onPress={() => router.push('/order-of-events')} />
         <View style={s.divider} />
         <ListRow icon="run" title="March Past Order" subtitle="Order of the 134 colleges at the opening ceremony" onPress={() => router.push('/march-past')} />
