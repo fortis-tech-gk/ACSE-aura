@@ -768,7 +768,7 @@ export default function HomePage() {
               </div>
               <h3 className="reg-card-title">Championship Points &amp; Scoring Matrix</h3>
               <p className="reg-card-desc">
-                <strong>College championships (Overall, Best Men&rsquo;s and Best Women&rsquo;s College):</strong> individual events, Decathlon, Heptathlon and the Half Marathon 1st = 5, 2nd = 3, 3rd = 1; relays 1st = 10, 2nd = 6, 3rd = 2. The 4&times;400m Mixed Relay counts for the Overall Championship only. <strong>Best Male / Female Athlete:</strong> World Athletics scoring-table points of the athlete&rsquo;s best single performance in a final (the final counts, not the heats; relays and the Half Marathon do not count).
+                <strong>College championships (Overall, Best Men&rsquo;s and Best Women&rsquo;s College):</strong> individual events, Decathlon, Heptathlon and the Half Marathon 1st = 5, 2nd = 3, 3rd = 1; relays 1st = 10, 2nd = 6, 3rd = 2. The 4&times;400m Mixed Relay counts for the Overall Championship only. <strong>Best Male / Female Athlete:</strong> World Athletics scoring-table points of the athlete&rsquo;s best single performance in a final (the final counts, not the heats; relays, the Half Marathon, Decathlon and Heptathlon do not count).
               </p>
             </div>
 
