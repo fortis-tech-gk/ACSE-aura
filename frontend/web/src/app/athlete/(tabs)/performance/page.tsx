@@ -120,7 +120,7 @@ export default function PerformanceScreen() {
           </div>
           <Muted style={{ color: colors.onNavyMuted, fontSize: 12 }}>
             {sum.bestAthleteRank ? `Best Athlete ranking: #${sum.bestAthleteRank}${sum.bestAthleteEvent ? ` (${sum.bestAthleteEvent})` : ''}. ` : ''}
-            WA score = World Athletics points of your best final. Your college scores 5 / 3 / 1 for an individual 1st–3rd, 10 / 6 / 2 for combined events and relays.
+            WA score = World Athletics points of your best final. Your college scores 5 / 3 / 1 for an individual 1st–3rd (combined events too), 10 / 6 / 2 for relays.
           </Muted>
         </Card>
       )}

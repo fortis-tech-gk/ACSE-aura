@@ -679,7 +679,7 @@ export default function HomePage() {
                   </li>
                   <li>
                     <span className="check" aria-hidden="true">&bull;</span>
-                    <span>Points matrix: individual 5-3-1; combined events &amp; relays 10-6-2; Best Athlete by World Athletics scoring tables</span>
+                    <span>Points matrix: individual (incl. combined events) 5-3-1; relays 10-6-2; Best Athlete by World Athletics scoring tables</span>
                   </li>
                 </ul>
               </div>
@@ -768,7 +768,7 @@ export default function HomePage() {
               </div>
               <h3 className="reg-card-title">Championship Points &amp; Scoring Matrix</h3>
               <p className="reg-card-desc">
-                <strong>College championships (Overall, Best Men&rsquo;s and Best Women&rsquo;s College):</strong> individual events 1st = 5, 2nd = 3, 3rd = 1; combined events (Decathlon, Heptathlon) and relays 1st = 10, 2nd = 6, 3rd = 2. The Half Marathon scores 5-3-1 like every individual event. The 4&times;400m Mixed Relay counts for the Overall Championship only. <strong>Best Male / Female Athlete:</strong> World Athletics scoring-table points of the athlete&rsquo;s best single performance in a final (the final counts, not the heats; relays and the Half Marathon do not count).
+                <strong>College championships (Overall, Best Men&rsquo;s and Best Women&rsquo;s College):</strong> individual events, Decathlon, Heptathlon and the Half Marathon 1st = 5, 2nd = 3, 3rd = 1; relays 1st = 10, 2nd = 6, 3rd = 2. The 4&times;400m Mixed Relay counts for the Overall Championship only. <strong>Best Male / Female Athlete:</strong> World Athletics scoring-table points of the athlete&rsquo;s best single performance in a final (the final counts, not the heats; relays and the Half Marathon do not count).
               </p>
             </div>
 

@@ -64,7 +64,7 @@ leaderboardRouter.get('/college/:collegeId', cacheResponse(15), async (req, res:
     }
 
     // Stored points are the college points (0048): individual events (Half Marathon included) 5-3-1,
-    // combined events and relays 10-6-2 (ties share). This is the Overall total, which counts every
+    // combined events 5-3-1 (0095), relays 10-6-2 (ties share). This is the Overall total, which counts every
     // event, Mixed Relay included (0094, 10 Dec 2026).
     const collegePts = (p: any) => Number(p.points) || 0;
     const totalPoints = (points || []).reduce((acc, p) => acc + collegePts(p), 0);
