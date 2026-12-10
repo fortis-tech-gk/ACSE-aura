@@ -3,7 +3,9 @@
     python3 scripts/reports/college-points-grid-pdf.py
       -> docs/private/reports/college-points-grid-alphabetical.pdf  (colleges A-Z)
       -> docs/private/reports/college-points-grid-by-points.pdf     (colleges by Overall points)
-A3 landscape. Half Marathon counts for nothing (0097) and has no column. Mixed Relay counts for Overall only.
+      -> docs/private/reports/college-points-grid-{men,women}-{alphabetical,by-points}.pdf
+         (Best Men's / Women's College: that division's events only, ranked by the division's points)
+A3 landscape (division grids A4 landscape). Half Marathon counts for nothing (0097) and has no column. Mixed Relay counts for Overall only.
 Totals are checked against get_championship_standings()."""
 import os, re, json, subprocess, html, urllib.parse, datetime as dt
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -31,6 +33,7 @@ st = js("select get_championship_standings()")
 overall = {r['college_id']: r for r in st['combined']}
 menS = {r['college_id']: float(r['total_points']) for r in st['mens']}
 womenS = {r['college_id']: float(r['total_points']) for r in st['womens']}
+DIV = {'men': {r['college_id']: r for r in st['mens']}, 'women': {r['college_id']: r for r in st['womens']}}
 evg = {e['id']: e['gender'] for e in events}
 
 cols = {}
@@ -42,7 +45,7 @@ for p in pts:
         c['men' if p['squad_gender'] == 'men' else 'women'] += p['pts']
 bad = []
 for cid, c in cols.items():
-    o = overall[cid]; c.update(name=o['college_name'], code=o['college_code'], rank=o['rank'], medals=(o['golds'], o['silvers'], o['bronzes']))
+    o = overall[cid]; c.update(id=cid, name=o['college_name'], code=o['college_code'], rank=o['rank'], medals=(o['golds'], o['silvers'], o['bronzes']))
     if abs(c['total'] - float(o['total_points'])) > .001 or abs(c['men'] - menS.get(cid, 0)) > .001 or abs(c['women'] - womenS.get(cid, 0)) > .001:
         bad.append(c['code'])
 if bad: raise SystemExit('Totals differ from the standings: ' + ', '.join(bad))
@@ -92,6 +95,33 @@ def doc(title, ordered, note):
              "Colleges without points are not listed.</div></body></html>")
     return ''.join(h)
 
+def doc_div(div, title, ordered, note):
+    gen = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).strftime('%d %b %Y, %I:%M %p IST')
+    evs = [e for e in events if e['gender'] == div]; cls = 'men' if div == 'men' else 'women'; D = DIV[div]
+    css = CSS.replace('A3 landscape', 'A4 landscape').replace('height: 112px', 'height: 96px').replace('padding: 3.5px 1px', 'padding: 2.4px 1px').replace('margin: 9mm', 'margin: 7mm')
+    h = [f"<!doctype html><html><head><meta charset='utf-8'><title>{E(title)}</title><style>{css}</style></head><body>",
+         "<h1>28th VTU Inter-Collegiate State Level Athletic Meet 2026 — Dr. ACS-AURA 2026</h1>",
+         f"<div class='sub'><b>{E(title)}</b> — {E(note)} · Generated {gen}</div>",
+         "<table><colgroup><col style='width:20px'><col style='width:275px'><col style='width:60px'>" + "<col>" * len(evs) + "<col style='width:40px'><col style='width:46px'><col style='width:30px'></colgroup>",
+         f"<thead><tr class='grp'><th colspan='3'></th><th class='{cls} b' colspan='{len(evs)}'>{div.upper()}'S EVENTS</th><th class='tot b' colspan='3'></th></tr><tr><th>#</th><th>College</th><th>Code</th>"]
+    for i, e in enumerate(evs):
+        h.append(f"<th class='v {cls}{' b' if i == 0 else ''}'><div>{E(SHORT(e))}</div></th>")
+    h.append(f"<th class='v tot b'><div>{div.title()} total</div></th><th class='v'><div>G / S / B</div></th><th class='v'><div>{div.title()}'s rank</div></th></tr></thead><tbody>")
+    for i, c in enumerate(ordered, 1):
+        d = D[c['id']]
+        h.append(f"<tr><td>{i}</td><td class='name'>{E(c['name'])}</td><td>{E(c['code'])}</td>")
+        for j, e in enumerate(evs):
+            h.append(f"<td{' class=b' if j == 0 else ''}>{P(c['cells'].get(e['id'], 0))}</td>")
+        h.append(f"<td class='tot b'>{P(c[div]) or 0}</td><td>{d['golds']}/{d['silvers']}/{d['bronzes']}</td><td>{d['rank']}</td></tr>")
+    h.append("</tbody><tfoot><tr><td></td><td class='name'>Event total</td><td></td>")
+    for j, e in enumerate(evs):
+        h.append(f"<td{' class=b' if j == 0 else ''}>{P(sum(c['cells'].get(e['id'], 0) for c in ordered))}</td>")
+    h.append(f"<td class='b'>{P(sum(c[div] for c in ordered))}</td><td></td><td></td></tr></tfoot></table>")
+    h.append(f"<div class='note'>Best {div.title()}'s College: the {div}'s events only, relays included. Points: individual events, "
+             f"{'Decathlon' if div == 'men' else 'Heptathlon'} 1st 5 · 2nd 3 · 3rd 1; relays 1st 10 · 2nd 6 · 3rd 2. Blank = no points. "
+             "The 4×400m Mixed Relay and the 21 km Half Marathon do not count. Colleges without points in this division are not listed.</div></body></html>")
+    return ''.join(h)
+
 outdir = os.path.join(ROOT, 'docs/private/reports'); os.makedirs(outdir, exist_ok=True)
 for name, title, ordered, note in [
     ('college-points-grid-alphabetical', 'College Points by Event — Alphabetical', sorted(cols, key=lambda c: c['name'].lower()), 'colleges in A–Z order'),
@@ -102,3 +132,14 @@ for name, title, ordered, note in [
     subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', f'--print-to-pdf={pdf}', '--no-pdf-header-footer', 'file://' + out], capture_output=True, timeout=180)
     print(pdf, os.path.getsize(pdf) if os.path.exists(pdf) else 'PDF FAILED')
 print(len(cols), 'colleges,', len(events), 'event columns')
+for div in ('men', 'women'):
+    dc = [c for c in cols if c[div] > 0]
+    for tag, label, ordered, note in [
+        ('alphabetical', 'Alphabetical', sorted(dc, key=lambda c: c['name'].lower()), 'colleges in A–Z order'),
+        ('by-points', 'By Points', sorted(dc, key=lambda c: DIV[div][c['id']]['rank']), f"colleges in order of {div.title()}'s points"),
+    ]:
+        out = os.path.join(outdir, f'college-points-grid-{div}-{tag}.html')
+        open(out, 'w').write(doc_div(div, f"Best {div.title()}'s College — Points by Event — {label}", ordered, note))
+        pdf = out[:-5] + '.pdf'
+        subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', f'--print-to-pdf={pdf}', '--no-pdf-header-footer', 'file://' + out], capture_output=True, timeout=180)
+        print(pdf, os.path.getsize(pdf) if os.path.exists(pdf) else 'PDF FAILED', len(ordered), 'colleges')
