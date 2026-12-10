@@ -134,7 +134,7 @@ export function StandingsBody({
         <Muted style={{ fontSize: 12 }}>
           {view === 'athletes'
             ? "Best Athlete: the World Athletics scoring-table points of the athlete's best single performance in a final (heats, relays, the Half Marathon, Decathlon and Heptathlon do not count). Ties go to the second-best score."
-            : `${view === 'overall' ? 'Overall: every event' : `${view === 'men' ? "Men's" : "Women's"} college: the division's events, relays included`}. Individual events (Half Marathon, Decathlon and Heptathlon included) 5 / 3 / 1, relays 10 / 6 / 2. Mixed Relay counts for Overall only.`}
+            : `${view === 'overall' ? 'Overall: every event' : `${view === 'men' ? "Men's" : "Women's"} college: the division's events, relays included`}. Individual events (Decathlon and Heptathlon included) 5 / 3 / 1, relays 10 / 6 / 2. Mixed Relay counts for Overall only. The Half Marathon does not count.`}
         </Muted>
       )}
       <CollegeDrawer row={open} onClose={closeDrawer} />
