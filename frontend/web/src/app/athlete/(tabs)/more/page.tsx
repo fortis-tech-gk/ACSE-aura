@@ -60,8 +60,6 @@ export default function MoreScreen() {
       <Card className="flush">
         <ListRow icon="food" title="Meals" subtitle={`${meals}/4 meals today`} href="/athlete/stay" />
         <div className="aa-divider" style={{ marginLeft: 70 }} />
-        <ListRow icon="medal" title="Certificate" subtitle="Certificate of Participation — available after the meet" href="/athlete/certificate" />
-        <div className="aa-divider" style={{ marginLeft: 70 }} />
         <ListRow icon="location" title="Directions to venue" subtitle={`${VENUE.name}, Kambipura`} href={VENUE_DIRECTIONS_URL} external />
         <div className="aa-divider" style={{ marginLeft: 70 }} />
         <ListRow icon="settings" title="Settings" subtitle="Reminders, notifications, refresh, log out" href="/athlete/settings" />
